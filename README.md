@@ -1,6 +1,6 @@
 # @exponentialcms/api
 
-[![CI](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE)
+[![CI](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE) ![npm: not published yet](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)
 
 The typed TypeScript client of every **feature set** of the Exponential API contract: health, the tron tool catalogue, the services bridge
 (about 700 ezjscore server functions a site may opt in to), the operation list, and every set that follows. It is
@@ -8,6 +8,8 @@ The typed TypeScript client of every **feature set** of the Exponential API cont
 document, and nothing in it is written by hand.
 
 > Not on npm yet. Install it from GitHub: `npm install github:se7enxweb/exponentialcms-api`.
+
+> New here? The [5-minute Hello World](https://github.com/se7enxweb/create-exponentialcms/blob/main/docs/getting-started.md) runs Exponential 6 in a container and puts a typed query on a page.
 
 ## Use
 
