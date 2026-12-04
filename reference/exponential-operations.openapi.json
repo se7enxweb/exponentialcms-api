@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+d917cce5c383",
+        "version": "1.0.0+3745780ccf28",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "d917cce5c383"
+        "x-exponential-schema-hash": "3745780ccf28"
     },
     "security": [
         {},
@@ -64,6 +64,10 @@
         {
             "name": "services",
             "description": "The ezjscore server functions this site opted in to (expservices and others), typed."
+        },
+        {
+            "name": "sites",
+            "description": "The siteaccesses of the installation: languages, root node, design, address, and reviewed settings."
         },
         {
             "name": "taxonomy",
@@ -53245,6 +53249,169 @@
                 "x-exponential-scope": "read"
             }
         },
+        "/sites/sites": {
+            "get": {
+                "operationId": "sitesList",
+                "tags": [
+                    "sites"
+                ],
+                "summary": "The siteaccesses the requester may see.",
+                "responses": {
+                    "200": {
+                        "description": "The siteaccesses the requester may see.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SitesSites"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "sites.list",
+                "x-graphql-field": "Query.sitesList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/sites/sites/{name}": {
+            "get": {
+                "operationId": "sitesSite",
+                "tags": [
+                    "sites"
+                ],
+                "summary": "One siteaccess: languages, root node, design, address.",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_\\-]{1,64}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One siteaccess: languages, root node, design, address.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SitesSite"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "sites.site",
+                "x-graphql-field": "Query.sitesSite",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/sites/sites/{name}/config": {
+            "get": {
+                "operationId": "sitesConfig",
+                "tags": [
+                    "sites"
+                ],
+                "summary": "The reviewed settings of a siteaccess that ExposedSettingList[] opens.",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_\\-]{1,64}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The reviewed settings of a siteaccess that ExposedSettingList[] opens.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SitesConfig"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "sites.config",
+                "x-graphql-field": "Query.sitesConfig",
+                "x-exponential-scope": "read"
+            }
+        },
         "/taxonomy/related/{contentId}": {
             "get": {
                 "operationId": "taxonomyRelated",
@@ -57243,6 +57410,124 @@
                     }
                 }
             },
+            "SitesConfig": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "settings"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "settings": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SitesSetting"
+                        }
+                    }
+                }
+            },
+            "SitesSetting": {
+                "type": "object",
+                "required": [
+                    "file",
+                    "group",
+                    "name",
+                    "value"
+                ],
+                "properties": {
+                    "file": {
+                        "type": "string"
+                    },
+                    "group": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": [
+                            "string",
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "A text, a list, or null when it is not set."
+                    }
+                }
+            },
+            "SitesSite": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "current",
+                    "public",
+                    "locale",
+                    "languages",
+                    "rootNodeId",
+                    "design",
+                    "url",
+                    "requireLogin"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "current": {
+                        "type": "boolean",
+                        "description": "The siteaccess this request reached."
+                    },
+                    "public": {
+                        "type": "boolean",
+                        "description": "Named in PublicSiteAccessList[]."
+                    },
+                    "locale": {
+                        "type": "string"
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "SiteLanguageList[] in fallback order."
+                    },
+                    "rootNodeId": {
+                        "type": "integer"
+                    },
+                    "design": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "The address of its start page, as siteaccess_url() gives it."
+                    },
+                    "requireLogin": {
+                        "type": "boolean",
+                        "description": "Only signed-in users see it (an administration, an intranet)."
+                    }
+                }
+            },
+            "SitesSites": {
+                "type": "object",
+                "required": [
+                    "current",
+                    "items"
+                ],
+                "properties": {
+                    "current": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SitesSite"
+                        }
+                    }
+                }
+            },
             "TaxonomyContent": {
                 "type": "object",
                 "required": [
@@ -58223,5 +58508,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "cb9a1651f565"
+    "x-exponential-operations-hash": "5c4908235df6"
 }
