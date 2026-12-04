@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+39ea6e058619",
+        "version": "1.0.0+6644b43f1234",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "39ea6e058619"
+        "x-exponential-schema-hash": "6644b43f1234"
     },
     "security": [
         {},
@@ -58,8 +58,16 @@
             "description": "The ezjscore server functions this site opted in to (expservices and others), typed."
         },
         {
+            "name": "taxonomy",
+            "description": "The tags of eZ Tags: tags with path, synonyms and translations, a lazy tree, autocomplete, tagged and related content."
+        },
+        {
             "name": "tron",
             "description": "The tool catalogue of tron, the MCP server: the tools the requester may run, with JSON Schemas and hashes."
+        },
+        {
+            "name": "webhooks",
+            "description": "The webhooks of the installation: end points and their state, the delivery log, test pings, the event kinds."
         }
     ],
     "paths": {
@@ -52740,6 +52748,362 @@
                 "x-exponential-scope": "read"
             }
         },
+        "/taxonomy/related/{contentId}": {
+            "get": {
+                "operationId": "taxonomyRelated",
+                "tags": [
+                    "taxonomy"
+                ],
+                "summary": "Content sharing tags with a content item, the rarer shared tags weighing more.",
+                "parameters": [
+                    {
+                        "name": "contentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50,
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Content sharing tags with a content item, the rarer shared tags weighing more.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaxonomyRelated"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "taxonomy.related",
+                "x-graphql-field": "Query.taxonomyRelated",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/taxonomy/search": {
+            "get": {
+                "operationId": "taxonomySearch",
+                "tags": [
+                    "taxonomy"
+                ],
+                "summary": "Tags whose keyword, or a synonym's, starts with the text (autocomplete).",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50,
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Tags whose keyword, or a synonym's, starts with the text (autocomplete).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaxonomyMatches"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "taxonomy.search",
+                "x-graphql-field": "Query.taxonomySearch",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/taxonomy/tags/{tagId}": {
+            "get": {
+                "operationId": "taxonomyTag",
+                "tags": [
+                    "taxonomy"
+                ],
+                "summary": "One tag with its path, synonyms and translations.",
+                "parameters": [
+                    {
+                        "name": "tagId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One tag with its path, synonyms and translations.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaxonomyTag"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "taxonomy.tag",
+                "x-graphql-field": "Query.taxonomyTag",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/taxonomy/tags/{tagId}/content": {
+            "get": {
+                "operationId": "taxonomyContent",
+                "tags": [
+                    "taxonomy"
+                ],
+                "summary": "Content tagged with a tag that the requester may read, newest first.",
+                "parameters": [
+                    {
+                        "name": "tagId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Content tagged with a tag that the requester may read, newest first.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaxonomyContent"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "taxonomy.content",
+                "x-graphql-field": "Query.taxonomyContent",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/taxonomy/tree": {
+            "get": {
+                "operationId": "taxonomyTree",
+                "tags": [
+                    "taxonomy"
+                ],
+                "summary": "The main tags below a tag (0: the top tags), paged, with how many children each has.",
+                "parameters": [
+                    {
+                        "name": "parentId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The main tags below a tag (0: the top tags), paged, with how many children each has.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaxonomyTree"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "taxonomy.tree",
+                "x-graphql-field": "Query.taxonomyTree",
+                "x-exponential-scope": "read"
+            }
+        },
         "/tron/hash": {
             "get": {
                 "operationId": "tronCatalogueHash",
@@ -52957,6 +53321,295 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 }
+            }
+        },
+        "/webhooks/deliveries": {
+            "get": {
+                "operationId": "webhooksDeliveries",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "The delivery log, newest first, by end point and result.",
+                "parameters": [
+                    {
+                        "name": "endpoint",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                    },
+                    {
+                        "name": "result",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "sent",
+                                "retry",
+                                "gave-up"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 500,
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The delivery log, newest first, by end point and result.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksDeliveries"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "webhooks.deliveries",
+                "x-graphql-field": "Query.webhooksDeliveries",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/webhooks/endpoints": {
+            "get": {
+                "operationId": "webhooksList",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "The webhook end points with their state, waiting and failed deliveries.",
+                "responses": {
+                    "200": {
+                        "description": "The webhook end points with their state, waiting and failed deliveries.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksEndpoints"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "webhooks.list",
+                "x-graphql-field": "Query.webhooksList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/webhooks/endpoints/{name}": {
+            "get": {
+                "operationId": "webhooksGet",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "One webhook end point.",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One webhook end point.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksEndpoint"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "webhooks.get",
+                "x-graphql-field": "Query.webhooksGet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/webhooks/endpoints/{name}/test": {
+            "post": {
+                "operationId": "webhooksTest",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "Send a signed ping to an end point now and answer what the receiver said.",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Send a signed ping to an end point now and answer what the receiver said.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksTestResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "webhooks.test",
+                "x-graphql-field": "Mutation.webhooksTest",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/webhooks/event-kinds": {
+            "get": {
+                "operationId": "webhooksEventKinds",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "Every event kind an end point can ask for: content, explicit, test and package kinds.",
+                "responses": {
+                    "200": {
+                        "description": "Every event kind an end point can ask for: content, explicit, test and package kinds.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksEventKinds"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "webhooks.eventKinds",
+                "x-graphql-field": "Query.webhooksEventKinds",
+                "x-exponential-scope": "read"
             }
         }
     },
@@ -55589,6 +56242,306 @@
                     }
                 }
             },
+            "TaxonomyContent": {
+                "type": "object",
+                "required": [
+                    "tagId",
+                    "linked",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "tagId": {
+                        "type": "integer"
+                    },
+                    "linked": {
+                        "type": "integer",
+                        "description": "Published content linked to the tag, before read rights."
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxonomyContentItem"
+                        }
+                    }
+                }
+            },
+            "TaxonomyContentItem": {
+                "type": "object",
+                "required": [
+                    "contentId",
+                    "nodeId",
+                    "name",
+                    "classIdentifier",
+                    "urlAlias",
+                    "published"
+                ],
+                "properties": {
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "nodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "urlAlias": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "published": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    }
+                }
+            },
+            "TaxonomyKeyword": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "keyword"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "keyword": {
+                        "type": "string"
+                    }
+                }
+            },
+            "TaxonomyMatch": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "keyword",
+                    "matched",
+                    "parentId",
+                    "pathKeywords"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "The main tag (a synonym match gives the tag it stands for)."
+                    },
+                    "keyword": {
+                        "type": "string"
+                    },
+                    "matched": {
+                        "type": "string",
+                        "description": "The keyword that matched (the synonym, or the tag)."
+                    },
+                    "parentId": {
+                        "type": "integer"
+                    },
+                    "pathKeywords": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The keywords of the tags above it, top first."
+                    }
+                }
+            },
+            "TaxonomyMatches": {
+                "type": "object",
+                "required": [
+                    "query",
+                    "items"
+                ],
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxonomyMatch"
+                        }
+                    }
+                }
+            },
+            "TaxonomyRelated": {
+                "type": "object",
+                "required": [
+                    "contentId",
+                    "items"
+                ],
+                "properties": {
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxonomyRelatedItem"
+                        }
+                    }
+                }
+            },
+            "TaxonomyRelatedItem": {
+                "type": "object",
+                "required": [
+                    "content",
+                    "score",
+                    "sharedTags"
+                ],
+                "properties": {
+                    "content": {
+                        "$ref": "#/components/schemas/TaxonomyContentItem"
+                    },
+                    "score": {
+                        "type": "number"
+                    },
+                    "sharedTags": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            },
+            "TaxonomyTag": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "parentId",
+                    "mainTagId",
+                    "keyword",
+                    "depth",
+                    "path",
+                    "remoteId",
+                    "modified",
+                    "childrenCount",
+                    "synonyms",
+                    "translations"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "parentId": {
+                        "type": "integer"
+                    },
+                    "mainTagId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "A synonym: the tag it stands for."
+                    },
+                    "keyword": {
+                        "type": "string"
+                    },
+                    "depth": {
+                        "type": "integer"
+                    },
+                    "path": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxonomyKeyword"
+                        },
+                        "description": "From the top tag down to this one."
+                    },
+                    "remoteId": {
+                        "type": "string"
+                    },
+                    "modified": {
+                        "type": "string"
+                    },
+                    "childrenCount": {
+                        "type": "integer"
+                    },
+                    "synonyms": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxonomyKeyword"
+                        }
+                    },
+                    "translations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxonomyTranslation"
+                        }
+                    }
+                }
+            },
+            "TaxonomyTranslation": {
+                "type": "object",
+                "required": [
+                    "locale",
+                    "keyword"
+                ],
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "keyword": {
+                        "type": "string"
+                    }
+                }
+            },
+            "TaxonomyTree": {
+                "type": "object",
+                "required": [
+                    "parentId",
+                    "total",
+                    "items"
+                ],
+                "properties": {
+                    "parentId": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaxonomyTreeItem"
+                        }
+                    }
+                }
+            },
+            "TaxonomyTreeItem": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "keyword",
+                    "depth",
+                    "childrenCount"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "keyword": {
+                        "type": "string"
+                    },
+                    "depth": {
+                        "type": "integer"
+                    },
+                    "childrenCount": {
+                        "type": "integer"
+                    }
+                }
+            },
             "TronCatalogue": {
                 "type": "object",
                 "required": [
@@ -55814,6 +56767,274 @@
                         "type": "integer"
                     }
                 }
+            },
+            "WebhooksDeliveries": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WebhooksDelivery"
+                        }
+                    }
+                }
+            },
+            "WebhooksDelivery": {
+                "type": "object",
+                "required": [
+                    "time",
+                    "delivery",
+                    "endpoint",
+                    "event",
+                    "eventId",
+                    "objectId",
+                    "attempt",
+                    "status",
+                    "ms",
+                    "result",
+                    "error"
+                ],
+                "properties": {
+                    "time": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "delivery": {
+                        "type": "string",
+                        "description": "The delivery id (X-Exponential-Delivery), the same on every attempt."
+                    },
+                    "endpoint": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "string"
+                    },
+                    "eventId": {
+                        "type": "string"
+                    },
+                    "objectId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "attempt": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "integer",
+                        "description": "The HTTP status of the receiver; 0 when none answered."
+                    },
+                    "ms": {
+                        "type": "integer"
+                    },
+                    "result": {
+                        "type": "string",
+                        "enum": [
+                            "sent",
+                            "retry",
+                            "gave-up"
+                        ]
+                    },
+                    "error": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "WebhooksEndpoint": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "url",
+                    "events",
+                    "siteAccesses",
+                    "classes",
+                    "subtrees",
+                    "payload",
+                    "delivery",
+                    "enabled",
+                    "secretSet",
+                    "problem",
+                    "warnings",
+                    "waiting",
+                    "failed",
+                    "lastResult",
+                    "lastTime"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "Scheme, host and path; the query and user part are not shown."
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "siteAccesses": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "classes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "subtrees": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "payload": {
+                        "type": "string",
+                        "enum": [
+                            "event",
+                            "query"
+                        ]
+                    },
+                    "delivery": {
+                        "type": "string",
+                        "enum": [
+                            "outbox",
+                            "queue"
+                        ]
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "secretSet": {
+                        "type": "boolean",
+                        "description": "The signing secret is stored (Setup > Secrets); never the secret."
+                    },
+                    "problem": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why the end point gets nothing; null when it works."
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "waiting": {
+                        "type": "integer"
+                    },
+                    "failed": {
+                        "type": "integer"
+                    },
+                    "lastResult": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lastTime": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "WebhooksEndpoints": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WebhooksEndpoint"
+                        }
+                    }
+                }
+            },
+            "WebhooksEventKind": {
+                "type": "object",
+                "required": [
+                    "kind",
+                    "origin",
+                    "description"
+                ],
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "origin": {
+                        "type": "string",
+                        "enum": [
+                            "content",
+                            "explicit",
+                            "test",
+                            "package"
+                        ]
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                }
+            },
+            "WebhooksEventKinds": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WebhooksEventKind"
+                        }
+                    }
+                }
+            },
+            "WebhooksTestResult": {
+                "type": "object",
+                "required": [
+                    "endpoint",
+                    "sent",
+                    "status",
+                    "ms",
+                    "error"
+                ],
+                "properties": {
+                    "endpoint": {
+                        "type": "string"
+                    },
+                    "sent": {
+                        "type": "boolean"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "ms": {
+                        "type": "integer"
+                    },
+                    "error": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
             }
         },
         "parameters": {
@@ -56001,5 +57222,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "dd3f8d9298f4"
+    "x-exponential-operations-hash": "dce1ab4cd6a8"
 }

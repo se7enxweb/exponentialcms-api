@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE) ![npm: not published yet](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)
 
-The typed TypeScript client of every **feature set** of the Exponential API contract: health, search, media, languages, SEO and routing, the tron tool catalogue, the services bridge
+The typed TypeScript client of every **feature set** of the Exponential API contract: health, search, media, languages, SEO and routing, taxonomy (eZ Tags), webhooks, the tron tool catalogue, the services bridge
 (about 700 ezjscore server functions a site may opt in to), the operation list, and every set that follows. It is
 **generated**: `src/generated/` is written by `@exponentialcms/codegen` from the kernel's reference OpenAPI
 document, and nothing in it is written by hand.
@@ -78,6 +78,8 @@ reference document holds reads only today, because a site opts in to writes itse
 - [Media](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/media.md)
 - [Languages (i18n)](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/i18n.md)
 - [SEO and routing](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/seo-and-routing.md)
+- [Taxonomy (eZ Tags)](https://github.com/se7enxweb/eztags/blob/master/doc/taxonomy-api.md)
+- [The webhooks API](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/webhooks-api.md)
 
 ## License
 
