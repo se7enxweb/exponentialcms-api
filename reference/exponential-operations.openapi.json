@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+3515bc1ad135",
+        "version": "1.0.0+3d12eae6b873",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "3515bc1ad135"
+        "x-exponential-schema-hash": "3d12eae6b873"
     },
     "security": [
         {},
@@ -40,6 +40,10 @@
         {
             "name": "services",
             "description": "The ezjscore server functions this site opted in to (expservices and others), typed."
+        },
+        {
+            "name": "tron",
+            "description": "The tool catalogue of tron, the MCP server: the tools the requester may run, with JSON Schemas and hashes."
         }
     ],
     "paths": {
@@ -51694,6 +51698,181 @@
                 "x-exponential-scope": "read"
             }
         },
+        "/tron/hash": {
+            "get": {
+                "operationId": "tronCatalogueHash",
+                "tags": [
+                    "tron"
+                ],
+                "summary": "The hash and the size of the catalogue the requester sees, to poll for changes.",
+                "responses": {
+                    "200": {
+                        "description": "The hash and the size of the catalogue the requester sees, to poll for changes.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TronCatalogueHash"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "tron.catalogueHash",
+                "x-graphql-field": "Query.tronCatalogueHash",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/tron/tools": {
+            "get": {
+                "operationId": "tronTools",
+                "tags": [
+                    "tron"
+                ],
+                "summary": "The tools of tron the requester may run, with input and output JSON Schemas and hashes.",
+                "parameters": [
+                    {
+                        "name": "program",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                            "description": "Only the tools of this program."
+                        },
+                        "description": "Only the tools of this program."
+                    },
+                    {
+                        "name": "write",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "description": "true: only the tools that change something; false: only the read tools."
+                        },
+                        "description": "true: only the tools that change something; false: only the read tools."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The tools of tron the requester may run, with input and output JSON Schemas and hashes.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TronCatalogue"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "tron.tools",
+                "x-graphql-field": "Query.tronTools",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/tron/tools/{name}": {
+            "get": {
+                "operationId": "tronTool",
+                "tags": [
+                    "tron"
+                ],
+                "summary": "One tool of tron, if the requester may run it.",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One tool of tron, if the requester may run it.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TronTool"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "tron.tool",
+                "x-graphql-field": "Query.tronTool",
+                "x-exponential-scope": "read"
+            }
+        },
         "/version": {
             "get": {
                 "operationId": "getVersion",
@@ -53433,6 +53612,148 @@
                     }
                 }
             },
+            "TronCatalogue": {
+                "type": "object",
+                "required": [
+                    "hash",
+                    "count",
+                    "programs",
+                    "tools"
+                ],
+                "properties": {
+                    "hash": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{16}$",
+                        "description": "The hash of the tools listed here."
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "programs": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "tools": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TronTool"
+                        }
+                    }
+                }
+            },
+            "TronCatalogueHash": {
+                "type": "object",
+                "required": [
+                    "hash",
+                    "count"
+                ],
+                "properties": {
+                    "hash": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{16}$"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "TronTool": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "title",
+                    "description",
+                    "program",
+                    "inputSchema",
+                    "outputSchema",
+                    "write",
+                    "destructive",
+                    "idempotent",
+                    "limitedOk",
+                    "dryRun",
+                    "policy",
+                    "hash"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "The name an MCP client calls (tools/call)."
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "What the tool does, written for the model."
+                    },
+                    "program": {
+                        "type": "string",
+                        "description": "The tron program that registers the tool."
+                    },
+                    "inputSchema": {
+                        "type": "object",
+                        "description": "The JSON Schema of the arguments."
+                    },
+                    "outputSchema": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "The JSON Schema of a successful answer; null when the tool declares none."
+                    },
+                    "write": {
+                        "type": "boolean",
+                        "description": "The tool changes something (audited before it runs)."
+                    },
+                    "destructive": {
+                        "type": "boolean"
+                    },
+                    "idempotent": {
+                        "type": "boolean"
+                    },
+                    "limitedOk": {
+                        "type": "boolean",
+                        "description": "A policy with limitations is enough to run it."
+                    },
+                    "dryRun": {
+                        "type": "boolean",
+                        "description": "A write tool that can run as a dry run."
+                    },
+                    "policy": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TronToolPolicy"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "hash": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{16}$",
+                        "description": "Changes when anything above changes."
+                    }
+                }
+            },
+            "TronToolPolicy": {
+                "type": "object",
+                "required": [
+                    "module",
+                    "function"
+                ],
+                "description": "The Exponential policy a caller needs to run the tool.",
+                "properties": {
+                    "module": {
+                        "type": "string"
+                    },
+                    "function": {
+                        "type": "string"
+                    }
+                }
+            },
             "Version": {
                 "type": "object",
                 "description": "The contract: versions and hashes, to detect drift.",
@@ -53703,5 +54024,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "fd2427b629b1"
+    "x-exponential-operations-hash": "97732b617e00"
 }

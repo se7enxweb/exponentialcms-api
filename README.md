@@ -1,6 +1,6 @@
 # @exponentialcms/api
 
-The typed TypeScript client of every **feature set** of the Exponential API contract: health, the services bridge
+The typed TypeScript client of every **feature set** of the Exponential API contract: health, the tron tool catalogue, the services bridge
 (about 700 ezjscore server functions a site may opt in to), the operation list, and every set that follows. It is
 **generated**: `src/generated/` is written by `@exponentialcms/codegen` from the kernel's reference OpenAPI
 document, and nothing in it is written by hand.
@@ -44,9 +44,13 @@ Every feature set has its own entry point with a client of only its operations:
 ```ts
 import { createHealthApi } from '@exponentialcms/api/health';
 import { createServicesApi } from '@exponentialcms/api/services';
+import { createTronApi } from '@exponentialcms/api/tron';
 
 const health = createHealthApi({ baseUrl: 'https://www.example.com' });
 await health.healthReady();
+
+const tron = createTronApi({ baseUrl: 'https://www.example.com', apiKey: process.env.EXPONENTIAL_API_KEY });
+const { hash, tools } = await tron.tronTools({ write: false });   // tron's tools the key may run, with JSON Schemas
 ```
 
 Writes (POST, PUT, PATCH, DELETE operations) are methods too, their JSON body's properties as named parameters; the
@@ -57,6 +61,7 @@ reference document holds reads only today, because a site opts in to writes itse
 - [Feature sets: operations on the contract](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/feature-sets.md)
 - [The services bridge](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/services-bridge.md)
 - [Health and status](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/health-and-status.md)
+- [The tron tool catalogue](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/tron-tools.md)
 
 ## License
 
