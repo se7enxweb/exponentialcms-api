@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+7fa17682558c",
+        "version": "1.0.0+fa4e3eba2f3d",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "7fa17682558c"
+        "x-exponential-schema-hash": "fa4e3eba2f3d"
     },
     "security": [
         {},
@@ -44,6 +44,10 @@
         {
             "name": "audit",
             "description": "The audit log: events filtered as in the console, one event, and the state of the hash chains."
+        },
+        {
+            "name": "bulk",
+            "description": "Bulk content operations as background jobs: plan, start, follow and cancel."
         },
         {
             "name": "health",
@@ -1092,6 +1096,336 @@
                 "x-exponential-operation": "audit.event",
                 "x-graphql-field": "Query.auditEvent",
                 "x-exponential-scope": "read"
+            }
+        },
+        "/bulk/content-job-types": {
+            "get": {
+                "operationId": "bulkContentJobTypes",
+                "tags": [
+                    "bulk"
+                ],
+                "summary": "The content job types the API may start, with their parameters.",
+                "responses": {
+                    "200": {
+                        "description": "The content job types the API may start, with their parameters.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkContentJobTypes"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bulk.contentJobTypes",
+                "x-graphql-field": "Query.bulkContentJobTypes",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/bulk/content-jobs": {
+            "get": {
+                "operationId": "bulkContentJobsList",
+                "tags": [
+                    "bulk"
+                ],
+                "summary": "Content jobs, newest first: the requester's own, or everybody's with content/jobs.",
+                "parameters": [
+                    {
+                        "name": "state",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "queued",
+                                "running",
+                                "done",
+                                "failed",
+                                "cancelled"
+                            ],
+                            "default": "all"
+                        }
+                    },
+                    {
+                        "name": "all",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Everybody's jobs (content/jobs)."
+                        },
+                        "description": "Everybody's jobs (content/jobs)."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Content jobs, newest first: the requester's own, or everybody's with content/jobs.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkContentJobPage"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bulk.contentJobs.list",
+                "x-graphql-field": "Query.bulkContentJobsList",
+                "x-exponential-scope": "read"
+            },
+            "post": {
+                "operationId": "bulkContentJobsStart",
+                "tags": [
+                    "bulk"
+                ],
+                "summary": "Plans a content job (dryRun: nodes, locks, nothing written) or creates it and starts its worker.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "type",
+                                    "params"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]*$",
+                                        "description": "A type of bulkContentJobTypes."
+                                    },
+                                    "params": {
+                                        "type": "object",
+                                        "description": "The parameters of the type (bulkContentJobTypes)."
+                                    },
+                                    "dryRun": {
+                                        "type": "boolean",
+                                        "default": false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Plans a content job (dryRun: nodes, locks, nothing written) or creates it and starts its worker.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkContentJobStart"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bulk.contentJobs.start",
+                "x-graphql-field": "Mutation.bulkContentJobsStart",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/bulk/content-jobs/{id}": {
+            "get": {
+                "operationId": "bulkContentJobsGet",
+                "tags": [
+                    "bulk"
+                ],
+                "summary": "One content job with its progress and result.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-z][0-9a-z-]{5,63}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One content job with its progress and result.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkContentJob"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bulk.contentJobs.get",
+                "x-graphql-field": "Query.bulkContentJobsGet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/bulk/content-jobs/{id}/cancel": {
+            "post": {
+                "operationId": "bulkContentJobsCancel",
+                "tags": [
+                    "bulk"
+                ],
+                "summary": "Cancels a content job: a queued or failed one at once, a running one after its current batch.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-z][0-9a-z-]{5,63}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cancels a content job: a queued or failed one at once, a running one after its current batch.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkContentJob"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bulk.contentJobs.cancel",
+                "x-graphql-field": "Mutation.bulkContentJobsCancel",
+                "x-exponential-scope": "edit"
             }
         },
         "/classes": {
@@ -56207,6 +56541,282 @@
                     }
                 }
             },
+            "BulkContentJob": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "type",
+                    "state",
+                    "description",
+                    "mine",
+                    "userId",
+                    "created",
+                    "started",
+                    "finished",
+                    "progress",
+                    "error",
+                    "params",
+                    "result",
+                    "cancelRequested",
+                    "canCancel",
+                    "canResume"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "running",
+                            "done",
+                            "failed",
+                            "cancelled"
+                        ]
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "userId": {
+                        "type": "integer"
+                    },
+                    "created": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "started": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "finished": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "progress": {
+                        "$ref": "#/components/schemas/BulkContentJobProgress"
+                    },
+                    "error": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "params": {
+                        "type": "object",
+                        "description": "Free form: the parameters or result of the job type."
+                    },
+                    "result": {
+                        "type": "object",
+                        "description": "Free form: the parameters or result of the job type."
+                    },
+                    "cancelRequested": {
+                        "type": "boolean"
+                    },
+                    "canCancel": {
+                        "type": "boolean"
+                    },
+                    "canResume": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "BulkContentJobLock": {
+                "type": "object",
+                "required": [
+                    "path",
+                    "mode"
+                ],
+                "properties": {
+                    "path": {
+                        "type": "string"
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "subtree",
+                            "node"
+                        ]
+                    }
+                }
+            },
+            "BulkContentJobPage": {
+                "type": "object",
+                "required": [
+                    "items",
+                    "total",
+                    "offset",
+                    "limit"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BulkContentJob"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "BulkContentJobPlan": {
+                "type": "object",
+                "required": [
+                    "type",
+                    "description",
+                    "nodes",
+                    "defaultMode",
+                    "nowAllowed",
+                    "locks",
+                    "lockedBy",
+                    "params"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "nodes": {
+                        "type": "integer",
+                        "description": "The nodes the operation touches."
+                    },
+                    "defaultMode": {
+                        "type": "string",
+                        "enum": [
+                            "now",
+                            "job"
+                        ],
+                        "description": "What the admin would do ([ContentJobSettings] SynchronousLimit); the API always runs a job."
+                    },
+                    "nowAllowed": {
+                        "type": "boolean"
+                    },
+                    "locks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BulkContentJobLock"
+                        }
+                    },
+                    "lockedBy": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The job that holds one of the locks now: the job would be refused."
+                    },
+                    "params": {
+                        "type": "object",
+                        "description": "Free form: the parameters or result of the job type."
+                    }
+                }
+            },
+            "BulkContentJobProgress": {
+                "type": "object",
+                "required": [
+                    "done",
+                    "total",
+                    "percent",
+                    "phase",
+                    "message"
+                ],
+                "properties": {
+                    "done": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "percent": {
+                        "type": "integer"
+                    },
+                    "phase": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            },
+            "BulkContentJobStart": {
+                "type": "object",
+                "required": [
+                    "dryRun",
+                    "plan",
+                    "job",
+                    "spawned"
+                ],
+                "properties": {
+                    "dryRun": {
+                        "type": "boolean"
+                    },
+                    "plan": {
+                        "$ref": "#/components/schemas/BulkContentJobPlan"
+                    },
+                    "job": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/BulkContentJob"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "spawned": {
+                        "type": "boolean",
+                        "description": "The worker was started; otherwise the cronjob starts it."
+                    }
+                }
+            },
+            "BulkContentJobType": {
+                "type": "object",
+                "required": [
+                    "type",
+                    "parameters"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "parameters": {
+                        "type": "string",
+                        "description": "The parameters the type takes."
+                    }
+                }
+            },
+            "BulkContentJobTypes": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BulkContentJobType"
+                        }
+                    }
+                }
+            },
             "Content": {
                 "description": "Content of any class.",
                 "allOf": [
@@ -60183,5 +60793,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "a84132e09bc7"
+    "x-exponential-operations-hash": "e99c13431723"
 }
