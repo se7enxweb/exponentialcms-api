@@ -10,7 +10,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(join(root, 'package.json'));
 const codegenPackage = require.resolve('@exponentialcms/codegen/package.json');
 const cli = join(dirname(codegenPackage), 'dist', 'esm', 'cli.js');
-const args = [cli, '--openapi', join(root, 'reference', 'exponential-operations.openapi.json'), '--split-by-set', '--out', join(root, 'src', 'generated')];
+// paths relative to the package, so the banner of the generated files is the same on every machine
+const args = [cli, '--openapi', 'reference/exponential-operations.openapi.json', '--split-by-set', '--out', 'src/generated'];
 if (process.argv.includes('--check')) args.push('--check');
-const result = spawnSync(process.execPath, args, { stdio: 'inherit' });
+const result = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: root });
 process.exit(result.status ?? 1);
