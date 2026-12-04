@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+2bb7a7b1f05c",
+        "version": "1.0.0+f0068ecc7616",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "2bb7a7b1f05c"
+        "x-exponential-schema-hash": "f0068ecc7616"
     },
     "security": [
         {},
@@ -32,6 +32,10 @@
         {
             "name": "health",
             "description": "Health and status of the installation, for monitors and dashboards."
+        },
+        {
+            "name": "media",
+            "description": "Images and files for front ends: the alias catalogue, srcset and focal point of an image, file metadata."
         },
         {
             "name": "operations",
@@ -599,6 +603,221 @@
                         "$ref": "#/components/responses/NotFound"
                     }
                 }
+            }
+        },
+        "/media/aliases": {
+            "get": {
+                "operationId": "mediaAliases",
+                "tags": [
+                    "media"
+                ],
+                "summary": "The image aliases of the site: sizes, filters and the formats it negotiates.",
+                "responses": {
+                    "200": {
+                        "description": "The image aliases of the site: sizes, filters and the formats it negotiates.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MediaAliases"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "media.aliases",
+                "x-graphql-field": "Query.mediaAliases",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/media/files/{contentId}/{attribute}": {
+            "get": {
+                "operationId": "mediaMetadata",
+                "tags": [
+                    "media"
+                ],
+                "summary": "An image or file field: name, type, size, dimensions, PDF pages and EXIF without position.",
+                "parameters": [
+                    {
+                        "name": "contentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "attribute",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_]+$"
+                        }
+                    },
+                    {
+                        "name": "language",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z]{3}-[A-Z]{2}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "An image or file field: name, type, size, dimensions, PDF pages and EXIF without position.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MediaMetadata"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "media.metadata",
+                "x-graphql-field": "Query.mediaMetadata",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/media/images/{contentId}/{attribute}": {
+            "get": {
+                "operationId": "mediaImage",
+                "tags": [
+                    "media"
+                ],
+                "summary": "An image field: its variations, a srcset, the focal point and crop, the alternative text.",
+                "parameters": [
+                    {
+                        "name": "contentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "attribute",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_]+$"
+                        }
+                    },
+                    {
+                        "name": "language",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z]{3}-[A-Z]{2}$"
+                        }
+                    },
+                    {
+                        "name": "aliases",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_]+$"
+                            },
+                            "description": "The aliases to answer (default: every alias of AliasList[])."
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "The aliases to answer (default: every alias of AliasList[])."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "An image field: its variations, a srcset, the focal point and crop, the alternative text.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MediaImage"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "media.image",
+                "x-graphql-field": "Query.mediaImage",
+                "x-exponential-scope": "read"
             }
         },
         "/openapi.json": {
@@ -53242,6 +53461,323 @@
                     }
                 }
             },
+            "MediaAlias": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "maxWidth",
+                    "maxHeight",
+                    "filters"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "maxWidth": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "From the geometry filter; null when the alias has none."
+                    },
+                    "maxHeight": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "filters": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "MediaAliases": {
+                "type": "object",
+                "required": [
+                    "generation",
+                    "negotiate",
+                    "formats",
+                    "aliases"
+                ],
+                "properties": {
+                    "generation": {
+                        "type": "string",
+                        "enum": [
+                            "render",
+                            "on-demand"
+                        ]
+                    },
+                    "negotiate": {
+                        "type": "boolean",
+                        "description": "WebP/AVIF are answered on the same address by Accept."
+                    },
+                    "formats": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "webp",
+                                "avif"
+                            ]
+                        },
+                        "description": "The formats the server can write here."
+                    },
+                    "aliases": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MediaAlias"
+                        }
+                    }
+                }
+            },
+            "MediaCrop": {
+                "type": "object",
+                "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                ],
+                "properties": {
+                    "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                    },
+                    "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                    },
+                    "width": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                    },
+                    "height": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                    }
+                }
+            },
+            "MediaExifEntry": {
+                "type": "object",
+                "required": [
+                    "tag",
+                    "value"
+                ],
+                "properties": {
+                    "tag": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MediaFocalPoint": {
+                "type": "object",
+                "required": [
+                    "x",
+                    "y"
+                ],
+                "description": "Fractions of the original, from the top left.",
+                "properties": {
+                    "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                    },
+                    "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                    }
+                }
+            },
+            "MediaImage": {
+                "type": "object",
+                "required": [
+                    "contentId",
+                    "attribute",
+                    "alternativeText",
+                    "original",
+                    "variations",
+                    "srcset",
+                    "focalPoint",
+                    "crop",
+                    "formats"
+                ],
+                "properties": {
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "attribute": {
+                        "type": "string"
+                    },
+                    "alternativeText": {
+                        "type": "string"
+                    },
+                    "original": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MediaVariation"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "variations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MediaVariation"
+                        }
+                    },
+                    "srcset": {
+                        "type": "string",
+                        "description": "The variations as an HTML srcset with width descriptors, narrowest first."
+                    },
+                    "focalPoint": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MediaFocalPoint"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "crop": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MediaCrop"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "formats": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Formats negotiated on these addresses (Accept)."
+                    }
+                }
+            },
+            "MediaMetadata": {
+                "type": "object",
+                "required": [
+                    "contentId",
+                    "attribute",
+                    "datatype",
+                    "fileName",
+                    "mimeType",
+                    "size",
+                    "width",
+                    "height",
+                    "pageCount",
+                    "exif"
+                ],
+                "properties": {
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "attribute": {
+                        "type": "string"
+                    },
+                    "datatype": {
+                        "type": "string"
+                    },
+                    "fileName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "mimeType": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "size": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Bytes."
+                    },
+                    "width": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "height": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pageCount": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Pages of a PDF; null otherwise or when unknown."
+                    },
+                    "exif": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MediaExifEntry"
+                        },
+                        "description": "A fixed subset of EXIF (camera, exposure, date); never a position or serial number."
+                    }
+                }
+            },
+            "MediaVariation": {
+                "type": "object",
+                "required": [
+                    "alias",
+                    "url",
+                    "width",
+                    "height",
+                    "mimeType"
+                ],
+                "properties": {
+                    "alias": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "width": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "height": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "mimeType": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
             "Metadata": {
                 "type": "object",
                 "description": "A meta data field (xrowmetadata): what search engines and sitemaps read.",
@@ -54608,5 +55144,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "dffbb47c598b"
+    "x-exponential-operations-hash": "43f5efc964c4"
 }
