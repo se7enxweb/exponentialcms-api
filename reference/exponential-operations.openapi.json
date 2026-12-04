@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+2cf9c3bd84ac",
+        "version": "1.0.0+d917cce5c383",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "2cf9c3bd84ac"
+        "x-exponential-schema-hash": "d917cce5c383"
     },
     "security": [
         {},
@@ -32,6 +32,10 @@
         {
             "name": "account",
             "description": "Self-service of the signed-in user: who am I, preferences the site opens, the own API keys."
+        },
+        {
+            "name": "ai",
+            "description": "Exponential Intelligence: the models a requester may use, the own usage and cost, the state and budget."
         },
         {
             "name": "health",
@@ -421,6 +425,147 @@
                 "x-exponential-operation": "account.preferencesSet",
                 "x-graphql-field": "Mutation.accountPreferencesSet",
                 "x-exponential-scope": "edit"
+            }
+        },
+        "/ai/models": {
+            "get": {
+                "operationId": "aiModels",
+                "tags": [
+                    "ai"
+                ],
+                "summary": "The models the requester may use, what they can do and cost.",
+                "responses": {
+                    "200": {
+                        "description": "The models the requester may use, what they can do and cost.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AiModels"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "ai.models",
+                "x-graphql-field": "Query.aiModels",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/ai/status": {
+            "get": {
+                "operationId": "aiStatus",
+                "tags": [
+                    "ai"
+                ],
+                "summary": "Whether the assistant is on and configured, providers ready, the site budget.",
+                "responses": {
+                    "200": {
+                        "description": "Whether the assistant is on and configured, providers ready, the site budget.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AiStatus"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "ai.status",
+                "x-graphql-field": "Query.aiStatus",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/ai/usage": {
+            "get": {
+                "operationId": "aiUsage",
+                "tags": [
+                    "ai"
+                ],
+                "summary": "The requester's own requests, tokens and estimated cost this month.",
+                "responses": {
+                    "200": {
+                        "description": "The requester's own requests, tokens and estimated cost this month.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AiUsage"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "ai.usage",
+                "x-graphql-field": "Query.aiUsage",
+                "x-exponential-scope": "read"
             }
         },
         "/classes": {
@@ -54185,6 +54330,292 @@
                     }
                 }
             },
+            "AiModel": {
+                "type": "object",
+                "required": [
+                    "alias",
+                    "label",
+                    "provider",
+                    "ready",
+                    "default",
+                    "local",
+                    "slow",
+                    "capabilities",
+                    "contextTokens",
+                    "maxOutput",
+                    "prices"
+                ],
+                "properties": {
+                    "alias": {
+                        "type": "string",
+                        "description": "<provider>.<name>: what a request names."
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "provider": {
+                        "type": "string"
+                    },
+                    "ready": {
+                        "type": "boolean",
+                        "description": "Its provider has a key, or needs none."
+                    },
+                    "default": {
+                        "type": "boolean"
+                    },
+                    "local": {
+                        "type": "boolean",
+                        "description": "Runs on a server of the site (no data leaves)."
+                    },
+                    "slow": {
+                        "type": "boolean"
+                    },
+                    "capabilities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "contextTokens": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "maxOutput": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "prices": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AiPrices"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            },
+            "AiModels": {
+                "type": "object",
+                "required": [
+                    "enabled",
+                    "items"
+                ],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean",
+                        "description": "The assistant is switched on for this siteaccess."
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AiModel"
+                        }
+                    }
+                }
+            },
+            "AiPrices": {
+                "type": "object",
+                "required": [
+                    "currency",
+                    "inputPerMTok",
+                    "outputPerMTok"
+                ],
+                "properties": {
+                    "currency": {
+                        "type": "string"
+                    },
+                    "inputPerMTok": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "outputPerMTok": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "AiProviderState": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "label",
+                    "ready"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "ready": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "AiStatus": {
+                "type": "object",
+                "required": [
+                    "enabled",
+                    "configured",
+                    "defaultModel",
+                    "providers",
+                    "budget"
+                ],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "configured": {
+                        "type": "boolean"
+                    },
+                    "defaultModel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "providers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AiProviderState"
+                        }
+                    },
+                    "budget": {
+                        "type": "object",
+                        "required": [
+                            "currency",
+                            "cap",
+                            "spent",
+                            "reserved",
+                            "level",
+                            "resets"
+                        ],
+                        "properties": {
+                            "currency": {
+                                "type": "string"
+                            },
+                            "cap": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "description": "The site budget this month; null: none."
+                            },
+                            "spent": {
+                                "type": "number"
+                            },
+                            "reserved": {
+                                "type": "number"
+                            },
+                            "level": {
+                                "type": "string",
+                                "enum": [
+                                    "none",
+                                    "ok",
+                                    "warn",
+                                    "high",
+                                    "over"
+                                ]
+                            },
+                            "resets": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "AiUsage": {
+                "type": "object",
+                "required": [
+                    "from",
+                    "to",
+                    "currency",
+                    "requests",
+                    "inputTokens",
+                    "outputTokens",
+                    "cost",
+                    "models"
+                ],
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "description": "ISO 8601: the start of the month."
+                    },
+                    "to": {
+                        "type": "string",
+                        "description": "ISO 8601: the start of the next month."
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "requests": {
+                        "type": "integer"
+                    },
+                    "inputTokens": {
+                        "type": "integer"
+                    },
+                    "outputTokens": {
+                        "type": "integer"
+                    },
+                    "cost": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Estimated; null when a model used has no prices."
+                    },
+                    "models": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AiUsageModel"
+                        }
+                    }
+                }
+            },
+            "AiUsageModel": {
+                "type": "object",
+                "required": [
+                    "model",
+                    "requests",
+                    "inputTokens",
+                    "outputTokens",
+                    "cost"
+                ],
+                "properties": {
+                    "model": {
+                        "type": "string"
+                    },
+                    "requests": {
+                        "type": "integer"
+                    },
+                    "inputTokens": {
+                        "type": "integer"
+                    },
+                    "outputTokens": {
+                        "type": "integer"
+                    },
+                    "cost": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
             "Author": {
                 "type": "object",
                 "description": "An author of an authors field.",
@@ -57792,5 +58223,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "343deabe92b0"
+    "x-exponential-operations-hash": "cb9a1651f565"
 }
