@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+56ae26244034",
+        "version": "1.0.0+7fa17682558c",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "56ae26244034"
+        "x-exponential-schema-hash": "7fa17682558c"
     },
     "security": [
         {},
@@ -60,6 +60,10 @@
         {
             "name": "media",
             "description": "Images and files for front ends: the alias catalogue, srcset and focal point of an image, file metadata."
+        },
+        {
+            "name": "newsletter",
+            "description": "Newsletter sign-up: the lists a site offers, double opt-in subscribe, confirm and unsubscribe."
         },
         {
             "name": "operations",
@@ -2304,6 +2308,308 @@
                 "x-exponential-operation": "media.image",
                 "x-graphql-field": "Query.mediaImage",
                 "x-exponential-scope": "read"
+            }
+        },
+        "/newsletter/confirm": {
+            "post": {
+                "operationId": "newsletterConfirm",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "Confirms the pending subscriptions of a person: the hash of the link in the opt-in mail.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "hash"
+                                ],
+                                "properties": {
+                                    "hash": {
+                                        "type": "string",
+                                        "description": "The hash of the confirmation link."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Confirms the pending subscriptions of a person: the hash of the link in the opt-in mail.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/NewsletterConfirmPayload"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.confirm",
+                "x-graphql-field": "Mutation.newsletterConfirm",
+                "x-exponential-scope": "graphql:write"
+            }
+        },
+        "/newsletter/lists": {
+            "get": {
+                "operationId": "newsletterLists",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "The newsletter lists this site offers for sign-up, with the consent text a sign-up must show.",
+                "responses": {
+                    "200": {
+                        "description": "The newsletter lists this site offers for sign-up, with the consent text a sign-up must show.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/NewsletterList"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.lists",
+                "x-graphql-field": "Query.newsletterLists",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/newsletter/subscribe": {
+            "post": {
+                "operationId": "newsletterSubscribe",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "Signs an address up to public newsletter lists with double opt-in: an opt-in mail goes out, nothing is active before it is confirmed. The answer is the same for every address.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "email",
+                                    "lists",
+                                    "consentVersion"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "description": "The e-mail address."
+                                    },
+                                    "lists": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/NewsletterListChoice"
+                                        },
+                                        "description": "The lists (newsletterLists) and their output formats."
+                                    },
+                                    "consentVersion": {
+                                        "type": "string",
+                                        "description": "The version of the consent text the front end showed (NewsletterList.consent.version)."
+                                    },
+                                    "interestIds": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "description": "Interests the lists offer."
+                                    },
+                                    "salutation": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "description": "The salutation (cjw_newsletter.ini [NewsletterUserSettings])."
+                                    },
+                                    "firstName": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "lastName": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Signs an address up to public newsletter lists with double opt-in: an opt-in mail goes out, nothing is active before it is confirmed. The answer is the same for every address.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/NewsletterSignupPayload"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.subscribe",
+                "x-graphql-field": "Mutation.newsletterSubscribe",
+                "x-exponential-scope": "graphql:write"
+            }
+        },
+        "/newsletter/unsubscribe": {
+            "post": {
+                "operationId": "newsletterUnsubscribe",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "Ends one subscription: the hash of the unsubscribe link of a newsletter. The same answer when it has ended already.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "hash"
+                                ],
+                                "properties": {
+                                    "hash": {
+                                        "type": "string",
+                                        "description": "The hash of the unsubscribe link."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ends one subscription: the hash of the unsubscribe link of a newsletter. The same answer when it has ended already.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/NewsletterUnsubscribePayload"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.unsubscribe",
+                "x-graphql-field": "Mutation.newsletterUnsubscribe",
+                "x-exponential-scope": "graphql:write"
             }
         },
         "/openapi.json": {
@@ -57500,6 +57806,170 @@
                     }
                 }
             },
+            "NewsletterConfirmPayload": {
+                "type": "object",
+                "required": [
+                    "status",
+                    "listIds"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "description": "CONFIRMED"
+                    },
+                    "listIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "The public lists the person is subscribed to now."
+                    }
+                }
+            },
+            "NewsletterConsent": {
+                "type": "object",
+                "description": "The consent text a sign-up shows, and its version, which the sign-up names.",
+                "required": [
+                    "version",
+                    "text"
+                ],
+                "properties": {
+                    "version": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    }
+                }
+            },
+            "NewsletterInterest": {
+                "type": "object",
+                "description": "An interest a newsletter list offers.",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "NewsletterList": {
+                "type": "object",
+                "description": "A newsletter list this site offers for sign-up.",
+                "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "outputFormats",
+                    "interests",
+                    "consent"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "The content object id of the list."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The short description as plain text."
+                    },
+                    "outputFormats": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsletterOutputFormat"
+                        }
+                    },
+                    "interests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsletterInterest"
+                        }
+                    },
+                    "consent": {
+                        "$ref": "#/components/schemas/NewsletterConsent"
+                    }
+                }
+            },
+            "NewsletterListChoice": {
+                "type": "object",
+                "x-graphql-name": "NewsletterListChoice",
+                "description": "A list to sign up to, with the output formats wanted (default: the list's first).",
+                "required": [
+                    "listId"
+                ],
+                "properties": {
+                    "listId": {
+                        "type": "integer"
+                    },
+                    "outputFormatIds": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            },
+            "NewsletterOutputFormat": {
+                "type": "object",
+                "description": "An output format of a newsletter list (html, text ...).",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "NewsletterSignupPayload": {
+                "type": "object",
+                "required": [
+                    "status"
+                ],
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/NewsletterSignupStatus"
+                    }
+                }
+            },
+            "NewsletterSignupStatus": {
+                "type": "string",
+                "description": "ACCEPTED: an opt-in or information mail is on its way, when the address may get one. SUBSCRIBED: the own account address of the caller, subscribed at once.",
+                "enum": [
+                    "ACCEPTED",
+                    "SUBSCRIBED"
+                ]
+            },
+            "NewsletterUnsubscribePayload": {
+                "type": "object",
+                "required": [
+                    "status"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "description": "UNSUBSCRIBED"
+                    }
+                }
+            },
             "OperationsDetail": {
                 "type": "object",
                 "required": [
@@ -59713,5 +60183,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "f76875590132"
+    "x-exponential-operations-hash": "a84132e09bc7"
 }
