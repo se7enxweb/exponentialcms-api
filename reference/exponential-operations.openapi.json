@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+6644b43f1234",
+        "version": "1.0.0+2cf9c3bd84ac",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "6644b43f1234"
+        "x-exponential-schema-hash": "2cf9c3bd84ac"
     },
     "security": [
         {},
@@ -28,6 +28,10 @@
         {
             "name": "classes",
             "description": "The content classes and their items."
+        },
+        {
+            "name": "account",
+            "description": "Self-service of the signed-in user: who am I, preferences the site opens, the own API keys."
         },
         {
             "name": "health",
@@ -71,6 +75,354 @@
         }
     ],
     "paths": {
+        "/account/api-keys": {
+            "post": {
+                "operationId": "accountApiKeysCreate",
+                "tags": [
+                    "account"
+                ],
+                "summary": "Make an API key for the user; its token is answered once. Not with an API key.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "name",
+                                    "scopes",
+                                    "days"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                    },
+                                    "scopes": {
+                                        "type": "array",
+                                        "minItems": 1,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9:_\\-]*$"
+                                        }
+                                    },
+                                    "days": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "One of expiryDays; 0: never expires, where offered."
+                                    },
+                                    "siteAccesses": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9_\\-]+$"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Make an API key for the user; its token is answered once. Not with an API key.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountNewApiKey"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.apiKeysCreate",
+                "x-graphql-field": "Mutation.accountApiKeysCreate",
+                "x-exponential-scope": "edit"
+            },
+            "get": {
+                "operationId": "accountApiKeysList",
+                "tags": [
+                    "account"
+                ],
+                "summary": "The user's own API keys, what a new one may have.",
+                "responses": {
+                    "200": {
+                        "description": "The user's own API keys, what a new one may have.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountApiKeys"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.apiKeysList",
+                "x-graphql-field": "Query.accountApiKeysList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/account/api-keys/{id}": {
+            "delete": {
+                "operationId": "accountApiKeysRevoke",
+                "tags": [
+                    "account"
+                ],
+                "summary": "Revoke one of the user's own API keys (also the one this request uses).",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Revoke one of the user's own API keys (also the one this request uses).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountRevokedApiKey"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.apiKeysRevoke",
+                "x-graphql-field": "Mutation.accountApiKeysRevoke",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/account/me": {
+            "get": {
+                "operationId": "accountMe",
+                "tags": [
+                    "account"
+                ],
+                "summary": "The user the request acts as: login, e-mail, name, groups, how it signed in.",
+                "responses": {
+                    "200": {
+                        "description": "The user the request acts as: login, e-mail, name, groups, how it signed in.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountMe"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.me",
+                "x-graphql-field": "Query.accountMe",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/account/preferences": {
+            "get": {
+                "operationId": "accountPreferencesGet",
+                "tags": [
+                    "account"
+                ],
+                "summary": "The preferences of the user that the site opens to the API.",
+                "responses": {
+                    "200": {
+                        "description": "The preferences of the user that the site opens to the API.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountPreferences"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.preferencesGet",
+                "x-graphql-field": "Query.accountPreferencesGet",
+                "x-exponential-scope": "read"
+            },
+            "patch": {
+                "operationId": "accountPreferencesSet",
+                "tags": [
+                    "account"
+                ],
+                "summary": "Set one preference the site opens to the API.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "name",
+                                    "value"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.\\-]{1,100}$"
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Set one preference the site opens to the API.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountPreference"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.preferencesSet",
+                "x-graphql-field": "Mutation.accountPreferencesSet",
+                "x-exponential-scope": "edit"
+            }
+        },
         "/classes": {
             "get": {
                 "operationId": "listClasses",
@@ -53615,6 +53967,224 @@
     },
     "components": {
         "schemas": {
+            "AccountApiKey": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "prefix",
+                    "scopes",
+                    "siteAccesses",
+                    "status",
+                    "created",
+                    "expires",
+                    "lastUsed"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "prefix": {
+                        "type": "string",
+                        "description": "The visible start of the token (expk_ and the key id), not secret."
+                    },
+                    "scopes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "siteAccesses": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "expired",
+                            "revoked"
+                        ]
+                    },
+                    "created": {
+                        "type": "string"
+                    },
+                    "expires": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lastUsed": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "AccountApiKeys": {
+                "type": "object",
+                "required": [
+                    "canCreate",
+                    "maxKeys",
+                    "allowedScopes",
+                    "expiryDays",
+                    "items"
+                ],
+                "properties": {
+                    "canCreate": {
+                        "type": "boolean"
+                    },
+                    "maxKeys": {
+                        "type": "integer",
+                        "description": "Active keys a user may have; 0: no limit."
+                    },
+                    "allowedScopes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "expiryDays": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "The lifetimes offered (0: never expires)."
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountApiKey"
+                        }
+                    }
+                }
+            },
+            "AccountGroup": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AccountMe": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "login",
+                    "email",
+                    "name",
+                    "groups",
+                    "signedInWith"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "The content id of the user."
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountGroup"
+                        }
+                    },
+                    "signedInWith": {
+                        "type": "string",
+                        "enum": [
+                            "apiKey",
+                            "token",
+                            "session"
+                        ]
+                    }
+                }
+            },
+            "AccountNewApiKey": {
+                "type": "object",
+                "required": [
+                    "key",
+                    "token"
+                ],
+                "properties": {
+                    "key": {
+                        "$ref": "#/components/schemas/AccountApiKey"
+                    },
+                    "token": {
+                        "type": "string",
+                        "description": "The only copy of the token: store it now."
+                    }
+                }
+            },
+            "AccountPreference": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "value"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "AccountPreferences": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountPreference"
+                        }
+                    }
+                }
+            },
+            "AccountRevokedApiKey": {
+                "type": "object",
+                "required": [
+                    "revoked",
+                    "key"
+                ],
+                "properties": {
+                    "revoked": {
+                        "type": "boolean",
+                        "description": "false when it was revoked before."
+                    },
+                    "key": {
+                        "$ref": "#/components/schemas/AccountApiKey"
+                    }
+                }
+            },
             "Author": {
                 "type": "object",
                 "description": "An author of an authors field.",
@@ -57222,5 +57792,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "dce1ab4cd6a8"
+    "x-exponential-operations-hash": "343deabe92b0"
 }
