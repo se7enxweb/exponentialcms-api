@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+3d12eae6b873",
+        "version": "1.0.0+2bb7a7b1f05c",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "3d12eae6b873"
+        "x-exponential-schema-hash": "2bb7a7b1f05c"
     },
     "security": [
         {},
@@ -36,6 +36,10 @@
         {
             "name": "operations",
             "description": "The operations of the contract: what this request may call."
+        },
+        {
+            "name": "search",
+            "description": "Search for front ends: hits with highlights, sort, filters and facets, type-ahead suggestions, top phrases."
         },
         {
             "name": "services",
@@ -888,6 +892,347 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 }
+            }
+        },
+        "/search/query": {
+            "get": {
+                "operationId": "searchQuery",
+                "tags": [
+                    "search"
+                ],
+                "summary": "Search: hits with highlights, filters, sort and facets.",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 500,
+                            "description": "The text; empty finds everything the filters allow."
+                        },
+                        "description": "The text; empty finds everything the filters allow."
+                    },
+                    {
+                        "name": "classes",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_]+$"
+                            },
+                            "description": "Class identifiers."
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Class identifiers."
+                    },
+                    {
+                        "name": "subtree",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Node ids: only below these."
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Node ids: only below these."
+                    },
+                    {
+                        "name": "sections",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "description": "Section ids."
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Section ids."
+                    },
+                    {
+                        "name": "publishedAfter",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "ISO 8601 date or time."
+                        },
+                        "description": "ISO 8601 date or time."
+                    },
+                    {
+                        "name": "publishedBefore",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "ISO 8601 date or time."
+                        },
+                        "description": "ISO 8601 date or time."
+                    },
+                    {
+                        "name": "language",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z]{3}-[A-Z]{2}$"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "relevance",
+                                "published",
+                                "modified",
+                                "name"
+                            ],
+                            "default": "relevance"
+                        }
+                    },
+                    {
+                        "name": "facets",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "class",
+                                    "section"
+                                ]
+                            }
+                        },
+                        "style": "form",
+                        "explode": false
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Search: hits with highlights, filters, sort and facets.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchResults"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "search.query",
+                "x-graphql-field": "Query.searchQuery",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/search/suggest": {
+            "get": {
+                "operationId": "searchSuggest",
+                "tags": [
+                    "search"
+                ],
+                "summary": "Type-ahead: titles of content and phrases others searched for that start like the text.",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 20,
+                            "default": 6
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Type-ahead: titles of content and phrases others searched for that start like the text.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchSuggestions"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "search.suggest",
+                "x-graphql-field": "Query.searchSuggest",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/search/top": {
+            "get": {
+                "operationId": "searchTop",
+                "tags": [
+                    "search"
+                ],
+                "summary": "The phrases searched for most, with how many hits they got on average.",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "zeroHits",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "description": "true: only phrases that found nothing (content to write)."
+                        },
+                        "description": "true: only phrases that found nothing (content to write)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The phrases searched for most, with how many hits they got on average.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchTopPhrases"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "search.top",
+                "x-graphql-field": "Query.searchTop",
+                "x-exponential-scope": "read"
             }
         },
         "/services/expaccount/activation-key-valid": {
@@ -53362,6 +53707,245 @@
                     }
                 }
             },
+            "SearchFacet": {
+                "type": "object",
+                "required": [
+                    "field",
+                    "values"
+                ],
+                "properties": {
+                    "field": {
+                        "type": "string",
+                        "enum": [
+                            "class",
+                            "section"
+                        ]
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchFacetValue"
+                        }
+                    }
+                }
+            },
+            "SearchFacetValue": {
+                "type": "object",
+                "required": [
+                    "value",
+                    "name",
+                    "count"
+                ],
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "SearchHit": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "contentId",
+                    "remoteId",
+                    "name",
+                    "classIdentifier",
+                    "sectionId",
+                    "urlAlias",
+                    "published",
+                    "modified",
+                    "highlight",
+                    "snippet"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "remoteId": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "sectionId": {
+                        "type": "integer"
+                    },
+                    "urlAlias": {
+                        "type": "string",
+                        "description": "The URL alias of the location, without a leading slash."
+                    },
+                    "published": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "highlight": {
+                        "type": "string",
+                        "description": "The name as HTML: escaped, the words searched for in <mark>."
+                    },
+                    "snippet": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "A passage of a text field as HTML (escaped, the words in <mark>); null when no text field holds them."
+                    }
+                }
+            },
+            "SearchResults": {
+                "type": "object",
+                "required": [
+                    "query",
+                    "total",
+                    "offset",
+                    "limit",
+                    "engine",
+                    "hits",
+                    "facets",
+                    "facetsExact"
+                ],
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "engine": {
+                        "type": "string",
+                        "description": "kernel (the built-in engine) or solr (ezfind)."
+                    },
+                    "hits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchHit"
+                        }
+                    },
+                    "facets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchFacet"
+                        }
+                    },
+                    "facetsExact": {
+                        "type": "boolean",
+                        "description": "false when the kernel engine counted only the first FacetScanLimit hits."
+                    }
+                }
+            },
+            "SearchSuggestion": {
+                "type": "object",
+                "required": [
+                    "text",
+                    "kind",
+                    "nodeId",
+                    "urlAlias",
+                    "classIdentifier"
+                ],
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "content",
+                            "phrase"
+                        ]
+                    },
+                    "nodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "urlAlias": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "classIdentifier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "SearchSuggestions": {
+                "type": "object",
+                "required": [
+                    "query",
+                    "items"
+                ],
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchSuggestion"
+                        }
+                    }
+                }
+            },
+            "SearchTopPhrase": {
+                "type": "object",
+                "required": [
+                    "phrase",
+                    "count",
+                    "averageHits"
+                ],
+                "properties": {
+                    "phrase": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "averageHits": {
+                        "type": "number",
+                        "description": "Hits per search, on average."
+                    }
+                }
+            },
+            "SearchTopPhrases": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchTopPhrase"
+                        }
+                    }
+                }
+            },
             "SelectionOption": {
                 "type": "object",
                 "description": "A chosen option of a selection field.",
@@ -54024,5 +54608,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "97732b617e00"
+    "x-exponential-operations-hash": "dffbb47c598b"
 }
