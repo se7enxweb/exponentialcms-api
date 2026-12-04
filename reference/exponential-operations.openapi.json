@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+f0068ecc7616",
+        "version": "1.0.0+bc34d555290b",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "f0068ecc7616"
+        "x-exponential-schema-hash": "bc34d555290b"
     },
     "security": [
         {},
@@ -32,6 +32,10 @@
         {
             "name": "health",
             "description": "Health and status of the installation, for monitors and dashboards."
+        },
+        {
+            "name": "i18n",
+            "description": "The languages of content: the fallback order of a siteaccess, the translations of an item, translation coverage."
         },
         {
             "name": "media",
@@ -436,6 +440,182 @@
                 },
                 "x-exponential-operation": "health.status",
                 "x-graphql-field": "Query.healthStatus",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/i18n/coverage": {
+            "get": {
+                "operationId": "i18nCoverage",
+                "tags": [
+                    "i18n"
+                ],
+                "summary": "How many content items of a subtree are translated, per language.",
+                "parameters": [
+                    {
+                        "name": "subtree",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 2,
+                            "description": "A node id (default 2, the content root)."
+                        },
+                        "description": "A node id (default 2, the content root)."
+                    },
+                    {
+                        "name": "all",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "description": "Every content language, not only those of the siteaccess."
+                        },
+                        "description": "Every content language, not only those of the siteaccess."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "How many content items of a subtree are translated, per language.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/I18nCoverage"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "i18n.coverage",
+                "x-graphql-field": "Query.i18nCoverage",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/i18n/languages": {
+            "get": {
+                "operationId": "i18nLanguages",
+                "tags": [
+                    "i18n"
+                ],
+                "summary": "The languages of the siteaccess in fallback order, and every content language.",
+                "responses": {
+                    "200": {
+                        "description": "The languages of the siteaccess in fallback order, and every content language.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/I18nLanguages"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "i18n.languages",
+                "x-graphql-field": "Query.i18nLanguages",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/i18n/status/{contentId}": {
+            "get": {
+                "operationId": "i18nStatus",
+                "tags": [
+                    "i18n"
+                ],
+                "summary": "The translations of a content item: present, outdated against the main language, missing.",
+                "parameters": [
+                    {
+                        "name": "contentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The translations of a content item: present, outdated against the main language, missing.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/I18nStatus"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "i18n.status",
+                "x-graphql-field": "Query.i18nStatus",
                 "x-exponential-scope": "read"
             }
         },
@@ -53256,6 +53436,167 @@
                     }
                 }
             },
+            "I18nCoverage": {
+                "type": "object",
+                "required": [
+                    "subtree",
+                    "total",
+                    "languages"
+                ],
+                "properties": {
+                    "subtree": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Published content items in the subtree."
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/I18nCoverageEntry"
+                        }
+                    }
+                }
+            },
+            "I18nCoverageEntry": {
+                "type": "object",
+                "required": [
+                    "locale",
+                    "translated",
+                    "percent"
+                ],
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "translated": {
+                        "type": "integer"
+                    },
+                    "percent": {
+                        "type": "number"
+                    }
+                }
+            },
+            "I18nLanguage": {
+                "type": "object",
+                "required": [
+                    "locale",
+                    "name",
+                    "id"
+                ],
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "I18nLanguages": {
+                "type": "object",
+                "required": [
+                    "siteaccess",
+                    "fallback",
+                    "showUntranslated",
+                    "all"
+                ],
+                "properties": {
+                    "siteaccess": {
+                        "type": "string"
+                    },
+                    "fallback": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/I18nLanguage"
+                        },
+                        "description": "SiteLanguageList[]: the first is the main language of the siteaccess, then the order missing translations fall back through."
+                    },
+                    "showUntranslated": {
+                        "type": "boolean",
+                        "description": "Content in none of these languages is shown in its own main language."
+                    },
+                    "all": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/I18nLanguage"
+                        },
+                        "description": "Every content language of the installation."
+                    }
+                }
+            },
+            "I18nStatus": {
+                "type": "object",
+                "required": [
+                    "contentId",
+                    "mainLanguage",
+                    "alwaysAvailable",
+                    "translations",
+                    "missing"
+                ],
+                "properties": {
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "mainLanguage": {
+                        "type": "string"
+                    },
+                    "alwaysAvailable": {
+                        "type": "boolean",
+                        "description": "Shown in its main language where a translation is missing."
+                    },
+                    "translations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/I18nTranslation"
+                        }
+                    },
+                    "missing": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Languages of the siteaccess without a translation."
+                    }
+                }
+            },
+            "I18nTranslation": {
+                "type": "object",
+                "required": [
+                    "locale",
+                    "name",
+                    "main",
+                    "modified",
+                    "outdated"
+                ],
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "The content name in this language."
+                    },
+                    "main": {
+                        "type": "boolean"
+                    },
+                    "modified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601: the last edit of this translation."
+                    },
+                    "outdated": {
+                        "type": "boolean",
+                        "description": "The main language was edited after this translation."
+                    }
+                }
+            },
             "Image": {
                 "type": "object",
                 "description": "An image field: the original and the aliases asked for (imageAliases).",
@@ -55144,5 +55485,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "43f5efc964c4"
+    "x-exponential-operations-hash": "8c8c9833fc7f"
 }
