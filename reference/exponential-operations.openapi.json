@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+1eef25629343",
+        "version": "1.0.0+56ae26244034",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "1eef25629343"
+        "x-exponential-schema-hash": "56ae26244034"
     },
     "security": [
         {},
@@ -52,6 +52,10 @@
         {
             "name": "i18n",
             "description": "The languages of content: the fallback order of a siteaccess, the translations of an item, translation coverage."
+        },
+        {
+            "name": "jobs",
+            "description": "The jobs of the job queue: own jobs or all of them, progress, cancel and retry."
         },
         {
             "name": "media",
@@ -1644,6 +1648,281 @@
                 "x-exponential-operation": "i18n.status",
                 "x-graphql-field": "Query.i18nStatus",
                 "x-exponential-scope": "read"
+            }
+        },
+        "/jobs/jobs": {
+            "get": {
+                "operationId": "jobsList",
+                "tags": [
+                    "jobs"
+                ],
+                "summary": "Jobs, newest first: the requester's own, or every job with expqueue/view.",
+                "parameters": [
+                    {
+                        "name": "state",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "queued",
+                                "ready",
+                                "running",
+                                "retry",
+                                "held",
+                                "done",
+                                "dead",
+                                "cancelled"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_.\\-]{1,100}$"
+                        }
+                    },
+                    {
+                        "name": "mine",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "description": "Only own jobs, also with expqueue/view."
+                        },
+                        "description": "Only own jobs, also with expqueue/view."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Jobs, newest first: the requester's own, or every job with expqueue/view.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JobsJobs"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "jobs.list",
+                "x-graphql-field": "Query.jobsList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/jobs/jobs/{uuid}": {
+            "get": {
+                "operationId": "jobsGet",
+                "tags": [
+                    "jobs"
+                ],
+                "summary": "One job with its state and progress.",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F-]{8,64}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One job with its state and progress.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JobsJob"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "jobs.get",
+                "x-graphql-field": "Query.jobsGet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/jobs/jobs/{uuid}/cancel": {
+            "post": {
+                "operationId": "jobsCancel",
+                "tags": [
+                    "jobs"
+                ],
+                "summary": "Cancel a job that has not finished: one's own, or any with expqueue/manage. A running job stops at its next step.",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F-]{8,64}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cancel a job that has not finished: one's own, or any with expqueue/manage. A running job stops at its next step.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JobsJob"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "jobs.cancel",
+                "x-graphql-field": "Mutation.jobsCancel",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/jobs/jobs/{uuid}/retry": {
+            "post": {
+                "operationId": "jobsRetry",
+                "tags": [
+                    "jobs"
+                ],
+                "summary": "Run a dead or cancelled job again (expqueue/manage).",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F-]{8,64}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Run a dead or cancelled job again (expqueue/manage).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JobsJob"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "jobs.retry",
+                "x-graphql-field": "Mutation.jobsRetry",
+                "x-exponential-scope": "edit"
             }
         },
         "/locations/{locationId}": {
@@ -56594,6 +56873,144 @@
                     }
                 }
             },
+            "JobsJob": {
+                "type": "object",
+                "required": [
+                    "uuid",
+                    "type",
+                    "state",
+                    "summary",
+                    "mine",
+                    "created",
+                    "started",
+                    "finished",
+                    "attempts",
+                    "maxAttempts",
+                    "progress",
+                    "lastError",
+                    "canCancel",
+                    "canRetry"
+                ],
+                "properties": {
+                    "uuid": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "The handler (expai.request, image.alias ...)."
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "ready",
+                            "running",
+                            "retry",
+                            "held",
+                            "done",
+                            "dead",
+                            "cancelled"
+                        ]
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "mine": {
+                        "type": "boolean",
+                        "description": "The requester started it."
+                    },
+                    "created": {
+                        "type": "string"
+                    },
+                    "started": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "finished": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "attempts": {
+                        "type": "integer"
+                    },
+                    "maxAttempts": {
+                        "type": "integer"
+                    },
+                    "progress": {
+                        "$ref": "#/components/schemas/JobsProgress"
+                    },
+                    "lastError": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "canCancel": {
+                        "type": "boolean",
+                        "description": "This requester may cancel it now."
+                    },
+                    "canRetry": {
+                        "type": "boolean",
+                        "description": "This requester may run it again now."
+                    }
+                }
+            },
+            "JobsJobs": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/JobsJob"
+                        }
+                    }
+                }
+            },
+            "JobsProgress": {
+                "type": "object",
+                "required": [
+                    "done",
+                    "total",
+                    "percent",
+                    "message"
+                ],
+                "properties": {
+                    "done": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "percent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            },
             "Link": {
                 "type": "object",
                 "description": "A URL field.",
@@ -59296,5 +59713,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "6318e4e1094e"
+    "x-exponential-operations-hash": "f76875590132"
 }
