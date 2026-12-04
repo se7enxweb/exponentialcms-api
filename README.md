@@ -1,0 +1,54 @@
+# @exponentialcms/api
+
+The typed TypeScript client of every **feature set** of the Exponential API contract: health, the services bridge
+(about 700 ezjscore server functions a site may opt in to), the operation list, and every set that follows. It is
+**generated**: `src/generated/client.ts` is written by `@exponentialcms/codegen` from the kernel's reference OpenAPI
+document, and nothing in it is written by hand.
+
+> Not on npm yet. Install it from GitHub: `npm install github:se7enxweb/exponentialcms-api`.
+
+## Use
+
+```ts
+import { createContentApi } from '@exponentialcms/api';
+
+const api = createContentApi({ baseUrl: 'https://www.example.com', apiKey: process.env.EXPONENTIAL_API_KEY });
+
+const ready = await api.healthReady();                         // { status: 'ok', checks: [...] }
+const node = await api.servicesExpnodeGet({ nodeId: 2 });      // { data: ServicesNode, meta }
+const children = await api.servicesExpnodeChildren({ nodeId: 2, limit: 10 });
+const operations = await api.operationsList({ set: 'health' });
+```
+
+A site answers only the sets it switched on (`rest.ini [ApiOperationSettings] EnabledSetList[]`) and only the
+operations the request may call; a call of anything else answers 404 or 403 (`ExponentialApiError`). To get a client
+with exactly what one site serves, generate it from that site instead:
+
+```bash
+npx exponential-codegen --openapi https://www.example.com/api/openapi.json --out src/exponential.ts
+```
+
+## How it is made
+
+| Step | What |
+|---|---|
+| 1 | `./console exp:api:operations:export --output=exponential-operations.openapi.json` on an installation with every shipped extension: the core document plus the operations of every available provider |
+| 2 | the file is committed as `reference/exponential-operations.openapi.json` |
+| 3 | `npm run generate` writes `src/generated/client.ts` with `@exponentialcms/codegen --openapi` |
+| 4 | CI: `npm run generate:check` fails when the committed client differs from the reference document |
+
+The reference document is also exported as `@exponentialcms/api/reference.openapi.json`.
+
+Today the generator writes methods for the read operations (`GET`). Writes (mutations with a JSON body) follow when
+the generator supports request bodies; per-set entry points (`@exponentialcms/api/health` ...) follow when it can
+split the output by set.
+
+## Documentation
+
+- [Feature sets: operations on the contract](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/feature-sets.md)
+- [The services bridge](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/services-bridge.md)
+- [Health and status](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/health-and-status.md)
+
+## License
+
+GPL-2.0-or-later.

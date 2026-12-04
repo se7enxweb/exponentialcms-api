@@ -1,0 +1,68 @@
+{
+  "name": "@exponentialcms/api",
+  "version": "1.0.0",
+  "description": "The typed client of every Exponential feature set (health, services, operations ...), generated from the kernel's reference OpenAPI document: nothing here is written by hand.",
+  "keywords": [
+    "exponential",
+    "exponential-cms",
+    "openapi",
+    "headless",
+    "sdk",
+    "typescript"
+  ],
+  "homepage": "https://github.com/se7enxweb/exponentialcms-api#readme",
+  "bugs": "https://github.com/se7enxweb/exponentialcms-api/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/se7enxweb/exponentialcms-api.git"
+  },
+  "license": "GPL-2.0-or-later",
+  "author": "Exponential Foundation and 7x <info@se7enx.com>",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./reference.openapi.json": "./reference/exponential-operations.openapi.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "reference",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "generate:check": "node scripts/generate.mjs --check",
+    "build": "node scripts/clean.mjs dist && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/cjs-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "node scripts/clean.mjs build-test && tsc -p tsconfig.test.json",
+    "test": "node scripts/run-tests.mjs build-test/test",
+    "prepare": "npm run build",
+    "prepack": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@exponentialcms/codegen": "github:se7enxweb/exponentialcms-codegen#95266765ab7a4942ba81e4bb318ddd3399465af0",
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.3"
+  }
+}
