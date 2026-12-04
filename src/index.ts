@@ -11,4 +11,4 @@
  *
  * Nothing in src/generated is written by hand; `npm run generate` writes it again.
  */
-export * from './generated/client.js';
+export * from './generated/index.js';

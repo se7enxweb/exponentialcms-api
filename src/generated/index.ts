@@ -526,7 +526,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   const base = /\/api\/content\/v\d+$/.test(given) ? given : `${given}/api/content/v1`;
   const fetchImpl = options.fetch ?? globalThis.fetch;
   let warned = false;
-  async function call<T>(path: string, queryNames: string[], params: Record<string, unknown>, call?: CallOptions): Promise<T> {
+  async function call<T>(method: string, path: string, queryNames: string[], bodyNames: string[], params: Record<string, unknown>, call?: CallOptions): Promise<T> {
     let url = base + path.replace(/\{(\w+)\}/g, (_m, name: string) => {
       const value = params[name];
       if (value === undefined || value === null || value === '') throw new TypeError(`${name} is required`);
@@ -543,7 +543,16 @@ export function createContentApi(options: ContentApiOptions = {}) {
     const headers: Record<string, string> = { Accept: 'application/json', ...options.headers, ...call?.headers };
     if (options.apiKey) headers['Authorization'] = `Bearer ${options.apiKey}`;
     if (options.siteaccess) headers['X-Siteaccess'] = options.siteaccess;
-    const response = await fetchImpl(url, { method: 'GET', headers, ...(call?.signal ? { signal: call.signal } : {}) });
+    let body: string | undefined;
+    if (method !== 'GET') {
+      const sent: Record<string, unknown> = {};
+      for (const name of bodyNames) {
+        if (params[name] !== undefined) sent[name] = params[name];
+      }
+      body = JSON.stringify(sent);
+      headers['Content-Type'] = 'application/json';
+    }
+    const response = await fetchImpl(url, { method, headers, ...(body !== undefined ? { body } : {}), ...(call?.signal ? { signal: call.signal } : {}) });
     const served = response.headers.get('X-Exponential-Schema');
     if (served && SCHEMA_HASH && served !== SCHEMA_HASH && !warned) {
       warned = true;
@@ -560,46 +569,46 @@ export function createContentApi(options: ContentApiOptions = {}) {
   return {
     /** The content classes of the API and their fields. GET /classes */
     listClasses: (params?: Record<string, never>, options?: CallOptions): Promise<ContentClassList> =>
-      call<ContentClassList>("/classes", [], (params ?? {}) as Record<string, unknown>, options),
+      call<ContentClassList>("GET", "/classes", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One content class. GET /classes/{identifier} */
     getClass: (params: { identifier: string }, options?: CallOptions): Promise<ContentClass> =>
-      call<ContentClass>("/classes/{identifier}", [], (params ?? {}) as Record<string, unknown>, options),
+      call<ContentClass>("GET", "/classes/{identifier}", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Content by its remote id. GET /content/remote/{remoteId} */
     getContentByRemoteId: (params: { remoteId: string; lang?: string; imageAliases?: string }, options?: CallOptions): Promise<Content> =>
-      call<Content>("/content/remote/{remoteId}", ["lang","imageAliases"], (params ?? {}) as Record<string, unknown>, options),
+      call<Content>("GET", "/content/remote/{remoteId}", ["lang","imageAliases"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Content by its id. GET /content/{contentId} */
     getContent: (params: { contentId: number; lang?: string; imageAliases?: string }, options?: CallOptions): Promise<Content> =>
-      call<Content>("/content/{contentId}", ["lang","imageAliases"], (params ?? {}) as Record<string, unknown>, options),
+      call<Content>("GET", "/content/{contentId}", ["lang","imageAliases"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the site answers at all (no database). GET /health/live */
     healthLive: (params?: Record<string, never>, options?: CallOptions): Promise<HealthLive> =>
-      call<HealthLive>("/health/live", [], (params ?? {}) as Record<string, unknown>, options),
+      call<HealthLive>("GET", "/health/live", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the site can serve: database, var, cache and storage. GET /health/ready */
     healthReady: (params?: Record<string, never>, options?: CallOptions): Promise<HealthReady> =>
-      call<HealthReady>("/health/ready", [], (params ?? {}) as Record<string, unknown>, options),
+      call<HealthReady>("GET", "/health/ready", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Versions, contract hashes, extensions, job queue, webhooks and search engine. GET /health/status */
     healthStatus: (params?: Record<string, never>, options?: CallOptions): Promise<HealthStatus> =>
-      call<HealthStatus>("/health/status", [], (params ?? {}) as Record<string, unknown>, options),
+      call<HealthStatus>("GET", "/health/status", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The content at a location. GET /locations/{locationId} */
     getLocation: (params: { locationId: number; lang?: string; imageAliases?: string }, options?: CallOptions): Promise<Content> =>
-      call<Content>("/locations/{locationId}", ["lang","imageAliases"], (params ?? {}) as Record<string, unknown>, options),
+      call<Content>("GET", "/locations/{locationId}", ["lang","imageAliases"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The content below a location. GET /locations/{locationId}/children */
     listChildren: (params: { locationId: number; lang?: string; imageAliases?: string; limit?: number; offset?: number; cursor?: string; sort?: "PATH" | "PUBLISHED" | "MODIFIED" | "SECTION" | "DEPTH" | "CLASS_IDENTIFIER" | "CLASS_NAME" | "PRIORITY" | "NAME" | "NODE_ID"; order?: "ASC" | "DESC"; class?: string; depth?: number }, options?: CallOptions): Promise<ContentPage> =>
-      call<ContentPage>("/locations/{locationId}/children", ["lang","imageAliases","limit","offset","cursor","sort","order","class","depth"], (params ?? {}) as Record<string, unknown>, options),
+      call<ContentPage>("GET", "/locations/{locationId}/children", ["lang","imageAliases","limit","offset","cursor","sort","order","class","depth"], [], (params ?? {}) as Record<string, unknown>, options),
     /** This document (also at /api/openapi.json). GET /openapi.json */
     getOpenApiDocument: (params?: Record<string, never>, options?: CallOptions): Promise<Record<string, unknown>> =>
-      call<Record<string, unknown>>("/openapi.json", [], (params ?? {}) as Record<string, unknown>, options),
+      call<Record<string, unknown>>("GET", "/openapi.json", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The sets and operations of the contract this request may call. GET /operations */
     operationsList: (params?: { set?: string }, options?: CallOptions): Promise<OperationsList> =>
-      call<OperationsList>("/operations", ["set"], (params ?? {}) as Record<string, unknown>, options),
+      call<OperationsList>("GET", "/operations", ["set"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One operation this request may call, with its input and output schema. GET /operations/{id} */
     operationsGet: (params: { id: string }, options?: CallOptions): Promise<OperationsDetail> =>
-      call<OperationsDetail>("/operations/{id}", [], (params ?? {}) as Record<string, unknown>, options),
+      call<OperationsDetail>("GET", "/operations/{id}", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The content at a URL alias of the site (/about/company). GET /resolve */
     resolvePath: (params: { path: string; lang?: string; imageAliases?: string }, options?: CallOptions): Promise<Content> =>
-      call<Content>("/resolve", ["path","lang","imageAliases"], (params ?? {}) as Record<string, unknown>, options),
+      call<Content>("GET", "/resolve", ["path","lang","imageAliases"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Search with the search engine of the site. GET /search */
     search: (params: { q: string; class?: string; parentLocationId?: number; lang?: string; imageAliases?: string; limit?: number; offset?: number; cursor?: string }, options?: CallOptions): Promise<ContentPage> =>
-      call<ContentPage>("/search", ["q","class","parentLocationId","lang","imageAliases","limit","offset","cursor"], (params ?? {}) as Record<string, unknown>, options),
+      call<ContentPage>("GET", "/search", ["q","class","parentLocationId","lang","imageAliases","limit","offset","cursor"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether an activation key is valid. GET /services/expaccount/activation-key-valid */
     servicesExpaccountActivationKeyValid: (params?: { key?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: valid. */
@@ -610,7 +619,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: valid. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/activation-key-valid", ["key"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/activation-key-valid", ["key"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a reset key is valid. GET /services/expaccount/forgot-key-valid */
     servicesExpaccountForgotKeyValid: (params?: { key?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: valid. */
@@ -621,7 +630,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: valid. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/forgot-key-valid", ["key"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/forgot-key-valid", ["key"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Your account: profile data, groups, role count. GET /services/expaccount/me */
     servicesExpaccountMe: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: user. */
@@ -632,7 +641,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: user. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/me", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/me", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Your groups. GET /services/expaccount/my-groups */
     servicesExpaccountMyGroups: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: groups. */
@@ -643,7 +652,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/my-groups", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/my-groups", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Your login count, last visit and failed attempts. GET /services/expaccount/my-login-info */
     servicesExpaccountMyLoginInfo: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: login info. */
@@ -654,7 +663,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: login info. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/my-login-info", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/my-login-info", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Your roles. GET /services/expaccount/my-roles */
     servicesExpaccountMyRoles: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: roles. */
@@ -665,7 +674,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: roles. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/my-roles", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/my-roles", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of open password reset requests. GET /services/expaccount/pending-resets */
     servicesExpaccountPendingResets: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -676,7 +685,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/pending-resets", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/pending-resets", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether registration is open and how it is verified. GET /services/expaccount/registration-options */
     servicesExpaccountRegistrationOptions: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: allowed, verification, rules. */
@@ -687,7 +696,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: allowed, verification, rules. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/registration-options", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/registration-options", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The accounts waiting for activation, paged. GET /services/expaccount/unactivated */
     servicesExpaccountUnactivated: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged users. */
@@ -698,7 +707,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged users. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/unactivated", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/unactivated", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of accounts waiting for activation. GET /services/expaccount/unactivated-count */
     servicesExpaccountUnactivatedCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -709,7 +718,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expaccount/unactivated-count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expaccount/unactivated-count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Attributes of a datatype across current objects (readable ones). GET /services/expattribute/by-data-type */
     servicesExpattributeByDataType: (params: { datatype: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page. */
@@ -720,7 +729,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/by-data-type", ["datatype","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/by-data-type", ["datatype","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The class attribute definition of an attribute. GET /services/expattribute/class-attribute */
     servicesExpattributeClassAttribute: (params?: { objectId?: number; identifier?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: class attribute. */
@@ -731,7 +740,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: class attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/class-attribute", ["objectId","identifier"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/class-attribute", ["objectId","identifier"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The datatype of an attribute. GET /services/expattribute/data-type */
     servicesExpattributeDataType: (params?: { objectId?: number; identifier?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: datatype. */
@@ -742,7 +751,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: datatype. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/data-type", ["objectId","identifier"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/data-type", ["objectId","identifier"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The classes that have an attribute of a datatype. GET /services/expattribute/data-type-classes */
     servicesExpattributeDataTypeClasses: (params: { datatype: string }, options?: CallOptions): Promise<{
   /** Not typed yet: classes. */
@@ -753,7 +762,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/data-type-classes", ["datatype"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/data-type-classes", ["datatype"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One datatype: name, flags and the classes using it. GET /services/expattribute/data-type-info */
     servicesExpattributeDataTypeInfo: (params: { datatype: string }, options?: CallOptions): Promise<{
   /** Not typed yet: datatype. */
@@ -764,7 +773,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: datatype. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/data-type-info", ["datatype"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/data-type-info", ["datatype"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The datatype catalogue. GET /services/expattribute/data-types */
     servicesExpattributeDataTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: datatypes. */
@@ -775,7 +784,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: datatypes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/data-types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/data-types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One attribute of an object with its value. GET /services/expattribute/get */
     servicesExpattributeGet: (params?: { objectId?: number; identifier?: string; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attribute. */
@@ -786,7 +795,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/get", ["objectId","identifier","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/get", ["objectId","identifier","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** An attribute by its id and version. GET /services/expattribute/get-by-id */
     servicesExpattributeGetById: (params: { attributeId: number; version: number }, options?: CallOptions): Promise<{
   /** Not typed yet: attribute. */
@@ -797,7 +806,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/get-by-id", ["attributeId","version"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/get-by-id", ["attributeId","version"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the attribute has content. GET /services/expattribute/has-content */
     servicesExpattributeHasContent: (params?: { objectId?: number; identifier?: string; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {has_content}. */
@@ -808,7 +817,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {has_content}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/has-content", ["objectId","identifier","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/has-content", ["objectId","identifier","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The value of an attribute in every version, newest first. GET /services/expattribute/history */
     servicesExpattributeHistory: (params: { objectId: number; identifier: string; limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: versions. */
@@ -819,7 +828,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: versions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/history", ["objectId","identifier","limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/history", ["objectId","identifier","limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The value of an attribute in every language. GET /services/expattribute/languages */
     servicesExpattributeLanguages: (params: { objectId: number; identifier: string }, options?: CallOptions): Promise<{
   /** Not typed yet: language => value. */
@@ -830,7 +839,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => value. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/languages", ["objectId","identifier"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/languages", ["objectId","identifier"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Required attributes without content in a version. GET /services/expattribute/missing-required */
     servicesExpattributeMissingRequired: (params: { objectId: number; version?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: identifiers. */
@@ -841,7 +850,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: identifiers. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/missing-required", ["objectId","version"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/missing-required", ["objectId","version"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The attribute as its string form (the format writes accept). GET /services/expattribute/string */
     servicesExpattributeString: (params?: { objectId?: number; identifier?: string; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {string}. */
@@ -852,7 +861,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {string}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/string", ["objectId","identifier","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/string", ["objectId","identifier","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The title text of an attribute. GET /services/expattribute/title */
     servicesExpattributeTitle: (params?: { objectId?: number; identifier?: string; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {title}. */
@@ -863,7 +872,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {title}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/title", ["objectId","identifier","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/title", ["objectId","identifier","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Checks a draft: required attributes filled, input valid. GET /services/expattribute/validate-draft */
     servicesExpattributeValidateDraft: (params: { objectId: number; version: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {valid, problems}. */
@@ -874,7 +883,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {valid, problems}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/validate-draft", ["objectId","version"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/validate-draft", ["objectId","version"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Only the value of an attribute. GET /services/expattribute/value */
     servicesExpattributeValue: (params?: { objectId?: number; identifier?: string; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: value. */
@@ -885,7 +894,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: value. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expattribute/value", ["objectId","identifier","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expattribute/value", ["objectId","identifier","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The account information of the current checkout (the temporary order). GET /services/expbasket/account-info */
     servicesExpbasketAccountInfo: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: account information fields. */
@@ -896,7 +905,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: account information fields. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/account-info", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/account-info", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Baskets of all sessions with their size and age. GET /services/expbasket/admin-list */
     servicesExpbasketAdminList: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of baskets. */
@@ -907,7 +916,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of baskets. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/admin-list", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/admin-list", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One basket of any session. GET /services/expbasket/admin-view */
     servicesExpbasketAdminView: (params: { basketId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: basket. */
@@ -918,7 +927,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: basket. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/admin-view", ["basketId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/admin-view", ["basketId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a product can be put in this basket (type and currency compatible). GET /services/expbasket/can-add */
     servicesExpbasketCanAdd: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: can, reason. */
@@ -929,7 +938,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: can, reason. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/can-add", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/can-add", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** What is needed before the checkout: lines, login, country, account handler, VAT known. GET /services/expbasket/checkout-status */
     servicesExpbasketCheckoutStatus: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: steps with status and blockers. */
@@ -940,7 +949,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: steps with status and blockers. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/checkout-status", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/checkout-status", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of lines and units in the basket. GET /services/expbasket/count */
     servicesExpbasketCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: lines, quantity. */
@@ -951,7 +960,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: lines, quantity. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The currency of the basket and the preferred one of the user. GET /services/expbasket/currency */
     servicesExpbasketCurrency: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: basket, preferred. */
@@ -962,7 +971,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: basket, preferred. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/currency", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/currency", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the basket has no lines. GET /services/expbasket/is-empty */
     servicesExpbasketIsEmpty: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: empty. */
@@ -973,7 +982,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: empty. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/is-empty", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/is-empty", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One line of the basket. GET /services/expbasket/item */
     servicesExpbasketItem: (params: { itemId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: line. */
@@ -984,7 +993,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: line. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/item", ["itemId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/item", ["itemId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The lines of the basket. GET /services/expbasket/items */
     servicesExpbasketItems: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of lines. */
@@ -995,7 +1004,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of lines. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/items", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/items", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The temporary order with shipping and VAT as the confirm step shows it. GET /services/expbasket/review */
     servicesExpbasketReview: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: temporary order with lines and order items. */
@@ -1006,7 +1015,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: temporary order with lines and order items. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/review", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/review", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Totals with and without VAT, VAT per rate, shipping. GET /services/expbasket/totals */
     servicesExpbasketTotals: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: totals. */
@@ -1017,7 +1026,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: totals. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/totals", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/totals", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The basket of this session: lines, options, totals per VAT rate, currency. GET /services/expbasket/view */
     servicesExpbasketView: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: basket id, items, totals, vat groups. */
@@ -1028,7 +1037,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: basket id, items, totals, vat groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbasket/view", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbasket/view", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The bookmarks, paged: all of them flat (the order of the content bookmarks fetch), or only those of one folder (0 is the top level). GET /services/expbookmark/bookmarks */
     servicesExpbookmarkBookmarks: (params?: { limit?: number; offset?: number; folder?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged bookmarks. */
@@ -1039,7 +1048,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged bookmarks. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbookmark/bookmarks", ["limit","offset","folder"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbookmark/bookmarks", ["limit","offset","folder"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The folders of the current user as a flat list, paged. GET /services/expbookmark/folders */
     servicesExpbookmarkFolders: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged folders. */
@@ -1050,7 +1059,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged folders. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbookmark/folders", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbookmark/folders", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The tree as one flat list in display order (folders before the bookmarks of their level); optionally only the content of a folder. GET /services/expbookmark/rows */
     servicesExpbookmarkRows: (params?: { folder?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of folder and bookmark rows with depth. */
@@ -1061,7 +1070,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of folder and bookmark rows with depth. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbookmark/rows", ["folder"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbookmark/rows", ["folder"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The whole bookmark tree of the current user in one call: nested folders (with depth, path, count of bookmarks inside) and the top level bookmarks. GET /services/expbookmark/tree */
     servicesExpbookmarkTree: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: folders, bookmarks. */
@@ -1072,7 +1081,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: folders, bookmarks. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expbookmark/tree", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expbookmark/tree", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One class attribute by id. GET /services/expclass/attribute */
     servicesExpclassAttribute: (params: { attributeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: attribute. */
@@ -1083,7 +1092,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/attribute", ["attributeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/attribute", ["attributeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One class attribute by class and identifier. GET /services/expclass/attribute-by-identifier */
     servicesExpclassAttributeByIdentifier: (params: { class?: string; identifier: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attribute. */
@@ -1094,7 +1103,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/attribute-by-identifier", ["class","identifier"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/attribute-by-identifier", ["class","identifier"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The attributes of a class in order. GET /services/expclass/attributes */
     servicesExpclassAttributes: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attributes. */
@@ -1105,7 +1114,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attributes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/attributes", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/attributes", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Classes the current user may create objects of. GET /services/expclass/can-instantiate */
     servicesExpclassCanInstantiate: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: classes. */
@@ -1116,7 +1125,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/can-instantiate", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/can-instantiate", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The information collector attributes of a class. GET /services/expclass/collector-attributes */
     servicesExpclassCollectorAttributes: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attributes. */
@@ -1127,7 +1136,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attributes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/collector-attributes", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/collector-attributes", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Classes that are containers. GET /services/expclass/containers */
     servicesExpclassContainers: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: classes. */
@@ -1138,7 +1147,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/containers", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/containers", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of classes. GET /services/expclass/count */
     servicesExpclassCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -1149,7 +1158,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The datatypes available for class attributes. GET /services/expclass/data-types */
     servicesExpclassDataTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: datatypes. */
@@ -1160,7 +1169,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: datatypes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/data-types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/data-types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** A class draft with its attributes. GET /services/expclass/draft */
     servicesExpclassDraft: (params: { classId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: class. */
@@ -1171,7 +1180,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: class. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/draft", ["classId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/draft", ["classId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Class drafts (temporary versions) being edited. GET /services/expclass/drafts */
     servicesExpclassDrafts: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: classes. */
@@ -1182,7 +1191,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/drafts", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/drafts", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** A class with its attributes and groups (id or identifier). GET /services/expclass/get */
     servicesExpclassGet: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: class. */
@@ -1193,7 +1202,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: class. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/get", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/get", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A class by its remote id. GET /services/expclass/get-by-remote-id */
     servicesExpclassGetByRemoteId: (params: { remoteId: string }, options?: CallOptions): Promise<{
   /** Not typed yet: class. */
@@ -1204,7 +1213,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: class. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/get-by-remote-id", ["remoteId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/get-by-remote-id", ["remoteId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The groups a class is in. GET /services/expclass/groups */
     servicesExpclassGroups: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: groups. */
@@ -1215,7 +1224,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/groups", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/groups", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Light map of class id => identifier and name. GET /services/expclass/identifiers */
     servicesExpclassIdentifiers: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list. */
@@ -1226,7 +1235,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/identifiers", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/identifiers", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Languages a class has names in. GET /services/expclass/languages */
     servicesExpclassLanguages: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: language codes. */
@@ -1237,7 +1246,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language codes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/languages", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/languages", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Content classes, optionally of one group. GET /services/expclass/list */
     servicesExpclassList: (params?: { groupId?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of classes. */
@@ -1248,7 +1257,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/list", ["groupId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/list", ["groupId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The name of a class in every language. GET /services/expclass/names */
     servicesExpclassNames: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: language => name. */
@@ -1259,7 +1268,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/names", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/names", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of objects of a class. GET /services/expclass/object-count */
     servicesExpclassObjectCount: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -1270,7 +1279,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/object-count", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/object-count", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Object name and URL alias patterns of a class. GET /services/expclass/patterns */
     servicesExpclassPatterns: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {object_name, url_alias}. */
@@ -1281,7 +1290,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {object_name, url_alias}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/patterns", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/patterns", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the class can be removed and what blocks it. GET /services/expclass/removable */
     servicesExpclassRemovable: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {removable, blockers}. */
@@ -1292,7 +1301,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {removable, blockers}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/removable", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/removable", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The required attributes of a class. GET /services/expclass/required-attributes */
     servicesExpclassRequiredAttributes: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attributes. */
@@ -1303,7 +1312,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attributes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/required-attributes", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/required-attributes", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Classes whose name or identifier contains a text. GET /services/expclass/search */
     servicesExpclassSearch: (params: { text: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of classes. */
@@ -1314,7 +1323,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/search", ["text","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/search", ["text","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The searchable attributes of a class. GET /services/expclass/searchable-attributes */
     servicesExpclassSearchableAttributes: (params?: { class?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attributes. */
@@ -1325,7 +1334,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attributes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/searchable-attributes", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/searchable-attributes", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The names accepted for the default sort of children. GET /services/expclass/sort-fields */
     servicesExpclassSortFields: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: names. */
@@ -1336,7 +1345,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: names. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/sort-fields", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/sort-fields", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Classes with their object counts, most used first. GET /services/expclass/usage */
     servicesExpclassUsage: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page. */
@@ -1347,7 +1356,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclass/usage", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclass/usage", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of classes in a group. GET /services/expclassgroup/class-count */
     servicesExpclassgroupClassCount: (params: { groupId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -1358,7 +1367,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclassgroup/class-count", ["groupId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclassgroup/class-count", ["groupId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The classes in a group. GET /services/expclassgroup/classes */
     servicesExpclassgroupClasses: (params: { groupId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of classes. */
@@ -1369,7 +1378,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclassgroup/classes", ["groupId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclassgroup/classes", ["groupId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of class groups. GET /services/expclassgroup/count */
     servicesExpclassgroupCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -1380,7 +1389,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclassgroup/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclassgroup/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** A class group. GET /services/expclassgroup/get */
     servicesExpclassgroupGet: (params: { groupId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: group. */
@@ -1391,7 +1400,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclassgroup/get", ["groupId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclassgroup/get", ["groupId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A class group by name. GET /services/expclassgroup/get-by-name */
     servicesExpclassgroupGetByName: (params: { name: string }, options?: CallOptions): Promise<{
   /** Not typed yet: group. */
@@ -1402,7 +1411,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclassgroup/get-by-name", ["name"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclassgroup/get-by-name", ["name"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a group has no classes (and can be removed). GET /services/expclassgroup/is-empty */
     servicesExpclassgroupIsEmpty: (params: { groupId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {empty}. */
@@ -1413,7 +1422,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {empty}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclassgroup/is-empty", ["groupId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclassgroup/is-empty", ["groupId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All class groups with their class counts. GET /services/expclassgroup/list */
     servicesExpclassgroupList: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of groups. */
@@ -1424,7 +1433,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclassgroup/list", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclassgroup/list", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The groups a class is in. GET /services/expclassgroup/of-class */
     servicesExpclassgroupOfClass: (params: { class: string }, options?: CallOptions): Promise<{
   /** Not typed yet: groups. */
@@ -1435,7 +1444,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expclassgroup/of-class", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expclassgroup/of-class", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The state of an approval item and whether the current user may decide. GET /services/expcollaboration/approval-status */
     servicesExpcollaborationApprovalStatus: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: state, can_decide. */
@@ -1446,7 +1455,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: state, can_decide. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/approval-status", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/approval-status", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One item, for participants. GET /services/expcollaboration/fetch */
     servicesExpcollaborationFetch: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: item. */
@@ -1457,7 +1466,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: item. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/fetch", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/fetch", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One collaboration group. GET /services/expcollaboration/group-info */
     servicesExpcollaborationGroupInfo: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: group. */
@@ -1468,7 +1477,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/group-info", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/group-info", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The items of a group, paged. GET /services/expcollaboration/group-items */
     servicesExpcollaborationGroupItems: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged items. */
@@ -1479,7 +1488,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged items. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/group-items", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/group-items", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The collaboration groups of the current user. GET /services/expcollaboration/groups */
     servicesExpcollaborationGroups: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged groups. */
@@ -1490,7 +1499,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/groups", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/groups", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The active collaboration handlers. GET /services/expcollaboration/handlers */
     servicesExpcollaborationHandlers: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: identifiers. */
@@ -1501,7 +1510,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: identifiers. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/handlers", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/handlers", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of items, same filters. GET /services/expcollaboration/item-count */
     servicesExpcollaborationItemCount: (params?: { status?: string; isRead?: boolean; group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -1512,7 +1521,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/item-count", ["status","isRead","group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/item-count", ["status","isRead","group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The collaboration items of the current user, paged (status active|inactive|archive, is_read, group). GET /services/expcollaboration/items */
     servicesExpcollaborationItems: (params?: { limit?: number; offset?: number; status?: string; isRead?: boolean; group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged items. */
@@ -1523,7 +1532,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged items. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/items", ["limit","offset","status","isRead","group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/items", ["limit","offset","status","isRead","group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The message and unread message count of an item. GET /services/expcollaboration/message-count */
     servicesExpcollaborationMessageCount: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count, unread. */
@@ -1534,7 +1543,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count, unread. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/message-count", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/message-count", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The messages of an item, paged. GET /services/expcollaboration/messages */
     servicesExpcollaborationMessages: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged messages. */
@@ -1545,7 +1554,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged messages. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/messages", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/messages", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The participants of an item with type and role. GET /services/expcollaboration/participants */
     servicesExpcollaborationParticipants: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: participants. */
@@ -1556,7 +1565,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: participants. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/participants", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/participants", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The approvals waiting for the current user. GET /services/expcollaboration/pending-approvals */
     servicesExpcollaborationPendingApprovals: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged items. */
@@ -1567,7 +1576,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged items. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/pending-approvals", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/pending-approvals", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Active, unread, archived and pending approval counts. GET /services/expcollaboration/summary */
     servicesExpcollaborationSummary: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: counts. */
@@ -1578,7 +1587,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: counts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcollaboration/summary", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcollaboration/summary", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The comments a user wrote. GET /services/expcomment/by-user */
     servicesExpcommentByUser: (params: { userId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of comments. */
@@ -1589,7 +1598,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of comments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/by-user", ["userId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/by-user", ["userId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the current user may comment on a node. GET /services/expcomment/can-comment */
     servicesExpcommentCanComment: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: can. */
@@ -1600,7 +1609,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: can. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/can-comment", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/can-comment", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many comments a node has. GET /services/expcomment/count */
     servicesExpcommentCount: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -1611,7 +1620,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/count", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/count", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The hidden comments below a node (moderation queue). GET /services/expcomment/hidden */
     servicesExpcommentHidden: (params?: { parentNodeId?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of hidden comments. */
@@ -1622,7 +1631,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of hidden comments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/hidden", ["parentNodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/hidden", ["parentNodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The latest comments, everywhere or below a node. GET /services/expcomment/latest */
     servicesExpcommentLatest: (params?: { limit?: number; parentNodeId?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of comments. */
@@ -1633,7 +1642,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of comments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/latest", ["limit","parentNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/latest", ["limit","parentNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The comments below a node, oldest first or newest first. GET /services/expcomment/list */
     servicesExpcommentList: (params: { nodeId: number; limit?: number; offset?: number; newestFirst?: boolean }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of comments. */
@@ -1644,7 +1653,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of comments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/list", ["nodeId","limit","offset","newestFirst"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/list", ["nodeId","limit","offset","newestFirst"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The comments the logged-in user wrote. GET /services/expcomment/mine */
     servicesExpcommentMine: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of comments. */
@@ -1655,7 +1664,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of comments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/mine", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/mine", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Average rating and the count per star of a product. GET /services/expcomment/rating-summary */
     servicesExpcommentRatingSummary: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: average, count, stars. */
@@ -1666,7 +1675,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: average, count, stars. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/rating-summary", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/rating-summary", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The reviews of a product with the average rating. GET /services/expcomment/reviews */
     servicesExpcommentReviews: (params: { nodeId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of reviews, meta average and count. */
@@ -1677,7 +1686,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of reviews, meta average and count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/reviews", ["nodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/reviews", ["nodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Words in comment subjects, authors and texts. GET /services/expcomment/search */
     servicesExpcommentSearch: (params: { text: string; parentNodeId?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of comments. */
@@ -1688,7 +1697,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of comments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/search", ["text","parentNodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/search", ["text","parentNodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One comment. GET /services/expcomment/view */
     servicesExpcommentView: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: comment. */
@@ -1699,7 +1708,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: comment. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcomment/view", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcomment/view", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The current user's queued and running jobs. GET /services/expcontentjob/active */
     servicesExpcontentjobActive: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: jobs. */
@@ -1710,7 +1719,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: jobs. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/active", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/active", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many nodes an operation touches and whether it runs now or as a job. params as in create. GET /services/expcontentjob/estimate */
     servicesExpcontentjobEstimate: (params: { type: string; params: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {nodes, default_mode, now_allowed}. */
@@ -1721,7 +1730,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {nodes, default_mode, now_allowed}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/estimate", ["type","params"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/estimate", ["type","params"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One job with its progress, result and the last log lines. GET /services/expcontentjob/get */
     servicesExpcontentjobGet: (params: { jobId: string; logLines?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: job. */
@@ -1732,7 +1741,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: job. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/get", ["jobId","logLines"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/get", ["jobId","logLines"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The current user's jobs, newest first. state: queued, running, done, failed, cancelled or all. GET /services/expcontentjob/list */
     servicesExpcontentjobList: (params?: { state?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of jobs. */
@@ -1743,7 +1752,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of jobs. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/list", ["state","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/list", ["state","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The jobs of all users (needs setup/administrate). GET /services/expcontentjob/list-all */
     servicesExpcontentjobListAll: (params?: { state?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of jobs. */
@@ -1754,7 +1763,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of jobs. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/list-all", ["state","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/list-all", ["state","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The job that locks a node, if any. GET /services/expcontentjob/lock-of */
     servicesExpcontentjobLockOf: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {locked, job_id}. */
@@ -1765,7 +1774,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {locked, job_id}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/lock-of", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/lock-of", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The last lines of the job log. GET /services/expcontentjob/log */
     servicesExpcontentjobLog: (params: { jobId: string; lines?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: lines. */
@@ -1776,7 +1785,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: lines. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/log", ["jobId","lines"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/log", ["jobId","lines"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Only the progress of a job: done, total, percent, phase, message. GET /services/expcontentjob/progress */
     servicesExpcontentjobProgress: (params: { jobId: string }, options?: CallOptions): Promise<{
   /** Not typed yet: progress. */
@@ -1787,7 +1796,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: progress. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/progress", ["jobId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/progress", ["jobId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The result of a finished job. GET /services/expcontentjob/result */
     servicesExpcontentjobResult: (params: { jobId: string }, options?: CallOptions): Promise<{
   /** Not typed yet: result. */
@@ -1798,7 +1807,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: result. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/result", ["jobId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/result", ["jobId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The limits that decide now or job: SynchronousLimit, NowLimit, BatchSize. GET /services/expcontentjob/settings */
     servicesExpcontentjobSettings: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: settings. */
@@ -1809,7 +1818,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: settings. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/settings", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/settings", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Counts of the current user's jobs per state. GET /services/expcontentjob/summary */
     servicesExpcontentjobSummary: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: state => count. */
@@ -1820,7 +1829,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: state => count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/summary", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/summary", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The registered job types with their parameters. GET /services/expcontentjob/types */
     servicesExpcontentjobTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: types. */
@@ -1831,7 +1840,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: types. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcontentjob/types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcontentjob/types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The base currency of the exchange rates and the shop's default. GET /services/expcurrency/base-currency */
     servicesExpcurrencyBaseCurrency: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: base, default. */
@@ -1842,7 +1851,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: base, default. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/base-currency", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/base-currency", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The codes of the active currencies. GET /services/expcurrency/codes */
     servicesExpcurrencyCodes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of codes. */
@@ -1853,7 +1862,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of codes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/codes", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/codes", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Converts an amount from one currency to another with the rates and rounding of the shop. GET /services/expcurrency/convert */
     servicesExpcurrencyConvert: (params: { amount: string; from: string; to: string }, options?: CallOptions): Promise<{
   /** Not typed yet: amount, converted. */
@@ -1864,7 +1873,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: amount, converted. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/convert", ["amount","from","to"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/convert", ["amount","from","to"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many currencies exist. GET /services/expcurrency/count */
     servicesExpcurrencyCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -1875,7 +1884,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The rate between two currencies. GET /services/expcurrency/cross-rate */
     servicesExpcurrencyCrossRate: (params: { from: string; to: string }, options?: CallOptions): Promise<{
   /** Not typed yet: from, to, rate. */
@@ -1886,7 +1895,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: from, to, rate. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/cross-rate", ["from","to"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/cross-rate", ["from","to"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a currency code exists. GET /services/expcurrency/exists */
     servicesExpcurrencyExists: (params: { code: string }, options?: CallOptions): Promise<{
   /** Not typed yet: exists, valid. */
@@ -1897,7 +1906,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: exists, valid. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/exists", ["code"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/exists", ["code"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The currencies with symbol, status and rates. GET /services/expcurrency/list */
     servicesExpcurrencyList: (params?: { onlyActive?: boolean }, options?: CallOptions): Promise<{
   /** Not typed yet: list of currencies. */
@@ -1908,7 +1917,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of currencies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/list", ["onlyActive"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/list", ["onlyActive"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The preferred currency of the current user. GET /services/expcurrency/preferred */
     servicesExpcurrencyPreferred: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: code, valid. */
@@ -1919,7 +1928,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: code, valid. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/preferred", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/preferred", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The exchange rate settings: provider, server, base. GET /services/expcurrency/providers */
     servicesExpcurrencyProviders: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: settings. */
@@ -1930,7 +1939,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: settings. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/providers", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/providers", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The rate of a currency against the base. GET /services/expcurrency/rate */
     servicesExpcurrencyRate: (params: { code: string }, options?: CallOptions): Promise<{
   /** Not typed yet: code, rate. */
@@ -1941,7 +1950,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: code, rate. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/rate", ["code"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/rate", ["code"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The rounding settings of conversions. GET /services/expcurrency/rounding */
     servicesExpcurrencyRounding: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: type, precision, target. */
@@ -1952,7 +1961,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: type, precision, target. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/rounding", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/rounding", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One currency by its code. GET /services/expcurrency/view */
     servicesExpcurrencyView: (params: { code: string }, options?: CallOptions): Promise<{
   /** Not typed yet: currency. */
@@ -1963,7 +1972,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: currency. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expcurrency/view", ["code"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expcurrency/view", ["code"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The design bases in priority order (first wins). GET /services/expdesign/bases */
     servicesExpdesignBases: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of paths. */
@@ -1974,7 +1983,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of paths. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/bases", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/bases", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Template cache settings: compile, cache, override cache and design location cache. GET /services/expdesign/cachestate */
     servicesExpdesignCachestate: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: settings. */
@@ -1985,7 +1994,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: settings. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/cachestate", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/cachestate", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The standard design, the site design and the additional designs of this siteaccess. GET /services/expdesign/current */
     servicesExpdesignCurrent: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: standard, site, additional. */
@@ -1996,7 +2005,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: standard, site, additional. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/current", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/current", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The design directories of the site and of the extensions. GET /services/expdesign/designs */
     servicesExpdesignDesigns: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of name, path, extension. */
@@ -2007,7 +2016,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of name, path, extension. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/designs", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/designs", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The extensions that provide designs for this siteaccess. GET /services/expdesign/extensions */
     servicesExpdesignExtensions: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of extension names. */
@@ -2018,7 +2027,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of extension names. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/extensions", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/extensions", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One override by name. GET /services/expdesign/override */
     servicesExpdesignOverride: (params: { name: string }, options?: CallOptions): Promise<{
   /** Not typed yet: override. */
@@ -2029,7 +2038,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: override. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/override", ["name"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/override", ["name"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many overrides there are. GET /services/expdesign/overridecount */
     servicesExpdesignOverridecount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -2040,7 +2049,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/overridecount", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/overridecount", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The template overrides of override.ini. GET /services/expdesign/overrides */
     servicesExpdesignOverrides: (params?: { limit?: number; offset?: number; source?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of name, source, match file, match. */
@@ -2051,7 +2060,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of name, source, match file, match. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/overrides", ["limit","offset","source"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/overrides", ["limit","offset","source"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The overrides of one template source (node/view/full.tpl). GET /services/expdesign/overridesfor */
     servicesExpdesignOverridesfor: (params: { source: string }, options?: CallOptions): Promise<{
   /** Not typed yet: list of overrides with their conditions. */
@@ -2062,7 +2071,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of overrides with their conditions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/overridesfor", ["source"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/overridesfor", ["source"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Which file a template path resolves to and its overrides. GET /services/expdesign/resolve */
     servicesExpdesignResolve: (params: { template: string }, options?: CallOptions): Promise<{
   /** Not typed yet: template, base_dir, overrides. */
@@ -2073,7 +2082,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: template, base_dir, overrides. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/resolve", ["template"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/resolve", ["template"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The source of a template of a design directory (design/<name>/templates/..., read only). GET /services/expdesign/source */
     servicesExpdesignSource: (params: { path: string }, options?: CallOptions): Promise<{
   /** Not typed yet: path, size, modified, content. */
@@ -2084,7 +2093,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: path, size, modified, content. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/source", ["path"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/source", ["path"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many templates the design resolves. GET /services/expdesign/templatecount */
     servicesExpdesignTemplatecount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -2095,7 +2104,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/templatecount", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/templatecount", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The templates of the resolved design, with the design base each comes from. GET /services/expdesign/templates */
     servicesExpdesignTemplates: (params?: { limit?: number; offset?: number; prefix?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of template, base. */
@@ -2106,7 +2115,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of template, base. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdesign/templates", ["limit","offset","prefix"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdesign/templates", ["limit","offset","prefix"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The best discount percent of a user for a product (class, section, object). GET /services/expdiscount/for-user */
     servicesExpdiscountForUser: (params: { userId: number; nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: percent. */
@@ -2117,7 +2126,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: percent. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdiscount/for-user", ["userId","nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdiscount/for-user", ["userId","nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One discount group with its rules and members. GET /services/expdiscount/group */
     servicesExpdiscountGroup: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: group, rules, members. */
@@ -2128,7 +2137,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group, rules, members. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdiscount/group", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdiscount/group", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The discount groups with their rule and member counts. GET /services/expdiscount/groups */
     servicesExpdiscountGroups: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of groups. */
@@ -2139,7 +2148,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdiscount/groups", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdiscount/groups", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The discount groups a user or user group belongs to. GET /services/expdiscount/groups-of-user */
     servicesExpdiscountGroupsOfUser: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of groups. */
@@ -2150,7 +2159,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdiscount/groups-of-user", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdiscount/groups-of-user", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The users and user groups of a discount group. GET /services/expdiscount/members */
     servicesExpdiscountMembers: (params: { groupId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of members. */
@@ -2161,7 +2170,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of members. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdiscount/members", ["groupId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdiscount/members", ["groupId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The discount percent the logged-in user gets for a product. GET /services/expdiscount/mine */
     servicesExpdiscountMine: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: percent. */
@@ -2172,7 +2181,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: percent. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdiscount/mine", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdiscount/mine", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One rule with its limitations. GET /services/expdiscount/rule */
     servicesExpdiscountRule: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: rule with classes, sections, products. */
@@ -2183,7 +2192,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: rule with classes, sections, products. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdiscount/rule", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdiscount/rule", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The rules of a discount group. GET /services/expdiscount/rules */
     servicesExpdiscountRules: (params: { groupId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of rules. */
@@ -2194,7 +2203,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of rules. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expdiscount/rules", ["groupId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expdiscount/rules", ["groupId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The configuration of the editor for the current user: engine, toolbar, plugins, upload types. GET /services/expeditor/config */
     servicesExpeditorConfig: (params?: { layout?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: engine, toolbar_map, plugins, config, buttons, upload_extensions, switch_enabled. */
@@ -2205,7 +2214,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: engine, toolbar_map, plugins, config, buttons, upload_extensions, switch_enabled. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expeditor/config", ["layout"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expeditor/config", ["layout"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The registered editor engines with the one this user gets, and the entries that cannot work. GET /services/expeditor/engines */
     servicesExpeditorEngines: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: engines (identifier, label, class, current, default), current, default, switch_enabled, problems. */
@@ -2216,7 +2225,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: engines (identifier, label, class, current, default), current, default, switch_enabled, problems. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expeditor/engines", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expeditor/engines", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The editor engine of the current user: the stored preference, the engine in use, the site default. GET /services/expeditor/get */
     servicesExpeditorGet: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: preference, engine, default, switch_enabled. */
@@ -2227,7 +2236,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: preference, engine, default, switch_enabled. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expeditor/get", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expeditor/get", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The file types the upload tab of the editor accepts, and how strictly the server checks them. GET /services/expeditor/upload-extensions */
     servicesExpeditorUploadExtensions: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: extensions, check, enforced. */
@@ -2238,7 +2247,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: extensions, check, enforced. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expeditor/upload-extensions", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expeditor/upload-extensions", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** An Atom 1.0 feed of the latest content below a node. GET /services/expfeed/atom */
     servicesExpfeedAtom: (params: { nodeId: number; limit?: number; classes?: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: content type and the document text. */
@@ -2249,7 +2258,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: content type and the document text. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/atom", ["nodeId","limit","classes"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/atom", ["nodeId","limit","classes"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The feed addresses a site offers for a node: the generic ones and the exports that cover it. GET /services/expfeed/discover */
     servicesExpfeedDiscover: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of feeds with type and URL. */
@@ -2260,7 +2269,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of feeds with type and URL. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/discover", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/discover", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One RSS export with its sources. GET /services/expfeed/export */
     servicesExpfeedExport: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: export with sources. */
@@ -2271,7 +2280,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: export with sources. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/export", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/export", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One RSS export by its access URL name. GET /services/expfeed/export-by-url */
     servicesExpfeedExportByUrl: (params: { accessUrl: string }, options?: CallOptions): Promise<{
   /** Not typed yet: export with sources. */
@@ -2282,7 +2291,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: export with sources. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/export-by-url", ["accessUrl"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/export-by-url", ["accessUrl"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The RSS exports with their address, format and number of items. GET /services/expfeed/exports */
     servicesExpfeedExports: (params?: { limit?: number; offset?: number; onlyActive?: boolean }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of exports. */
@@ -2293,7 +2302,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of exports. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/exports", ["limit","offset","onlyActive"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/exports", ["limit","offset","onlyActive"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The export formats and their names. GET /services/expfeed/formats */
     servicesExpfeedFormats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of formats. */
@@ -2304,7 +2313,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of formats. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/formats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/formats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One RSS import. GET /services/expfeed/import */
     servicesExpfeedImport: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: import. */
@@ -2315,7 +2324,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: import. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/import", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/import", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the source of an import is an address the server may fetch, and optionally its feed version (fetches the source). GET /services/expfeed/import-check */
     servicesExpfeedImportCheck: (params: { id: number; fetch?: boolean }, options?: CallOptions): Promise<{
   /** Not typed yet: fetchable, version. */
@@ -2326,7 +2335,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: fetchable, version. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/import-check", ["id","fetch"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/import-check", ["id","fetch"], [], (params ?? {}) as Record<string, unknown>, options),
     /** What an import brought in: objects created by it, the newest one and when. GET /services/expfeed/import-status */
     servicesExpfeedImportStatus: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: objects, latest, latest_date, active. */
@@ -2337,7 +2346,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: objects, latest, latest_date, active. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/import-status", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/import-status", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The RSS imports with their source URL, destination and state. GET /services/expfeed/imports */
     servicesExpfeedImports: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of imports. */
@@ -2348,7 +2357,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of imports. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/imports", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/imports", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The feed items of a node as plain data (title, url, date, summary). GET /services/expfeed/items */
     servicesExpfeedItems: (params: { nodeId: number; limit?: number; offset?: number; classes?: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of items. */
@@ -2359,7 +2368,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of items. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/items", ["nodeId","limit","offset","classes"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/items", ["nodeId","limit","offset","classes"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A JSON Feed 1.1 of the latest content below a node. GET /services/expfeed/json */
     servicesExpfeedJson: (params: { nodeId: number; limit?: number; classes?: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: the feed object. */
@@ -2370,7 +2379,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: the feed object. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/json", ["nodeId","limit","classes"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/json", ["nodeId","limit","classes"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The feed document of an RSS export as the reader gets it (RSS 1.0, 2.0, Atom, OPML, iTunes). GET /services/expfeed/output */
     servicesExpfeedOutput: (params: { accessUrl: string }, options?: CallOptions): Promise<{
   /** Not typed yet: content type and the document text. */
@@ -2381,7 +2390,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: content type and the document text. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/output", ["accessUrl"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/output", ["accessUrl"], [], (params ?? {}) as Record<string, unknown>, options),
     /** An RSS 2.0 feed of the latest content below a node. GET /services/expfeed/rss */
     servicesExpfeedRss: (params: { nodeId: number; limit?: number; classes?: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: content type and the document text. */
@@ -2392,7 +2401,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: content type and the document text. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfeed/rss", ["nodeId","limit","classes"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfeed/rss", ["nodeId","limit","classes"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The file attributes of a node. GET /services/expfile/attributes */
     servicesExpfileAttributes: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of attribute, has_content, file. */
@@ -2403,7 +2412,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of attribute, has_content, file. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/attributes", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/attributes", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** File counts per MIME type. GET /services/expfile/bymime */
     servicesExpfileBymime: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of mime_type, count. */
@@ -2414,7 +2423,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of mime_type, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/bymime", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/bymime", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The stored files with an original or stored file name (exact). GET /services/expfile/byname */
     servicesExpfileByname: (params: { filename: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of file rows. */
@@ -2425,7 +2434,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of file rows. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/byname", ["filename","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/byname", ["filename","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The download count of a node file. GET /services/expfile/downloads */
     servicesExpfileDownloads: (params: { node: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: download_count. */
@@ -2436,7 +2445,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: download_count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/downloads", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/downloads", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The content/download URL of a node file (the download itself checks content/read). GET /services/expfile/downloadurl */
     servicesExpfileDownloadurl: (params: { node: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: url, absolute_url. */
@@ -2447,7 +2456,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: url, absolute_url. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/downloadurl", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/downloadurl", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the stored file of a node attribute exists on disk. GET /services/expfile/exists */
     servicesExpfileExists: (params: { node: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: exists, size. */
@@ -2458,7 +2467,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: exists, size. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/exists", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/exists", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One file of a node: names, MIME type, size, download count. GET /services/expfile/info */
     servicesExpfileInfo: (params: { node: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: file information. */
@@ -2469,7 +2478,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: file information. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/info", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/info", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The file objects below a parent node with their file information. GET /services/expfile/list */
     servicesExpfileList: (params?: { parent?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of file nodes. */
@@ -2480,7 +2489,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of file nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/list", ["parent","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/list", ["parent","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The MIME group (application, image, ...) of a MIME type. GET /services/expfile/mimegroup */
     servicesExpfileMimegroup: (params: { mime: string }, options?: CallOptions): Promise<{
   /** Not typed yet: group. */
@@ -2491,7 +2500,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/mimegroup", ["mime"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/mimegroup", ["mime"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a file name is acceptable for upload and its safe form. GET /services/expfile/safename */
     servicesExpfileSafename: (params: { filename: string }, options?: CallOptions): Promise<{
   /** Not typed yet: safe, safe_name. */
@@ -2502,7 +2511,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: safe, safe_name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/safename", ["filename"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/safename", ["filename"], [], (params ?? {}) as Record<string, unknown>, options),
     /** File objects by name below a parent. GET /services/expfile/search */
     servicesExpfileSearch: (params: { text: string; parent?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of file nodes. */
@@ -2513,7 +2522,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of file nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/search", ["text","parent","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/search", ["text","parent","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A time limited signed link to a node file, for clients without a session. GET /services/expfile/signedurl */
     servicesExpfileSignedurl: (params: { node: number; attribute?: string; seconds?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: url, expires, signature. */
@@ -2524,7 +2533,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: url, expires, signature. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/signedurl", ["node","attribute","seconds"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/signedurl", ["node","attribute","seconds"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of files, total downloads, and counts per MIME group. GET /services/expfile/stats */
     servicesExpfileStats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: files, downloads, groups. */
@@ -2535,7 +2544,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: files, downloads, groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/stats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/stats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most downloaded files. GET /services/expfile/top */
     servicesExpfileTop: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of file rows with download_count. */
@@ -2546,7 +2555,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of file rows with download_count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/top", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/top", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a signed link is genuine and not expired. GET /services/expfile/verify */
     servicesExpfileVerify: (params: { node: number; attributeId: number; expires: number; signature: string }, options?: CallOptions): Promise<{
   /** Not typed yet: valid, reason. */
@@ -2557,7 +2566,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: valid, reason. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expfile/verify", ["node","attributeId","expires","signature"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expfile/verify", ["node","attributeId","expires","signature"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The forum containers (the "forums" class) of the site. GET /services/expforum/containers */
     servicesExpforumContainers: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of containers. */
@@ -2568,7 +2577,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of containers. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expforum/containers", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expforum/containers", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The fields a forum has and the classes in use. GET /services/expforum/fields */
     servicesExpforumFields: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: classes, fields. */
@@ -2579,7 +2588,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: classes, fields. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expforum/fields", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expforum/fields", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The latest topics over all forums. GET /services/expforum/latest */
     servicesExpforumLatest: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of topics. */
@@ -2590,7 +2599,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of topics. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expforum/latest", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expforum/latest", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The forums below a node (a container, or the content root: all forums). GET /services/expforum/list */
     servicesExpforumList: (params?: { parentNodeId?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of forums with topic counts. */
@@ -2601,7 +2610,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of forums with topic counts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expforum/list", ["parentNodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expforum/list", ["parentNodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The path (container, forum) of a node for a breadcrumb. GET /services/expforum/path */
     servicesExpforumPath: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of nodes. */
@@ -2612,7 +2621,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expforum/path", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expforum/path", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Words in forum names and descriptions. GET /services/expforum/search */
     servicesExpforumSearch: (params: { text: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of forums. */
@@ -2623,7 +2632,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of forums. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expforum/search", ["text","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expforum/search", ["text","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Topics, replies and the latest activity of a forum. GET /services/expforum/stats */
     servicesExpforumStats: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: topics, replies, last. */
@@ -2634,7 +2643,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: topics, replies, last. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expforum/stats", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expforum/stats", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One forum with its topic and reply counts and the latest topic. GET /services/expforum/view */
     servicesExpforumView: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: forum. */
@@ -2645,7 +2654,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: forum. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expforum/view", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expforum/view", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One configured image alias. GET /services/expimage/alias */
     servicesExpimageAlias: (params: { name: string }, options?: CallOptions): Promise<{
   /** Not typed yet: alias definition. */
@@ -2656,7 +2665,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: alias definition. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/alias", ["name"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/alias", ["name"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The configured image aliases (image.ini AliasList) with size and filters. GET /services/expimage/aliases */
     servicesExpimageAliases: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of name, width, height, reference, filters. */
@@ -2667,7 +2676,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of name, width, height, reference, filters. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/aliases", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/aliases", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Only the names of the aliases. GET /services/expimage/aliasnames */
     servicesExpimageAliasnames: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of strings. */
@@ -2678,7 +2687,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of strings. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/aliasnames", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/aliasnames", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The alternative text of a node image. GET /services/expimage/alt */
     servicesExpimageAlt: (params?: { node?: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: alternative_text. */
@@ -2689,7 +2698,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: alternative_text. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/alt", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/alt", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The image attributes of a node with their original file. GET /services/expimage/attributes */
     servicesExpimageAttributes: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of attribute, has_content, original. */
@@ -2700,7 +2709,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of attribute, has_content, original. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/attributes", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/attributes", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Image file counts per MIME type of the original files. GET /services/expimage/bymime */
     servicesExpimageBymime: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of mime_type, count. */
@@ -2711,7 +2720,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of mime_type, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/bymime", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/bymime", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The image files registered for the object of a node (ezimagefile). GET /services/expimage/files */
     servicesExpimageFiles: (params: { node: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of files. */
@@ -2722,7 +2731,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of files. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/files", ["node","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/files", ["node","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The image filters (image.ini [ImageMagick]/[GD]) known to the manager. GET /services/expimage/filters */
     servicesExpimageFilters: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of filter names. */
@@ -2733,7 +2742,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of filter names. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/filters", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/filters", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The image MIME types the converters support. GET /services/expimage/formats */
     servicesExpimageFormats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of MIME types. */
@@ -2744,7 +2753,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of MIME types. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/formats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/formats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Makes sure an alias file exists for a node image (derived data, no content change). GET /services/expimage/generate */
     servicesExpimageGenerate: (params: { node?: number; attribute?: string; alias: string }, options?: CallOptions): Promise<{
   /** Not typed yet: url, is_valid. */
@@ -2755,7 +2764,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: url, is_valid. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/generate", ["node","attribute","alias"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/generate", ["node","attribute","alias"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The original image of a node attribute: file name, size, dimensions, MIME type, alt text. GET /services/expimage/info */
     servicesExpimageInfo: (params?: { node?: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: image information. */
@@ -2766,7 +2775,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: image information. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/info", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/info", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The image objects below a parent node with their original and one alias. GET /services/expimage/list */
     servicesExpimageList: (params?: { parent?: number; limit?: number; offset?: number; alias?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of image nodes. */
@@ -2777,7 +2786,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of image nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/list", ["parent","limit","offset","alias"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/list", ["parent","limit","offset","alias"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The configured output quality per MIME type. GET /services/expimage/quality */
     servicesExpimageQuality: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: map of mime => quality. */
@@ -2788,7 +2797,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: map of mime => quality. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/quality", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/quality", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Image objects by name below a parent. GET /services/expimage/search */
     servicesExpimageSearch: (params: { text: string; parent?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of image nodes. */
@@ -2799,7 +2808,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of image nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/search", ["text","parent","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/search", ["text","parent","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many image files and images the installation holds. GET /services/expimage/stats */
     servicesExpimageStats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: files, objects, attributes, formats. */
@@ -2810,7 +2819,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: files, objects, attributes, formats. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/stats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/stats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The URL of one alias of a node image (generated when missing). GET /services/expimage/url */
     servicesExpimageUrl: (params: { node?: number; attribute?: string; alias: string }, options?: CallOptions): Promise<{
   /** Not typed yet: url, absolute_url, width, height, mime_type. */
@@ -2821,7 +2830,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: url, absolute_url, width, height, mime_type. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/url", ["node","attribute","alias"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/url", ["node","attribute","alias"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The URLs of every configured alias of a node image. GET /services/expimage/urls */
     servicesExpimageUrls: (params?: { node?: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: map alias => url description. */
@@ -2832,7 +2841,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: map alias => url description. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expimage/urls", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expimage/urls", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The collections of one form, newest first. GET /services/expinfocollection/collections */
     servicesExpinfocollectionCollections: (params: { objectId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of collections. */
@@ -2843,7 +2852,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of collections. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/collections", ["objectId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/collections", ["objectId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many collections a form (or all forms) has. GET /services/expinfocollection/count */
     servicesExpinfocollectionCount: (params?: { objectId?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -2854,7 +2863,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/count", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/count", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All collections of a form as CSV text (audited as a data export by the kernel when enabled). GET /services/expinfocollection/export */
     servicesExpinfocollectionExport: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: filename, csv. */
@@ -2865,7 +2874,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: filename, csv. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/export", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/export", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The fields of a form: the attributes that collect information, with type and requirement. GET /services/expinfocollection/fields */
     servicesExpinfocollectionFields: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of fields. */
@@ -2876,7 +2885,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of fields. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/fields", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/fields", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The content objects that have collected data, with the number of collections. GET /services/expinfocollection/forms */
     servicesExpinfocollectionForms: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of forms. */
@@ -2887,7 +2896,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of forms. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/forms", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/forms", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The collections the logged-in user submitted. GET /services/expinfocollection/mine */
     servicesExpinfocollectionMine: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of collections. */
@@ -2898,7 +2907,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of collections. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/mine", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/mine", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How collection is handled for a form: anonymous allowed, unique/overwrite/multiple, template type. GET /services/expinfocollection/settings */
     servicesExpinfocollectionSettings: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: anonymous, handling, type. */
@@ -2909,7 +2918,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: anonymous, handling, type. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/settings", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/settings", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Per field of a form: how many values and, for choice and number fields, the distribution. GET /services/expinfocollection/summary */
     servicesExpinfocollectionSummary: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of fields with counts. */
@@ -2920,7 +2929,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of fields with counts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/summary", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/summary", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One collection with its values. GET /services/expinfocollection/view */
     servicesExpinfocollectionView: (params: { collectionId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: collection with values. */
@@ -2931,7 +2940,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: collection with values. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expinfocollection/view", ["collectionId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expinfocollection/view", ["collectionId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The country codes known to the locales. GET /services/explanguage/countries */
     servicesExplanguageCountries: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of country codes. */
@@ -2942,7 +2951,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of country codes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/countries", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/countries", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The languages in a language mask. GET /services/explanguage/decode */
     servicesExplanguageDecode: (params: { mask: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of locales, always_available. */
@@ -2953,7 +2962,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of locales, always_available. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/decode", ["mask"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/decode", ["mask"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One content language by locale. GET /services/explanguage/language */
     servicesExplanguageLanguage: (params: { locale: string }, options?: CallOptions): Promise<{
   /** Not typed yet: language. */
@@ -2964,7 +2973,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/language", ["locale"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/language", ["locale"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The content languages of the installation with their object counts. GET /services/explanguage/languages */
     servicesExplanguageLanguages: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of id, locale, name, disabled, object_count. */
@@ -2975,7 +2984,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of id, locale, name, disabled, object_count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/languages", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/languages", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Names, formats and currency of a locale. GET /services/explanguage/localeinfo */
     servicesExplanguageLocaleinfo: (params: { locale: string }, options?: CallOptions): Promise<{
   /** Not typed yet: locale details. */
@@ -2986,7 +2995,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: locale details. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/localeinfo", ["locale"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/localeinfo", ["locale"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The locales the system knows (share/locale). GET /services/explanguage/locales */
     servicesExplanguageLocales: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of locale codes. */
@@ -2997,7 +3006,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of locale codes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/locales", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/locales", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The language mask of some locales. GET /services/explanguage/maskfor */
     servicesExplanguageMaskfor: (params: { locales: string[]; alwaysAvailable?: boolean }, options?: CallOptions): Promise<{
   /** Not typed yet: mask. */
@@ -3008,7 +3017,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: mask. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/maskfor", ["locales","alwaysAvailable"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/maskfor", ["locales","alwaysAvailable"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Published object names per language. GET /services/explanguage/objectcounts */
     servicesExplanguageObjectcounts: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of locale, count. */
@@ -3019,7 +3028,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of locale, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/objectcounts", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/objectcounts", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The languages in the priority order of this siteaccess. GET /services/explanguage/prioritized */
     servicesExplanguagePrioritized: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of languages. */
@@ -3030,7 +3039,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of languages. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/prioritized", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/prioritized", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The language settings of the current siteaccess. GET /services/explanguage/siteaccess */
     servicesExplanguageSiteaccess: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: locale, content_languages, translation_extensions. */
@@ -3041,7 +3050,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: locale, content_languages, translation_extensions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/siteaccess", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/siteaccess", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The top priority language of this siteaccess. GET /services/explanguage/top */
     servicesExplanguageTop: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: language. */
@@ -3052,7 +3061,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/top", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/top", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The translation contexts (files) of one interface translation with message counts. GET /services/explanguage/translationcontexts */
     servicesExplanguageTranslationcontexts: (params: { locale: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of context, messages. */
@@ -3063,7 +3072,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of context, messages. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/translationcontexts", ["locale","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/translationcontexts", ["locale","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The interface translations present in share/translations and their size. GET /services/explanguage/translations */
     servicesExplanguageTranslations: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of locale, files, bytes. */
@@ -3074,7 +3083,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of locale, files, bytes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/translations", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/translations", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Messages, finished, unfinished and obsolete of one interface translation. GET /services/explanguage/translationstats */
     servicesExplanguageTranslationstats: (params: { locale: string }, options?: CallOptions): Promise<{
   /** Not typed yet: messages, finished, unfinished, obsolete, percent. */
@@ -3085,7 +3094,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: messages, finished, unfinished, obsolete, percent. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explanguage/translationstats", ["locale"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explanguage/translationstats", ["locale"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the explayouts extension is active, and the number of published layouts. GET /services/explayout/available */
     servicesExplayoutAvailable: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: available, layouts. */
@@ -3096,7 +3105,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: available, layouts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/available", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/available", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One block with its parameters. GET /services/explayout/block */
     servicesExplayoutBlock: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: block, parameters. */
@@ -3107,7 +3116,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: block, parameters. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/block", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/block", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The child blocks of a container block. GET /services/explayout/blockchildren */
     servicesExplayoutBlockchildren: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of blocks. */
@@ -3118,7 +3127,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of blocks. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/blockchildren", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/blockchildren", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The parameters of a block as name => value. GET /services/explayout/blockparameters */
     servicesExplayoutBlockparameters: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: map. */
@@ -3129,7 +3138,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: map. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/blockparameters", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/blockparameters", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The blocks of a zone (a linked zone answers the blocks of the shared layout). GET /services/explayout/blocks */
     servicesExplayoutBlocks: (params: { id: number; zone: string }, options?: CallOptions): Promise<{
   /** Not typed yet: list of blocks. */
@@ -3140,7 +3149,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of blocks. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/blocks", ["id","zone"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/blocks", ["id","zone"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The block definitions (explayouts.ini BlockDefinition_*). GET /services/explayout/blocktypes */
     servicesExplayoutBlocktypes: (params?: { category?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: list of identifier, name, handler, view types, category. */
@@ -3151,7 +3160,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of identifier, name, handler, view types, category. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/blocktypes", ["category"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/blocktypes", ["category"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A layout by identifier (published unless status is 1). GET /services/explayout/byidentifier */
     servicesExplayoutByidentifier: (params: { identifier: string; status?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: layout. */
@@ -3162,7 +3171,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: layout. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/byidentifier", ["identifier","status"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/byidentifier", ["identifier","status"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The draft layouts. GET /services/explayout/drafts */
     servicesExplayoutDrafts: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of layouts. */
@@ -3173,7 +3182,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of layouts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/drafts", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/drafts", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The published layouts. GET /services/explayout/layouts */
     servicesExplayoutLayouts: (params?: { limit?: number; offset?: number; status?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of layouts (status 2 published, 1 draft). */
@@ -3184,7 +3193,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of layouts (status 2 published, 1 draft). */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/layouts", ["limit","offset","status"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/layouts", ["limit","offset","status"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Every zone that inherits its blocks from a shared layout. GET /services/explayout/linkedzones */
     servicesExplayoutLinkedzones: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of layout, zone, linked layout, linked zone. */
@@ -3195,7 +3204,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of layout, zone, linked layout, linked zone. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/linkedzones", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/linkedzones", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The layout a content node gets (first matching enabled rule, else the default); changes nothing. GET /services/explayout/resolve */
     servicesExplayoutResolve: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: node, layout, rule. */
@@ -3206,7 +3215,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node, layout, rule. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/resolve", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/resolve", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The layout a URL path gets. GET /services/explayout/resolvepath */
     servicesExplayoutResolvepath: (params: { path: string }, options?: CallOptions): Promise<{
   /** Not typed yet: path, layout, rule. */
@@ -3217,7 +3226,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: path, layout, rule. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/resolvepath", ["path"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/resolvepath", ["path"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One rule with its targets and conditions. GET /services/explayout/rule */
     servicesExplayoutRule: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: rule. */
@@ -3228,7 +3237,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: rule. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/rule", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/rule", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The layout rules in priority order. GET /services/explayout/rules */
     servicesExplayoutRules: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of rules with targets and conditions. */
@@ -3239,7 +3248,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of rules with targets and conditions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/rules", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/rules", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The rules that show a layout. GET /services/explayout/rulesfor */
     servicesExplayoutRulesfor: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of rules. */
@@ -3250,7 +3259,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of rules. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/rulesfor", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/rulesfor", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The shared layouts (header, footer, ...). GET /services/explayout/shared */
     servicesExplayoutShared: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of layouts. */
@@ -3261,7 +3270,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of layouts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/shared", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/shared", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Counts of layouts, zones, blocks, rules and block types in use. GET /services/explayout/stats */
     servicesExplayoutStats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: counts, per block definition. */
@@ -3272,7 +3281,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: counts, per block definition. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/stats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/stats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The layout types (explayouts.ini LayoutType_*) with their zones. GET /services/explayout/types */
     servicesExplayoutTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of identifier, name, zones. */
@@ -3283,7 +3292,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of identifier, name, zones. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One layout with its zones and block counts. GET /services/explayout/view */
     servicesExplayoutView: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: layout, zones. */
@@ -3294,7 +3303,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: layout, zones. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/view", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/view", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One zone of a layout. GET /services/explayout/zone */
     servicesExplayoutZone: (params: { id: number; zone: string }, options?: CallOptions): Promise<{
   /** Not typed yet: zone. */
@@ -3305,7 +3314,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: zone. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/zone", ["id","zone"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/zone", ["id","zone"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The zones of a layout, with their link to a shared layout. GET /services/explayout/zones */
     servicesExplayoutZones: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of zones. */
@@ -3316,7 +3325,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of zones. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explayout/zones", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explayout/zones", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The node assignments of an object (current version). GET /services/explocation/assignments */
     servicesExplocationAssignments: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: assignments. */
@@ -3327,7 +3336,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: assignments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/assignments", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/assignments", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the current user can add the object to a node. GET /services/explocation/can-add */
     servicesExplocationCanAdd: (params: { objectId: number; parentNodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {can_add, reason}. */
@@ -3338,7 +3347,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {can_add, reason}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/can-add", ["objectId","parentNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/can-add", ["objectId","parentNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a location can be removed (it is not the last one and has no children). GET /services/explocation/can-remove */
     servicesExplocationCanRemove: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {can_remove, reason}. */
@@ -3349,7 +3358,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {can_remove, reason}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/can-remove", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/can-remove", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Container nodes below a node where an object of a class can be added. GET /services/explocation/candidates */
     servicesExplocationCandidates: (params: { nodeId: number; class: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -3360,7 +3369,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/candidates", ["nodeId","class","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/candidates", ["nodeId","class","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of locations of an object. GET /services/explocation/count */
     servicesExplocationCount: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -3371,7 +3380,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/count", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/count", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a node is the main location of its object. GET /services/explocation/is-main */
     servicesExplocationIsMain: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {is_main}. */
@@ -3382,7 +3391,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {is_main}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/is-main", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/is-main", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All locations (nodes) of an object. GET /services/explocation/list */
     servicesExplocationList: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -3393,7 +3402,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/list", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/list", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The main location of an object. GET /services/explocation/main */
     servicesExplocationMain: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: node. */
@@ -3404,7 +3413,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/main", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/main", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Published objects that have no node (needs unrestricted read). GET /services/explocation/orphans */
     servicesExplocationOrphans: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of objects. */
@@ -3415,7 +3424,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of objects. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/orphans", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/orphans", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The parent nodes of the locations of an object. GET /services/explocation/parents */
     servicesExplocationParents: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -3426,7 +3435,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/explocation/parents", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/explocation/parents", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The media attributes of a node. GET /services/expmedia/attributes */
     servicesExpmediaAttributes: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of attribute, has_content, media. */
@@ -3437,7 +3446,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of attribute, has_content, media. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/attributes", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/attributes", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Media file counts per MIME type. GET /services/expmedia/bymime */
     servicesExpmediaBymime: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of mime_type, count. */
@@ -3448,7 +3457,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of mime_type, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/bymime", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/bymime", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The media rows stored for an object (all versions). GET /services/expmedia/byobject */
     servicesExpmediaByobject: (params: { object: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of media rows. */
@@ -3459,7 +3468,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of media rows. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/byobject", ["object"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/byobject", ["object"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One media file of a node: file, MIME type, player dimensions and flags. GET /services/expmedia/info */
     servicesExpmediaInfo: (params: { node: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: media information. */
@@ -3470,7 +3479,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: media information. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/info", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/info", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The media objects below a parent node. GET /services/expmedia/list */
     servicesExpmediaList: (params?: { parent?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of media nodes. */
@@ -3481,7 +3490,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of media nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/list", ["parent","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/list", ["parent","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The MIME group (audio, video, ...) of a MIME type. GET /services/expmedia/mimegroup */
     servicesExpmediaMimegroup: (params: { mime: string }, options?: CallOptions): Promise<{
   /** Not typed yet: group. */
@@ -3492,7 +3501,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/mimegroup", ["mime"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/mimegroup", ["mime"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Only the player settings (width, height, controls, autoplay, loop, quality). GET /services/expmedia/player */
     servicesExpmediaPlayer: (params: { node: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: player settings. */
@@ -3503,7 +3512,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: player settings. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/player", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/player", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a media file name is acceptable and its safe form. GET /services/expmedia/safename */
     servicesExpmediaSafename: (params: { filename: string }, options?: CallOptions): Promise<{
   /** Not typed yet: safe, safe_name. */
@@ -3514,7 +3523,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: safe, safe_name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/safename", ["filename"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/safename", ["filename"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of media files and per MIME group. GET /services/expmedia/stats */
     servicesExpmediaStats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: files, groups. */
@@ -3525,7 +3534,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: files, groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/stats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/stats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The download/stream URL of a node media file. GET /services/expmedia/url */
     servicesExpmediaUrl: (params: { node: number; attribute?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: url, absolute_url. */
@@ -3536,7 +3545,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: url, absolute_url. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expmedia/url", ["node","attribute"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expmedia/url", ["node","attribute"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether cjw_newsletter is active, and how many lists and newsletter users exist. GET /services/expnewsletter/available */
     servicesExpnewsletterAvailable: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: available, lists, users. */
@@ -3547,7 +3556,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: available, lists, users. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/available", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/available", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One edition by node id. GET /services/expnewsletter/edition */
     servicesExpnewsletterEdition: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: edition node. */
@@ -3558,7 +3567,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: edition node. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/edition", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/edition", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The editions (issues) below a list node. GET /services/expnewsletter/editions */
     servicesExpnewsletterEditions: (params: { node: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of editions. */
@@ -3569,7 +3578,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of editions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/editions", ["node","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/editions", ["node","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One newsletter list by node id. GET /services/expnewsletter/list */
     servicesExpnewsletterList: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list with sender and output formats. */
@@ -3580,7 +3589,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list with sender and output formats. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/list", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/list", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The newsletter lists the user may read. GET /services/expnewsletter/lists */
     servicesExpnewsletterLists: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of lists. */
@@ -3591,7 +3600,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of lists. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/lists", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/lists", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The logged-in user's own subscriptions (by their account e-mail). GET /services/expnewsletter/mysubscriptions */
     servicesExpnewsletterMysubscriptions: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of list, status. */
@@ -3602,7 +3611,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of list, status. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/mysubscriptions", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/mysubscriptions", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Subscriptions of a list by status. GET /services/expnewsletter/statistics */
     servicesExpnewsletterStatistics: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: all, pending, confirmed, approved, removed, bounced, blacklisted. */
@@ -3613,7 +3622,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: all, pending, confirmed, approved, removed, bounced, blacklisted. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/statistics", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/statistics", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The subscription status codes and names. GET /services/expnewsletter/statuses */
     servicesExpnewsletterStatuses: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: map code => name. */
@@ -3624,7 +3633,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: map code => name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/statuses", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/statuses", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of approved subscribers of a list. GET /services/expnewsletter/subscriberscount */
     servicesExpnewsletterSubscriberscount: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -3635,7 +3644,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/subscriberscount", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/subscriberscount", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of newsletter users. GET /services/expnewsletter/usercount */
     servicesExpnewsletterUsercount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -3646,7 +3655,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/usercount", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/usercount", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The newsletter users (administration). GET /services/expnewsletter/users */
     servicesExpnewsletterUsers: (params?: { limit?: number; offset?: number; search?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of users. */
@@ -3657,7 +3666,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of users. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnewsletter/users", ["limit","offset","search"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnewsletter/users", ["limit","offset","search"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One attribute of the node object. GET /services/expnode/attribute */
     servicesExpnodeAttribute: (params: { nodeId: number; identifier: string; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attribute. */
@@ -3668,7 +3677,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/attribute", ["nodeId","identifier","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/attribute", ["nodeId","identifier","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Light ancestors list: node id, name, url alias. GET /services/expnode/breadcrumb */
     servicesExpnodeBreadcrumb: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list. */
@@ -3679,7 +3688,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/breadcrumb", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/breadcrumb", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Descendants of one or more classes. GET /services/expnode/by-class */
     servicesExpnodeByClass: (params: { nodeId: number; classes: string[]; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -3690,7 +3699,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/by-class", ["nodeId","classes","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/by-class", ["nodeId","classes","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Children of a node, paged, sorted and filtered. GET /services/expnode/children */
     servicesExpnodeChildren: (params: { nodeId: number; sort?: string; order?: string; limit?: number; offset?: number; filter?: string }, options?: CallOptions): Promise<{
   data: ServicesNode[];
@@ -3699,7 +3708,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode[];
   meta: ServicesMeta;
-}>("/services/expnode/children", ["nodeId","sort","order","limit","offset","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/children", ["nodeId","sort","order","limit","offset","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of children. GET /services/expnode/children-count */
     servicesExpnodeChildrenCount: (params: { nodeId: number; filter?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -3710,7 +3719,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/children-count", ["nodeId","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/children-count", ["nodeId","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Light list of children: node id, object id, class, name. GET /services/expnode/children-names */
     servicesExpnodeChildrenNames: (params: { nodeId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page. */
@@ -3721,7 +3730,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/children-names", ["nodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/children-names", ["nodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Facet: number of descendants per class (needs unrestricted read). GET /services/expnode/count-by-class */
     servicesExpnodeCountByClass: (params: { nodeId: number; depth?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: class => count. */
@@ -3732,7 +3741,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: class => count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/count-by-class", ["nodeId","depth"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/count-by-class", ["nodeId","depth"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Classes the current user can create below the node. GET /services/expnode/creatable-classes */
     servicesExpnodeCreatableClasses: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: classes. */
@@ -3743,7 +3752,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/creatable-classes", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/creatable-classes", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The attributes of the node object with their values. GET /services/expnode/data-map */
     servicesExpnodeDataMap: (params: { nodeId: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: identifier => attribute. */
@@ -3754,7 +3763,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: identifier => attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/data-map", ["nodeId","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/data-map", ["nodeId","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a node exists and is readable. GET /services/expnode/exists */
     servicesExpnodeExists: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {exists}. */
@@ -3765,7 +3774,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {exists}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/exists", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/exists", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Descendants whose name starts with a text. GET /services/expnode/find */
     servicesExpnodeFind: (params: { nodeId: number; name: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   data: ServicesNode[];
@@ -3774,7 +3783,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode[];
   meta: ServicesMeta;
-}>("/services/expnode/find", ["nodeId","name","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/find", ["nodeId","name","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A node with its object. GET /services/expnode/get */
     servicesExpnodeGet: (params: { nodeId: number }, options?: CallOptions): Promise<{
   data: ServicesNode;
@@ -3783,7 +3792,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode;
   meta: ServicesMeta;
-}>("/services/expnode/get", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/get", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The main node of an object. GET /services/expnode/get-by-object */
     servicesExpnodeGetByObject: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: node. */
@@ -3794,7 +3803,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/get-by-object", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/get-by-object", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A node by its URL alias, e.g. Media/Images. GET /services/expnode/get-by-path */
     servicesExpnodeGetByPath: (params: { path: string }, options?: CallOptions): Promise<{
   /** Not typed yet: node. */
@@ -3805,7 +3814,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/get-by-path", ["path"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/get-by-path", ["path"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A node by its remote id. GET /services/expnode/get-by-remote-id */
     servicesExpnodeGetByRemoteId: (params: { remoteId: string }, options?: CallOptions): Promise<{
   /** Not typed yet: node. */
@@ -3816,7 +3825,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/get-by-remote-id", ["remoteId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/get-by-remote-id", ["remoteId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Several nodes by id (unreadable and missing ones are left out). GET /services/expnode/get-many */
     servicesExpnodeGetMany: (params: { nodeIds: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -3827,7 +3836,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/get-many", ["nodeIds"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/get-many", ["nodeIds"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Hidden nodes below a node. GET /services/expnode/hidden */
     servicesExpnodeHidden: (params: { nodeId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   data: ServicesNode[];
@@ -3836,7 +3845,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode[];
   meta: ServicesMeta;
-}>("/services/expnode/hidden", ["nodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/hidden", ["nodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Most recently published descendants. GET /services/expnode/latest */
     servicesExpnodeLatest: (params: { nodeId: number; limit?: number; classes?: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -3847,7 +3856,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/latest", ["nodeId","limit","classes"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/latest", ["nodeId","limit","classes"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All nodes of the same object. GET /services/expnode/locations */
     servicesExpnodeLocations: (params: { nodeId: number }, options?: CallOptions): Promise<{
   data: ServicesNode[];
@@ -3856,7 +3865,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode[];
   meta: ServicesMeta;
-}>("/services/expnode/locations", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/locations", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Descendants published since a time (timestamp or date). GET /services/expnode/modified-since */
     servicesExpnodeModifiedSince: (params: { nodeId: number; since: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -3867,7 +3876,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/modified-since", ["nodeId","since","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/modified-since", ["nodeId","since","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The node name in every language. GET /services/expnode/names */
     servicesExpnodeNames: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: language => name. */
@@ -3878,7 +3887,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/names", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/names", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Previous and next sibling in the parent sort order. GET /services/expnode/neighbours */
     servicesExpnodeNeighbours: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {previous, next}. */
@@ -3889,7 +3898,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {previous, next}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/neighbours", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/neighbours", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The parent node. GET /services/expnode/parent */
     servicesExpnodeParent: (params: { nodeId: number }, options?: CallOptions): Promise<{
   data: ServicesNode;
@@ -3898,7 +3907,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode;
   meta: ServicesMeta;
-}>("/services/expnode/parent", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/parent", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The ancestors of a node from the root, with the node itself. GET /services/expnode/path */
     servicesExpnodePath: (params: { nodeId: number }, options?: CallOptions): Promise<{
   data: ServicesNode[];
@@ -3907,7 +3916,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode[];
   meta: ServicesMeta;
-}>("/services/expnode/path", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/path", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Drafts waiting to be published below a node. GET /services/expnode/pending-drafts */
     servicesExpnodePendingDrafts: (params: { nodeId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page. */
@@ -3918,7 +3927,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/pending-drafts", ["nodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/pending-drafts", ["nodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** What the current user can do with the node. GET /services/expnode/rights */
     servicesExpnodeRights: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: right => bool. */
@@ -3929,7 +3938,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: right => bool. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/rights", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/rights", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Other children of the parent, paged. GET /services/expnode/siblings */
     servicesExpnodeSiblings: (params: { nodeId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   data: ServicesNode[];
@@ -3938,7 +3947,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode[];
   meta: ServicesMeta;
-}>("/services/expnode/siblings", ["nodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/siblings", ["nodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Sort field and order of the children, and the names allowed. GET /services/expnode/sort-info */
     servicesExpnodeSortInfo: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {field, order, fields}. */
@@ -3949,7 +3958,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {field, order, fields}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/sort-info", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/sort-info", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Descendants of a node, paged, sorted and filtered (filter.depth limits the depth). GET /services/expnode/subtree */
     servicesExpnodeSubtree: (params: { nodeId: number; sort?: string; order?: string; limit?: number; offset?: number; filter?: string }, options?: CallOptions): Promise<{
   data: ServicesNode[];
@@ -3958,7 +3967,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode[];
   meta: ServicesMeta;
-}>("/services/expnode/subtree", ["nodeId","sort","order","limit","offset","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/subtree", ["nodeId","sort","order","limit","offset","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of descendants. GET /services/expnode/subtree-count */
     servicesExpnodeSubtreeCount: (params: { nodeId: number; filter?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -3969,7 +3978,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/subtree-count", ["nodeId","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/subtree-count", ["nodeId","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Nested children down to a depth, limited per level. GET /services/expnode/tree */
     servicesExpnodeTree: (params: { nodeId: number; depth?: number; perLevel?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nested nodes. */
@@ -3980,7 +3989,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nested nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/tree", ["nodeId","depth","perLevel"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/tree", ["nodeId","depth","perLevel"], [], (params ?? {}) as Record<string, unknown>, options),
     /** URL alias and system URL of a node. GET /services/expnode/url */
     servicesExpnodeUrl: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {url_alias, system_url}. */
@@ -3991,7 +4000,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {url_alias, system_url}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/url", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/url", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Hidden and invisible flags with the nearest hidden ancestor. GET /services/expnode/visibility */
     servicesExpnodeVisibility: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {is_hidden, is_invisible, hidden_by}. */
@@ -4002,7 +4011,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {is_hidden, is_invisible, hidden_by}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnode/visibility", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnode/visibility", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The collaboration notification types the current user receives. GET /services/expnotification/collaboration-types */
     servicesExpnotificationCollaborationTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: types. */
@@ -4013,7 +4022,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: types. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/collaboration-types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/collaboration-types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The digest types. GET /services/expnotification/digest-types */
     servicesExpnotificationDigestTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: id, name. */
@@ -4024,7 +4033,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: id, name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/digest-types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/digest-types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The available notification event types. GET /services/expnotification/event-types */
     servicesExpnotificationEventTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: types. */
@@ -4035,7 +4044,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: types. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/event-types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/event-types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The notification events, newest first, paged. GET /services/expnotification/events */
     servicesExpnotificationEvents: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged events. */
@@ -4046,7 +4055,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged events. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/events", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/events", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The notification handlers. GET /services/expnotification/handlers */
     servicesExpnotificationHandlers: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: handler names. */
@@ -4057,7 +4066,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: handler names. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/handlers", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/handlers", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the current user is subscribed to a node. GET /services/expnotification/is-subscribed */
     servicesExpnotificationIsSubscribed: (params?: { node?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: subscribed. */
@@ -4068,7 +4077,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: subscribed. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/is-subscribed", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/is-subscribed", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The size of the notification queue. GET /services/expnotification/queue */
     servicesExpnotificationQueue: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: counts. */
@@ -4079,7 +4088,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: counts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/queue", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/queue", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Digest settings, subscription count and collaboration types of the current user. GET /services/expnotification/settings */
     servicesExpnotificationSettings: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: digest, subscriptions, collaboration_types. */
@@ -4090,7 +4099,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: digest, subscriptions, collaboration_types. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/settings", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/settings", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The users subscribed to a node. GET /services/expnotification/subscribers */
     servicesExpnotificationSubscribers: (params?: { node?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged subscribers. */
@@ -4101,7 +4110,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged subscribers. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/subscribers", ["node","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/subscribers", ["node","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of subscriptions. GET /services/expnotification/subscription-count */
     servicesExpnotificationSubscriptionCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -4112,7 +4121,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/subscription-count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/subscription-count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The nodes the current user is subscribed to, paged. GET /services/expnotification/subscriptions */
     servicesExpnotificationSubscriptions: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged rules. */
@@ -4123,7 +4132,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged rules. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/subscriptions", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/subscriptions", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The subscriptions of a user. GET /services/expnotification/subscriptions-of */
     servicesExpnotificationSubscriptionsOf: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged rules. */
@@ -4134,7 +4143,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged rules. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expnotification/subscriptions-of", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expnotification/subscriptions-of", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One attribute of an object. GET /services/expobject/attribute */
     servicesExpobjectAttribute: (params: { objectId: number; identifier: string; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attribute. */
@@ -4145,7 +4154,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/attribute", ["objectId","identifier","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/attribute", ["objectId","identifier","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The attributes of an object without values. GET /services/expobject/attributes */
     servicesExpobjectAttributes: (params: { objectId: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attributes. */
@@ -4156,7 +4165,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attributes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/attributes", ["objectId","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/attributes", ["objectId","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects of a class. GET /services/expobject/by-class */
     servicesExpobjectByClass: (params: { class: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -4167,7 +4176,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/by-class", ["class","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/by-class", ["class","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects owned by an object (user) id. GET /services/expobject/by-owner */
     servicesExpobjectByOwner: (params: { ownerId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -4178,7 +4187,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/by-owner", ["ownerId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/by-owner", ["ownerId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The class of an object with its attributes. GET /services/expobject/class */
     servicesExpobjectClass: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: class. */
@@ -4189,7 +4198,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: class. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/class", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/class", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of objects matching a filter. GET /services/expobject/count */
     servicesExpobjectCount: (params?: { filter?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -4200,7 +4209,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/count", ["filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/count", ["filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The attributes of an object version with their values. GET /services/expobject/data-map */
     servicesExpobjectDataMap: (params: { objectId: number; version?: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: identifier => attribute. */
@@ -4211,7 +4220,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: identifier => attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/data-map", ["objectId","version","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/data-map", ["objectId","version","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether an object exists and is readable. GET /services/expobject/exists */
     servicesExpobjectExists: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {exists}. */
@@ -4222,7 +4231,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {exists}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/exists", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/exists", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** An object with its languages and node ids. GET /services/expobject/get */
     servicesExpobjectGet: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: object. */
@@ -4233,7 +4242,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: object. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/get", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/get", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** An object by its remote id. GET /services/expobject/get-by-remote-id */
     servicesExpobjectGetByRemoteId: (params: { remoteId: string }, options?: CallOptions): Promise<{
   /** Not typed yet: object. */
@@ -4244,7 +4253,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: object. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/get-by-remote-id", ["remoteId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/get-by-remote-id", ["remoteId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Languages the object exists in, initial and always available. GET /services/expobject/languages */
     servicesExpobjectLanguages: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {languages, initial, always_available}. */
@@ -4255,7 +4264,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {languages, initial, always_available}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/languages", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/languages", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects (main nodes) paged, sorted and filtered. GET /services/expobject/list */
     servicesExpobjectList: (params?: { sort?: string; order?: string; limit?: number; offset?: number; filter?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -4266,7 +4275,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/list", ["sort","order","limit","offset","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/list", ["sort","order","limit","offset","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The main node of an object. GET /services/expobject/main-node */
     servicesExpobjectMainNode: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: node. */
@@ -4277,7 +4286,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/main-node", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/main-node", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The name of an object in a language. GET /services/expobject/name */
     servicesExpobjectName: (params: { objectId: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {name}. */
@@ -4288,7 +4297,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {name}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/name", ["objectId","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/name", ["objectId","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The name of an object in every language. GET /services/expobject/names */
     servicesExpobjectNames: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: language => name. */
@@ -4299,7 +4308,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/names", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/names", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All nodes (locations) of an object. GET /services/expobject/nodes */
     servicesExpobjectNodes: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -4310,7 +4319,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/nodes", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/nodes", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The owner object of an object. GET /services/expobject/owner */
     servicesExpobjectOwner: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: object. */
@@ -4321,7 +4330,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: object. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/owner", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/owner", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Most recently published objects. GET /services/expobject/recent */
     servicesExpobjectRecent: (params?: { limit?: number; classes?: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -4332,7 +4341,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/recent", ["limit","classes"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/recent", ["limit","classes"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Most recently modified objects. GET /services/expobject/recently-modified */
     servicesExpobjectRecentlyModified: (params?: { limit?: number; classes?: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -4343,7 +4352,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/recently-modified", ["limit","classes"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/recently-modified", ["limit","classes"], [], (params ?? {}) as Record<string, unknown>, options),
     /** What the current user can do with the object. GET /services/expobject/rights */
     servicesExpobjectRights: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: right => bool. */
@@ -4354,7 +4363,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: right => bool. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/rights", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/rights", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The section of an object. GET /services/expobject/section */
     servicesExpobjectSection: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: section. */
@@ -4365,7 +4374,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: section. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/section", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/section", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The states of an object. GET /services/expobject/states */
     servicesExpobjectStates: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: states. */
@@ -4376,7 +4385,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: states. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/states", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/states", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Light card of an object: id, name, class, main node, modified. GET /services/expobject/summary */
     servicesExpobjectSummary: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: card. */
@@ -4387,7 +4396,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: card. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/summary", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/summary", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** URL aliases of the main node of an object. GET /services/expobject/url */
     servicesExpobjectUrl: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {url_alias, system_url}. */
@@ -4398,7 +4407,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {url_alias, system_url}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/url", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/url", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of versions. GET /services/expobject/version-count */
     servicesExpobjectVersionCount: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -4409,7 +4418,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expobject/version-count", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expobject/version-count", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The customer account information of an order. GET /services/exporder/account */
     servicesExporderAccount: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: name, email, information. */
@@ -4420,7 +4429,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: name, email, information. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/account", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/account", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One order by its order number. GET /services/exporder/by-number */
     servicesExporderByNumber: (params: { orderNr: number }, options?: CallOptions): Promise<{
   /** Not typed yet: order. */
@@ -4431,7 +4440,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: order. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/by-number", ["orderNr"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/by-number", ["orderNr"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of orders. GET /services/exporder/count */
     servicesExporderCount: (params?: { show?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -4442,7 +4451,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/count", ["show"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/count", ["show"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The orders of one customer by user id. GET /services/exporder/customer-orders */
     servicesExporderCustomerOrders: (params: { userId: number; email?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: list of orders. */
@@ -4453,7 +4462,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of orders. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/customer-orders", ["userId","email"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/customer-orders", ["userId","email"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The products one customer bought. GET /services/exporder/customer-products */
     servicesExporderCustomerProducts: (params: { userId: number; email?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: list of products with count. */
@@ -4464,7 +4473,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of products with count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/customer-products", ["userId","email"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/customer-products", ["userId","email"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The customers (distinct emails) with their order count and sum. GET /services/exporder/customers */
     servicesExporderCustomers: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of customers. */
@@ -4475,7 +4484,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of customers. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/customers", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/customers", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Order counts per status and the latest orders. GET /services/exporder/dashboard */
     servicesExporderDashboard: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: by_status, latest, totals. */
@@ -4486,7 +4495,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: by_status, latest, totals. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/dashboard", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/dashboard", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The status history of an order. GET /services/exporder/history */
     servicesExporderHistory: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of status changes. */
@@ -4497,7 +4506,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of status changes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/history", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/history", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The product lines of an order. GET /services/exporder/items */
     servicesExporderItems: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of lines. */
@@ -4508,7 +4517,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of lines. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/items", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/items", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Orders of all customers, filterable by status, archived and sorted. GET /services/exporder/list */
     servicesExporderList: (params?: { limit?: number; offset?: number; show?: string; sort?: string; order?: string; statusId?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of orders. */
@@ -4519,7 +4528,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of orders. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/list", ["limit","offset","show","sort","order","statusId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/list", ["limit","offset","show","sort","order","statusId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The orders of the logged-in customer, newest first. GET /services/exporder/mine */
     servicesExporderMine: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of orders. */
@@ -4530,7 +4539,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of orders. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/mine", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/mine", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many orders the logged-in customer has. GET /services/exporder/my-count */
     servicesExporderMyCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -4541,7 +4550,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/my-count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/my-count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One order of the logged-in customer with lines, extra order items and status history. GET /services/exporder/my-order */
     servicesExporderMyOrder: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: order. */
@@ -4552,7 +4561,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: order. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/my-order", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/my-order", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The receipt link and totals of one of the customer's orders. GET /services/exporder/my-receipt */
     servicesExporderMyReceipt: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: receipt url, totals, status. */
@@ -4563,7 +4572,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: receipt url, totals, status. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/my-receipt", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/my-receipt", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The extra items of an order: shipping, discounts. GET /services/exporder/order-items */
     servicesExporderOrderItems: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of order items. */
@@ -4574,7 +4583,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of order items. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/order-items", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/order-items", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Orders by customer email or account name. GET /services/exporder/search */
     servicesExporderSearch: (params: { text: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of orders. */
@@ -4585,7 +4594,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of orders. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/search", ["text","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/search", ["text","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Products sold in a year or month with totals. GET /services/exporder/statistics */
     servicesExporderStatistics: (params?: { year?: number; month?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: products with count and totals. */
@@ -4596,7 +4605,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: products with count and totals. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/statistics", ["year","month"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/statistics", ["year","month"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The statuses the current user may set an order to (policy FromStatus/ToStatus). GET /services/exporder/status-options */
     servicesExporderStatusOptions: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of status id, name. */
@@ -4607,7 +4616,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of status id, name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/status-options", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/status-options", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The order statuses. GET /services/exporder/statuses */
     servicesExporderStatuses: (params?: { all?: boolean }, options?: CallOptions): Promise<{
   /** Not typed yet: list of status id, name, active, internal. */
@@ -4618,7 +4627,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of status id, name, active, internal. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/statuses", ["all"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/statuses", ["all"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One order by id with lines, order items and status history. GET /services/exporder/view */
     servicesExporderView: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: order. */
@@ -4629,7 +4638,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: order. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exporder/view", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exporder/view", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The payment of an order. GET /services/exppayment/by-order */
     servicesExppaymentByOrder: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: payment or null. */
@@ -4640,7 +4649,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: payment or null. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/by-order", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/by-order", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many payments are pending and approved. GET /services/exppayment/counts */
     servicesExppaymentCounts: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: pending, approved, total. */
@@ -4651,7 +4660,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: pending, approved, total. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/counts", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/counts", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The payment gateways available and the directories searched. GET /services/exppayment/gateways */
     servicesExppaymentGateways: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of gateways. */
@@ -4662,7 +4671,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of gateways. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/gateways", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/gateways", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The account handler and confirm order handler of the checkout. GET /services/exppayment/handlers */
     servicesExppaymentHandlers: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: account, confirm. */
@@ -4673,7 +4682,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: account, confirm. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/handlers", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/handlers", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The payment objects, newest first, optionally only pending or approved. GET /services/exppayment/list */
     servicesExppaymentList: (params?: { limit?: number; offset?: number; status?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of payments. */
@@ -4684,7 +4693,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of payments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/list", ["limit","offset","status"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/list", ["limit","offset","status"], [], (params ?? {}) as Record<string, unknown>, options),
     /** What a client can offer as payment: enabled gateways, or the manual method. GET /services/exppayment/methods */
     servicesExppaymentMethods: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of methods. */
@@ -4695,7 +4704,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of methods. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/methods", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/methods", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The payment status of one of the logged-in customer's orders. GET /services/exppayment/my-status */
     servicesExppaymentMyStatus: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: status, approved. */
@@ -4706,7 +4715,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: status, approved. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/my-status", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/my-status", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One payment object by id. GET /services/exppayment/view */
     servicesExppaymentView: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: payment. */
@@ -4717,7 +4726,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: payment. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/view", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/view", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The workflow events of the payment gateway type, with their gateway. GET /services/exppayment/workflow-events */
     servicesExppaymentWorkflowEvents: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of events. */
@@ -4728,7 +4737,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of events. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppayment/workflow-events", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppayment/workflow-events", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether PDF export is available (classes present) and how many export definitions exist. GET /services/exppdf/available */
     servicesExppdfAvailable: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: available, exports. */
@@ -4739,7 +4748,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: available, exports. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/available", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/available", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the user may export a node as PDF. GET /services/exppdf/canpdf */
     servicesExppdfCanpdf: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: can_pdf. */
@@ -4750,7 +4759,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: can_pdf. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/canpdf", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/canpdf", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One PDF export definition. GET /services/exppdf/export */
     servicesExppdfExport: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: export. */
@@ -4761,7 +4770,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: export. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/export", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/export", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many PDF export definitions exist. GET /services/exppdf/exportcount */
     servicesExppdfExportcount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -4772,7 +4781,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/exportcount", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/exportcount", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the generated file of a stored export exists and how large it is. GET /services/exppdf/exportfile */
     servicesExppdfExportfile: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: exists, size, modified. */
@@ -4783,7 +4792,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: exists, size, modified. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/exportfile", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/exportfile", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The PDF export definitions. GET /services/exppdf/exports */
     servicesExppdfExports: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of exports. */
@@ -4794,7 +4803,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of exports. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/exports", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/exports", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The export definitions whose source node is a node or one of its ancestors. GET /services/exppdf/exportsfor */
     servicesExppdfExportsfor: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of exports. */
@@ -4805,7 +4814,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of exports. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/exportsfor", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/exportsfor", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The URL that downloads the PDF of a node (optional language). GET /services/exppdf/link */
     servicesExppdfLink: (params: { node: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: url, absolute_url. */
@@ -4816,7 +4825,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: url, absolute_url. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/link", ["node","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/link", ["node","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** PDF links for several nodes at once (those the user may export). GET /services/exppdf/links */
     servicesExppdfLinks: (params: { nodes: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: list of node, url. */
@@ -4827,7 +4836,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of node, url. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/links", ["nodes"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/links", ["nodes"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The export modes: created once or on the fly. GET /services/exppdf/statuses */
     servicesExppdfStatuses: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: map code => name. */
@@ -4838,7 +4847,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: map code => name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppdf/statuses", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppdf/statuses", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The limitation identifiers of a module function. GET /services/exppolicy/available-limitations */
     servicesExppolicyAvailableLimitations: (params?: { module?: string; function?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: identifiers. */
@@ -4849,7 +4858,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: identifiers. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/available-limitations", ["module","function"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/available-limitations", ["module","function"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A policy with its limitations. GET /services/exppolicy/fetch */
     servicesExppolicyFetch: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: policy. */
@@ -4860,7 +4869,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: policy. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/fetch", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/fetch", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The policies with a limitation identifier and value. GET /services/exppolicy/find-by-limitation */
     servicesExppolicyFindByLimitation: (params?: { identifier?: string; value?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged policies. */
@@ -4871,7 +4880,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged policies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/find-by-limitation", ["identifier","value","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/find-by-limitation", ["identifier","value","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The functions of a module. GET /services/exppolicy/functions */
     servicesExppolicyFunctions: (params?: { module?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: function names. */
@@ -4882,7 +4891,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: function names. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/functions", ["module"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/functions", ["module"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The values a limitation can take, paged. GET /services/exppolicy/limitation-values */
     servicesExppolicyLimitationValues: (params?: { module?: string; function?: string; identifier?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged value, name. */
@@ -4893,7 +4902,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged value, name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/limitation-values", ["module","function","identifier","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/limitation-values", ["module","function","identifier","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The limitations of a policy, identifier => values. GET /services/exppolicy/limitations */
     servicesExppolicyLimitations: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: limitations. */
@@ -4904,7 +4913,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: limitations. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/limitations", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/limitations", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The policies of a role, paged. GET /services/exppolicy/list-of-role */
     servicesExppolicyListOfRole: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged policies. */
@@ -4915,7 +4924,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged policies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/list-of-role", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/list-of-role", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The modules a policy can name. GET /services/exppolicy/modules */
     servicesExppolicyModules: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: module names. */
@@ -4926,7 +4935,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: module names. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/modules", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/modules", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The policies naming a module, over all roles. GET /services/exppolicy/of-module */
     servicesExppolicyOfModule: (params?: { module?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged policies. */
@@ -4937,7 +4946,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged policies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/of-module", ["module","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/of-module", ["module","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A policy as one line of text. GET /services/exppolicy/summary */
     servicesExppolicySummary: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: text. */
@@ -4948,7 +4957,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: text. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppolicy/summary", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppolicy/summary", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the current visitor may vote now, and why not. GET /services/exppoll/can-vote */
     servicesExppollCanVote: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: can, reason. */
@@ -4959,7 +4968,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: can, reason. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppoll/can-vote", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppoll/can-vote", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The choices of a poll. GET /services/exppoll/choices */
     servicesExppollChoices: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of choices. */
@@ -4970,7 +4979,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of choices. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppoll/choices", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppoll/choices", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The newest polls. GET /services/exppoll/latest */
     servicesExppollLatest: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of polls. */
@@ -4981,7 +4990,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of polls. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppoll/latest", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppoll/latest", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The polls below a node with their question and number of votes. GET /services/exppoll/list */
     servicesExppollList: (params?: { parentNodeId?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of polls. */
@@ -4992,7 +5001,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of polls. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppoll/list", ["parentNodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppoll/list", ["parentNodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The choice the current visitor voted for. GET /services/exppoll/my-vote */
     servicesExppollMyVote: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: choice id or null. */
@@ -5003,7 +5012,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: choice id or null. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppoll/my-vote", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppoll/my-vote", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The results of a poll: votes and percent per choice. GET /services/exppoll/results */
     servicesExppollResults: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: total, choices. */
@@ -5014,7 +5023,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: total, choices. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppoll/results", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppoll/results", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One poll: question, choices, votes per choice. GET /services/exppoll/view */
     servicesExppollView: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: poll. */
@@ -5025,7 +5034,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: poll. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppoll/view", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppoll/view", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The preferences whose name starts with a prefix. GET /services/exppreferences/by-prefix */
     servicesExppreferencesByPrefix: (params?: { prefix?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged name, value. */
@@ -5036,7 +5045,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged name, value. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppreferences/by-prefix", ["prefix","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppreferences/by-prefix", ["prefix","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of preferences of the current user. GET /services/exppreferences/count */
     servicesExppreferencesCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -5047,7 +5056,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppreferences/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppreferences/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a preference is set. GET /services/exppreferences/exists */
     servicesExppreferencesExists: (params?: { name?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: exists. */
@@ -5058,7 +5067,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: exists. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppreferences/exists", ["name"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppreferences/exists", ["name"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One preference of the current user. GET /services/exppreferences/get */
     servicesExppreferencesGet: (params?: { name?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: name, value, exists. */
@@ -5069,7 +5078,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: name, value, exists. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppreferences/get", ["name"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppreferences/get", ["name"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Several preferences of the current user (comma separated names). GET /services/exppreferences/get-many */
     servicesExppreferencesGetMany: (params?: { names?: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: name => value. */
@@ -5080,7 +5089,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: name => value. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppreferences/get-many", ["names"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppreferences/get-many", ["names"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One preference of another user. GET /services/exppreferences/get-of */
     servicesExppreferencesGetOf: (params?: { id?: number; name?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: value. */
@@ -5091,7 +5100,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: value. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppreferences/get-of", ["id","name"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppreferences/get-of", ["id","name"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All preferences of the current user, paged. GET /services/exppreferences/list-all */
     servicesExppreferencesListAll: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged name, value. */
@@ -5102,7 +5111,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged name, value. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppreferences/list-all", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppreferences/list-all", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The preferences of another user. GET /services/exppreferences/list-of */
     servicesExppreferencesListOf: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged name, value. */
@@ -5113,7 +5122,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged name, value. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exppreferences/list-of", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exppreferences/list-of", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A product by its product number. GET /services/expproduct/by-number */
     servicesExpproductByNumber: (params: { number: string; currency?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: product descriptor. */
@@ -5124,7 +5133,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: product descriptor. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/by-number", ["number","currency"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/by-number", ["number","currency"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The product categories: nodes below a node that hold products, with their product count. GET /services/expproduct/categories */
     servicesExpproductCategories: (params?: { parentNodeId?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of node, name, product count. */
@@ -5135,7 +5144,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of node, name, product count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/categories", ["parentNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/categories", ["parentNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The product classes: content classes with a price attribute. GET /services/expproduct/classes */
     servicesExpproductClasses: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of identifier, id, name, price attribute and type. */
@@ -5146,7 +5155,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of identifier, id, name, price attribute and type. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/classes", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/classes", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many products are below a node. GET /services/expproduct/count */
     servicesExpproductCount: (params?: { parentNodeId?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -5157,7 +5166,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/count", ["parentNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/count", ["parentNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a node is a product. GET /services/expproduct/is-product */
     servicesExpproductIsProduct: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: is_product, class. */
@@ -5168,7 +5177,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: is_product, class. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/is-product", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/is-product", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most recently published products. GET /services/expproduct/latest */
     servicesExpproductLatest: (params?: { limit?: number; currency?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: list of product descriptors. */
@@ -5179,7 +5188,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of product descriptors. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/latest", ["limit","currency"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/latest", ["limit","currency"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The products below a node, newest or by name, with prices (optionally in a currency). GET /services/expproduct/list */
     servicesExpproductList: (params?: { parentNodeId?: number; limit?: number; offset?: number; currency?: string; sort?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of product descriptors. */
@@ -5190,7 +5199,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of product descriptors. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/list", ["parentNodeId","limit","offset","currency","sort"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/list", ["parentNodeId","limit","offset","currency","sort"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The price of a product with chosen options (option attribute id => choice id as JSON). GET /services/expproduct/option-price */
     servicesExpproductOptionPrice: (params: { nodeId: number; choices?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: base, options, total. */
@@ -5201,7 +5210,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: base, options, total. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/option-price", ["nodeId","choices"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/option-price", ["nodeId","choices"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The options (ezoption/ezmultioption) a buyer can choose, with additional prices. GET /services/expproduct/options */
     servicesExpproductOptions: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of option attributes with groups and choices. */
@@ -5212,7 +5221,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of option attributes with groups and choices. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/options", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/options", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The price of a product, optionally converted into a currency. GET /services/expproduct/price */
     servicesExpproductPrice: (params: { nodeId: number; currency?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: price descriptor. */
@@ -5223,7 +5232,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: price descriptor. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/price", ["nodeId","currency"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/price", ["nodeId","currency"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The lowest, highest and average price below a node. GET /services/expproduct/price-range */
     servicesExpproductPriceRange: (params?: { parentNodeId?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: min, max, avg, count. */
@@ -5234,7 +5243,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: min, max, avg, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/price-range", ["parentNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/price-range", ["parentNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The price of a product in every active currency with a rate. GET /services/expproduct/prices */
     servicesExpproductPrices: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of currency, inc_vat, ex_vat. */
@@ -5245,7 +5254,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of currency, inc_vat, ex_vat. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/prices", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/prices", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Other products of the same parent. GET /services/expproduct/related */
     servicesExpproductRelated: (params: { nodeId: number; limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of product descriptors. */
@@ -5256,7 +5265,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of product descriptors. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/related", ["nodeId","limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/related", ["nodeId","limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Products by words in name, number or description. GET /services/expproduct/search */
     servicesExpproductSearch: (params: { text: string; limit?: number; offset?: number; currency?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of product descriptors. */
@@ -5267,7 +5276,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of product descriptors. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/search", ["text","limit","offset","currency"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/search", ["text","limit","offset","currency"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Every combination of the option groups with its resulting price. GET /services/expproduct/variations */
     servicesExpproductVariations: (params: { nodeId: number; limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of choices and price. */
@@ -5278,7 +5287,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of choices and price. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/variations", ["nodeId","limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/variations", ["nodeId","limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The VAT of a product: the type selected and the percentage. GET /services/expproduct/vat */
     servicesExpproductVat: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: vat type and percent. */
@@ -5289,7 +5298,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: vat type and percent. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/vat", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/vat", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One product by node id with its fields, prices, options. GET /services/expproduct/view */
     servicesExpproductView: (params: { nodeId: number; currency?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: product descriptor with fields and options. */
@@ -5300,7 +5309,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: product descriptor with fields and options. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/view", ["nodeId","currency"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/view", ["nodeId","currency"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One product by object id. GET /services/expproduct/view-by-object */
     servicesExpproductViewByObject: (params: { objectId: number; currency?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: product descriptor with fields and options. */
@@ -5311,7 +5320,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: product descriptor with fields and options. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expproduct/view-by-object", ["objectId","currency"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expproduct/view-by-object", ["objectId","currency"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Relations of an object that point at objects that are gone or not published. GET /services/exprelation/broken */
     servicesExprelationBroken: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: relations. */
@@ -5322,7 +5331,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: relations. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/broken", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/broken", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects related through one attribute. GET /services/exprelation/by-attribute */
     servicesExprelationByAttribute: (params: { objectId: number; identifier: string }, options?: CallOptions): Promise<{
   /** Not typed yet: objects. */
@@ -5333,7 +5342,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: objects. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/by-attribute", ["objectId","identifier"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/by-attribute", ["objectId","identifier"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Relation counts per type and direction. GET /services/exprelation/counts */
     servicesExprelationCounts: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {related, reverse}. */
@@ -5344,7 +5353,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {related, reverse}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/counts", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/counts", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a relation between two objects exists, and its types. GET /services/exprelation/exists */
     servicesExprelationExists: (params: { fromObjectId: number; toObjectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {exists, types}. */
@@ -5355,7 +5364,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {exists, types}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/exists", ["fromObjectId","toObjectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/exists", ["fromObjectId","toObjectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Both directions at once: related and reverse related, light. GET /services/exprelation/neighbours */
     servicesExprelationNeighbours: (params: { objectId: number; limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {related, reverse}. */
@@ -5366,7 +5375,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {related, reverse}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/neighbours", ["objectId","limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/neighbours", ["objectId","limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects an object relates to (of the current version), paged. type: common, embed, link, attribute or all. GET /services/exprelation/related */
     servicesExprelationRelated: (params: { objectId: number; type?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of relations. */
@@ -5377,7 +5386,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of relations. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/related", ["objectId","type","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/related", ["objectId","type","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of relations from an object. GET /services/exprelation/related-count */
     servicesExprelationRelatedCount: (params: { objectId: number; type?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -5388,7 +5397,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/related-count", ["objectId","type"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/related-count", ["objectId","type"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects that relate to an object, paged. GET /services/exprelation/reverse */
     servicesExprelationReverse: (params: { objectId: number; type?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of relations. */
@@ -5399,7 +5408,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of relations. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/reverse", ["objectId","type","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/reverse", ["objectId","type","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of objects relating to an object. GET /services/exprelation/reverse-count */
     servicesExprelationReverseCount: (params: { objectId: number; type?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -5410,7 +5419,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/reverse-count", ["objectId","type"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/reverse-count", ["objectId","type"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Reverse relation counts for a list of nodes. GET /services/exprelation/reverse-count-for-nodes */
     servicesExprelationReverseCountForNodes: (params: { nodeIds: string[] }, options?: CallOptions): Promise<{
   /** Not typed yet: node id => count. */
@@ -5421,7 +5430,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node id => count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/reverse-count-for-nodes", ["nodeIds"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/reverse-count-for-nodes", ["nodeIds"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The relation type names and their codes. GET /services/exprelation/types */
     servicesExprelationTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: name => code. */
@@ -5432,7 +5441,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: name => code. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprelation/types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprelation/types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The replies a user wrote. GET /services/expreply/by-user */
     servicesExpreplyByUser: (params: { userId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of replies. */
@@ -5443,7 +5452,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of replies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expreply/by-user", ["userId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expreply/by-user", ["userId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many replies a topic has. GET /services/expreply/count */
     servicesExpreplyCount: (params: { topicNodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -5454,7 +5463,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expreply/count", ["topicNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expreply/count", ["topicNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The latest replies, everywhere or below a node. GET /services/expreply/latest */
     servicesExpreplyLatest: (params?: { limit?: number; parentNodeId?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of replies. */
@@ -5465,7 +5474,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of replies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expreply/latest", ["limit","parentNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expreply/latest", ["limit","parentNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The replies of a topic, oldest first. GET /services/expreply/list */
     servicesExpreplyList: (params: { topicNodeId: number; limit?: number; offset?: number; newestFirst?: boolean }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of replies. */
@@ -5476,7 +5485,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of replies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expreply/list", ["topicNodeId","limit","offset","newestFirst"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expreply/list", ["topicNodeId","limit","offset","newestFirst"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The replies the logged-in user wrote. GET /services/expreply/mine */
     servicesExpreplyMine: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of replies. */
@@ -5487,7 +5496,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of replies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expreply/mine", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expreply/mine", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A reply as a quote to start an answer from: "Re: subject" and the quoted text. GET /services/expreply/quote */
     servicesExpreplyQuote: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: subject, message. */
@@ -5498,7 +5507,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: subject, message. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expreply/quote", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expreply/quote", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Words in reply subjects and texts. GET /services/expreply/search */
     servicesExpreplySearch: (params: { text: string; topicNodeId?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of replies. */
@@ -5509,7 +5518,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of replies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expreply/search", ["text","topicNodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expreply/search", ["text","topicNodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One reply. GET /services/expreply/view */
     servicesExpreplyView: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: reply. */
@@ -5520,7 +5529,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: reply. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expreply/view", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expreply/view", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The objects (users, groups) a role is assigned to. GET /services/exprole/assigned */
     servicesExproleAssigned: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: objects. */
@@ -5531,7 +5540,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: objects. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/assigned", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/assigned", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Who a role is assigned to, with limitations. GET /services/exprole/assignments */
     servicesExproleAssignments: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged assignments. */
@@ -5542,7 +5551,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged assignments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/assignments", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/assignments", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The roles assigned to a user or group object. GET /services/exprole/assignments-of */
     servicesExproleAssignmentsOf: (params?: { object?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: assignments. */
@@ -5553,7 +5562,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: assignments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/assignments-of", ["object"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/assignments-of", ["object"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Roles assigned with a limitation (Subtree/Section, value). GET /services/exprole/by-limitation */
     servicesExproleByLimitation: (params?: { identifier?: string; value?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: roles. */
@@ -5564,7 +5573,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: roles. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/by-limitation", ["identifier","value"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/by-limitation", ["identifier","value"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A role by name. GET /services/exprole/by-name */
     servicesExproleByName: (params?: { name?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: role. */
@@ -5575,7 +5584,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: role. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/by-name", ["name"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/by-name", ["name"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of roles. GET /services/exprole/count */
     servicesExproleCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -5586,7 +5595,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The draft of a role. GET /services/exprole/draft */
     servicesExproleDraft: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: draft role. */
@@ -5597,7 +5606,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: draft role. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/draft", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/draft", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a role name exists. GET /services/exprole/exists */
     servicesExproleExists: (params?: { name?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: exists. */
@@ -5608,7 +5617,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: exists. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/exists", ["name"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/exists", ["name"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A role by id. GET /services/exprole/fetch */
     servicesExproleFetch: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: role. */
@@ -5619,7 +5628,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: role. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/fetch", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/fetch", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All roles, paged. GET /services/exprole/list-all */
     servicesExproleListAll: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged roles. */
@@ -5630,7 +5639,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged roles. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/list-all", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/list-all", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The policies of a role, paged. GET /services/exprole/policies */
     servicesExprolePolicies: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged policies. */
@@ -5641,7 +5650,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged policies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/policies", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/policies", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of policies of a role. GET /services/exprole/policy-count */
     servicesExprolePolicyCount: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -5652,7 +5661,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/policy-count", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/policy-count", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The users and groups holding a role. GET /services/exprole/users-with */
     servicesExproleUsersWith: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged objects. */
@@ -5663,7 +5672,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged objects. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/users-with", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/users-with", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A role with its policies and assignments. GET /services/exprole/view */
     servicesExproleView: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: role, policies, assignments. */
@@ -5674,7 +5683,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: role, policies, assignments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exprole/view", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exprole/view", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Searches the values of one class attribute. GET /services/expsearch/by-attribute */
     servicesExpsearchByAttribute: (params: { text: string; classAttributeId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -5685,7 +5694,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/by-attribute", ["text","classAttributeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/by-attribute", ["text","classAttributeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Searches within classes. GET /services/expsearch/by-class */
     servicesExpsearchByClass: (params: { text: string; classes: string[]; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -5696,7 +5705,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/by-class", ["text","classes","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/by-class", ["text","classes","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Searches within a section. GET /services/expsearch/by-section */
     servicesExpsearchBySection: (params: { text: string; sectionId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -5707,7 +5716,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/by-section", ["text","sectionId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/by-section", ["text","sectionId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of matches of a search. GET /services/expsearch/count */
     servicesExpsearchCount: (params: { text: string; filter?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -5718,7 +5727,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/count", ["text","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/count", ["text","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The search engine in use and its flags. GET /services/expsearch/engine */
     servicesExpsearchEngine: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {engine, disabled, needs_commit}. */
@@ -5729,7 +5738,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {engine, disabled, needs_commit}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/engine", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/engine", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Counts of the matches per class and per section (over the first 500 matches). GET /services/expsearch/facets */
     servicesExpsearchFacets: (params: { text: string; filter?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {classes, sections}. */
@@ -5740,7 +5749,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {classes, sections}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/facets", ["text","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/facets", ["text","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Searches below a node. GET /services/expsearch/in-subtree */
     servicesExpsearchInSubtree: (params: { text: string; nodeId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -5751,7 +5760,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/in-subtree", ["text","nodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/in-subtree", ["text","nodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether an object has words in the index. GET /services/expsearch/index-status */
     servicesExpsearchIndexStatus: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {indexed, words}. */
@@ -5762,7 +5771,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {indexed, words}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/index-status", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/index-status", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The text as the search engine normalises it. GET /services/expsearch/normalize */
     servicesExpsearchNormalize: (params: { text: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {text}. */
@@ -5773,7 +5782,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {text}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/normalize", ["text"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/normalize", ["text"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Searches the content. filter: class[], section, subtree[], date (day, week, month, 3months, year). GET /services/expsearch/search */
     servicesExpsearchSearch: (params: { text: string; limit?: number; offset?: number; filter?: string }, options?: CallOptions): Promise<{
   data: ServicesNode[];
@@ -5782,7 +5791,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
       call<{
   data: ServicesNode[];
   meta: ServicesMeta;
-}>("/services/expsearch/search", ["text","limit","offset","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/search", ["text","limit","offset","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Classes with searchable attributes. GET /services/expsearch/searchable-classes */
     servicesExpsearchSearchableClasses: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: classes. */
@@ -5793,7 +5802,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/searchable-classes", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/searchable-classes", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects similar to an object (searches with its name). GET /services/expsearch/similar */
     servicesExpsearchSimilar: (params: { objectId: number; limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -5804,7 +5813,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/similar", ["objectId","limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/similar", ["objectId","limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Index size: words, links, objects with words. GET /services/expsearch/stats */
     servicesExpsearchStats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: counts. */
@@ -5815,7 +5824,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: counts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/stats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/stats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Words of the index that start with a prefix, most used first. GET /services/expsearch/suggest */
     servicesExpsearchSuggest: (params: { prefix: string; limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: words. */
@@ -5826,7 +5835,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: words. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/suggest", ["prefix","limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/suggest", ["prefix","limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most frequent search phrases of the site, with their average hits. GET /services/expsearch/top-phrases */
     servicesExpsearchTopPhrases: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of phrases. */
@@ -5837,7 +5846,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of phrases. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsearch/top-phrases", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsearch/top-phrases", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Sections the current user may assign. GET /services/expsection/assignable */
     servicesExpsectionAssignable: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: sections. */
@@ -5848,7 +5857,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: sections. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/assignable", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/assignable", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a section can be removed and what blocks it. GET /services/expsection/can-remove */
     servicesExpsectionCanRemove: (params: { sectionId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {can_remove, objects, limitations, roles}. */
@@ -5859,7 +5868,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {can_remove, objects, limitations, roles}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/can-remove", ["sectionId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/can-remove", ["sectionId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of sections. GET /services/expsection/count */
     servicesExpsectionCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -5870,7 +5879,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** A section by id. GET /services/expsection/get */
     servicesExpsectionGet: (params: { sectionId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: section. */
@@ -5881,7 +5890,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: section. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/get", ["sectionId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/get", ["sectionId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A section by identifier. GET /services/expsection/get-by-identifier */
     servicesExpsectionGetByIdentifier: (params: { identifier: string }, options?: CallOptions): Promise<{
   /** Not typed yet: section. */
@@ -5892,7 +5901,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: section. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/get-by-identifier", ["identifier"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/get-by-identifier", ["identifier"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All sections. GET /services/expsection/list */
     servicesExpsectionList: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of sections. */
@@ -5903,7 +5912,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of sections. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/list", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/list", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The navigation parts a section can use. GET /services/expsection/navigation-parts */
     servicesExpsectionNavigationParts: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: parts. */
@@ -5914,7 +5923,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: parts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/navigation-parts", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/navigation-parts", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of objects in a section. GET /services/expsection/object-count */
     servicesExpsectionObjectCount: (params: { sectionId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -5925,7 +5934,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/object-count", ["sectionId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/object-count", ["sectionId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects (main nodes) in a section, paged. GET /services/expsection/objects */
     servicesExpsectionObjects: (params: { sectionId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -5936,7 +5945,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/objects", ["sectionId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/objects", ["sectionId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The section of a node. GET /services/expsection/of-node */
     servicesExpsectionOfNode: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: section. */
@@ -5947,7 +5956,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: section. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/of-node", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/of-node", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The section of an object. GET /services/expsection/of-object */
     servicesExpsectionOfObject: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: section. */
@@ -5958,7 +5967,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: section. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/of-object", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/of-object", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Sections with their object counts. GET /services/expsection/usage */
     servicesExpsectionUsage: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: sections with counts. */
@@ -5969,7 +5978,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: sections with counts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsection/usage", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsection/usage", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The shipping info of the current basket. GET /services/expshipping/basket */
     servicesExpshippingBasket: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: description, cost, vat. */
@@ -5980,7 +5989,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: description, cost, vat. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expshipping/basket", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expshipping/basket", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The basket info handler that calculates totals and shipping. GET /services/expshipping/basket-info-handler */
     servicesExpshippingBasketInfoHandler: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: name, loaded. */
@@ -5991,7 +6000,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: name, loaded. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expshipping/basket-info-handler", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expshipping/basket-info-handler", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The shipping handler of shop.ini and where it is searched. GET /services/expshipping/handler */
     servicesExpshippingHandler: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: name, directories, loaded. */
@@ -6002,7 +6011,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: name, directories, loaded. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expshipping/handler", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expshipping/handler", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The shipping line of an order (order items of shipping type). GET /services/expshipping/order */
     servicesExpshippingOrder: (params: { orderId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of shipping items. */
@@ -6013,7 +6022,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of shipping items. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expshipping/order", ["orderId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expshipping/order", ["orderId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The ShippingSettings and BasketInfoSettings of shop.ini. GET /services/expshipping/settings */
     servicesExpshippingSettings: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: settings. */
@@ -6024,7 +6033,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: settings. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expshipping/settings", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expshipping/settings", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The cost and description of the simple shipping workflow. GET /services/expshipping/simple-shipping */
     servicesExpshippingSimpleShipping: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: cost, description. */
@@ -6035,7 +6044,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: cost, description. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expshipping/simple-shipping", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expshipping/simple-shipping", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether shipping is configured: handler, simple shipping workflow. GET /services/expshipping/status */
     servicesExpshippingStatus: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: handler, simple_shipping. */
@@ -6046,7 +6055,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: handler, simple_shipping. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expshipping/status", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expshipping/status", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The VAT split of a shipping cost (the VAT of the products it is spread over). GET /services/expshipping/vat-of-shipping */
     servicesExpshippingVatOfShipping: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: vat info of the current basket. */
@@ -6057,7 +6066,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: vat info of the current basket. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expshipping/vat-of-shipping", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expshipping/vat-of-shipping", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the sitemap extensions are active. GET /services/expsitemap/available */
     servicesExpsitemapAvailable: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: bcgooglesitemaps, xrowmetadata. */
@@ -6068,7 +6077,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: bcgooglesitemaps, xrowmetadata. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/available", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/available", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The classes the sitemap includes or excludes. GET /services/expsitemap/classes */
     servicesExpsitemapClasses: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: type, classes. */
@@ -6079,7 +6088,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: type, classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/classes", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/classes", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The sitemap settings (root node, protocol, file name, class filter). GET /services/expsitemap/config */
     servicesExpsitemapConfig: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: settings. */
@@ -6090,7 +6099,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: settings. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/config", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/config", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many entries a subtree has. GET /services/expsitemap/count */
     servicesExpsitemapCount: (params?: { node?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count, pages (of 50000 entries). */
@@ -6101,7 +6110,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count, pages (of 50000 entries). */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/count", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/count", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Sitemap entries of a subtree: loc, lastmod, changefreq, priority (class filter of the settings applied). GET /services/expsitemap/entries */
     servicesExpsitemapEntries: (params?: { node?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of entries. */
@@ -6112,7 +6121,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of entries. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/entries", ["node","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/entries", ["node","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The sitemap entry of one node. GET /services/expsitemap/entry */
     servicesExpsitemapEntry: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: entry. */
@@ -6123,7 +6132,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: entry. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/entry", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/entry", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The generated sitemap files (name, size, modified). GET /services/expsitemap/files */
     servicesExpsitemapFiles: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of files. */
@@ -6134,7 +6143,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of files. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/files", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/files", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The sitemap index: the pages of 50000 entries with their entry window. GET /services/expsitemap/index */
     servicesExpsitemapIndex: (params?: { node?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of page, offset, limit. */
@@ -6145,7 +6154,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of page, offset, limit. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/index", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/index", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most recently changed entries (a news sitemap). GET /services/expsitemap/recent */
     servicesExpsitemapRecent: (params?: { node?: number; limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of entries. */
@@ -6156,7 +6165,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of entries. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/recent", ["node","limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/recent", ["node","limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The robots.txt Sitemap line for the generated sitemap. GET /services/expsitemap/robots */
     servicesExpsitemapRobots: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: line. */
@@ -6167,7 +6176,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: line. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/robots", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/robots", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The node the sitemap starts from. GET /services/expsitemap/rootnode */
     servicesExpsitemapRootnode: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: node. */
@@ -6178,7 +6187,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expsitemap/rootnode", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expsitemap/rootnode", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The states the current user may assign to an object. GET /services/expstate/allowed-for-object */
     servicesExpstateAllowedForObject: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: states. */
@@ -6189,7 +6198,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: states. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/allowed-for-object", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/allowed-for-object", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The first (default) state of a group. GET /services/expstate/default-state */
     servicesExpstateDefaultState: (params: { group: string }, options?: CallOptions): Promise<{
   /** Not typed yet: state. */
@@ -6200,7 +6209,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: state. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/default-state", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/default-state", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A state group by id or identifier, with its states. GET /services/expstate/group */
     servicesExpstateGroup: (params: { group: string }, options?: CallOptions): Promise<{
   /** Not typed yet: group. */
@@ -6211,7 +6220,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/group", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/group", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of state groups. GET /services/expstate/group-count */
     servicesExpstateGroupCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -6222,7 +6231,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/group-count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/group-count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The names and descriptions of a group in every language. GET /services/expstate/group-translations */
     servicesExpstateGroupTranslations: (params: { group: string }, options?: CallOptions): Promise<{
   /** Not typed yet: language => {name, description}. */
@@ -6233,7 +6242,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => {name, description}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/group-translations", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/group-translations", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The state groups with their states. GET /services/expstate/groups */
     servicesExpstateGroups: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of groups. */
@@ -6244,7 +6253,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/groups", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/groups", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The state limitations policies can use. GET /services/expstate/limitations */
     servicesExpstateLimitations: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: limitations. */
@@ -6255,7 +6264,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: limitations. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/limitations", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/limitations", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of objects in a state. GET /services/expstate/object-count */
     servicesExpstateObjectCount: (params: { stateId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -6266,7 +6275,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/object-count", ["stateId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/object-count", ["stateId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects (main nodes) in a state, paged. GET /services/expstate/objects */
     servicesExpstateObjects: (params: { stateId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of nodes. */
@@ -6277,7 +6286,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/objects", ["stateId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/objects", ["stateId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The states of an object. GET /services/expstate/of-object */
     servicesExpstateOfObject: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: states. */
@@ -6288,7 +6297,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: states. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/of-object", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/of-object", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One state by id. GET /services/expstate/state */
     servicesExpstateState: (params: { stateId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: state. */
@@ -6299,7 +6308,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: state. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/state", ["stateId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/state", ["stateId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One state by group and identifier. GET /services/expstate/state-by-identifier */
     servicesExpstateStateByIdentifier: (params: { group: string; identifier: string }, options?: CallOptions): Promise<{
   /** Not typed yet: state. */
@@ -6310,7 +6319,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: state. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/state-by-identifier", ["group","identifier"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/state-by-identifier", ["group","identifier"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The states of a group in order. GET /services/expstate/states */
     servicesExpstateStates: (params: { group: string }, options?: CallOptions): Promise<{
   /** Not typed yet: states. */
@@ -6321,7 +6330,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: states. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/states", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/states", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The names and descriptions of a state in every language. GET /services/expstate/translations */
     servicesExpstateTranslations: (params: { stateId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: language => {name, description}. */
@@ -6332,7 +6341,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => {name, description}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstate/translations", ["stateId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstate/translations", ["stateId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Published objects per class. GET /services/expstats/classcounts */
     servicesExpstatsClasscounts: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of class, name, count. */
@@ -6343,7 +6352,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of class, name, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/classcounts", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/classcounts", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Counts of objects, nodes, versions and classes. GET /services/expstats/contenttotals */
     servicesExpstatsContenttotals: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: objects, nodes, hidden_nodes, trashed, drafts, classes. */
@@ -6354,7 +6363,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: objects, nodes, hidden_nodes, trashed, drafts, classes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/contenttotals", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/contenttotals", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects published per day for the last N days (at most 90). GET /services/expstats/growth */
     servicesExpstatsGrowth: (params?: { days?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of day, count. */
@@ -6365,7 +6374,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of day, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/growth", ["days"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/growth", ["days"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Published object translations per language. GET /services/expstats/languagecounts */
     servicesExpstatsLanguagecounts: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of locale, count. */
@@ -6376,7 +6385,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of locale, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/languagecounts", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/languagecounts", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The headline figures in one answer. GET /services/expstats/overview */
     servicesExpstatsOverview: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: objects, nodes, classes, published_today. */
@@ -6387,7 +6396,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: objects, nodes, classes, published_today. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/overview", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/overview", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most recently modified objects. GET /services/expstats/recentmodified */
     servicesExpstatsRecentmodified: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of nodes. */
@@ -6398,7 +6407,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/recentmodified", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/recentmodified", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most recently published objects. GET /services/expstats/recentpublished */
     servicesExpstatsRecentpublished: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of nodes. */
@@ -6409,7 +6418,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/recentpublished", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/recentpublished", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Search phrases that found nothing. GET /services/expstats/searchnoresults */
     servicesExpstatsSearchnoresults: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of phrase, phrase_count. */
@@ -6420,7 +6429,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of phrase, phrase_count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/searchnoresults", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/searchnoresults", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The statistics of one search phrase. GET /services/expstats/searchphrase */
     servicesExpstatsSearchphrase: (params: { phrase: string }, options?: CallOptions): Promise<{
   /** Not typed yet: phrase, phrase_count, result_count. */
@@ -6431,7 +6440,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: phrase, phrase_count, result_count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/searchphrase", ["phrase"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/searchphrase", ["phrase"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most frequent search phrases with their average result count. GET /services/expstats/searchtop */
     servicesExpstatsSearchtop: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of phrase, phrase_count, result_count. */
@@ -6442,7 +6451,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of phrase, phrase_count, result_count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/searchtop", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/searchtop", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of distinct search phrases and of searches. GET /services/expstats/searchtotal */
     servicesExpstatsSearchtotal: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: phrases, searches. */
@@ -6453,7 +6462,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: phrases, searches. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/searchtotal", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/searchtotal", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Published objects per section. GET /services/expstats/sectioncounts */
     servicesExpstatsSectioncounts: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of section_id, name, count. */
@@ -6464,7 +6473,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of section_id, name, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/sectioncounts", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/sectioncounts", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Active sessions (not expired) and how many are logged-in users. GET /services/expstats/sessions */
     servicesExpstatsSessions: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: active, registered. */
@@ -6475,7 +6484,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: active, registered. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/sessions", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/sessions", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects per object state. GET /services/expstats/statecounts */
     servicesExpstatsStatecounts: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of state, group, count. */
@@ -6486,7 +6495,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of state, group, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/statecounts", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/statecounts", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The users who own most published objects. GET /services/expstats/topowners */
     servicesExpstatsTopowners: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of owner id, name, count. */
@@ -6497,7 +6506,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of owner id, name, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/topowners", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/topowners", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of user accounts, enabled and disabled. GET /services/expstats/users */
     servicesExpstatsUsers: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: users, enabled, disabled. */
@@ -6508,7 +6517,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: users, enabled, disabled. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expstats/users", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expstats/users", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the eztags extension is active, and how many tags there are. GET /services/exptags/available */
     servicesExptagsAvailable: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: available, tags. */
@@ -6519,7 +6528,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: available, tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/available", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/available", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Tags with exactly this keyword. GET /services/exptags/bykeyword */
     servicesExptagsBykeyword: (params: { keyword: string }, options?: CallOptions): Promise<{
   /** Not typed yet: list of tags. */
@@ -6530,7 +6539,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/bykeyword", ["keyword"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/bykeyword", ["keyword"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The tag at a path string (/1/5/7/). GET /services/exptags/bypath */
     servicesExptagsBypath: (params: { path: string }, options?: CallOptions): Promise<{
   /** Not typed yet: tag. */
@@ -6541,7 +6550,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: tag. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/bypath", ["path"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/bypath", ["path"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The tag with a remote id. GET /services/exptags/byremote */
     servicesExptagsByremote: (params: { remote: string }, options?: CallOptions): Promise<{
   /** Not typed yet: tag. */
@@ -6552,7 +6561,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: tag. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/byremote", ["remote"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/byremote", ["remote"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The children of a tag. GET /services/exptags/children */
     servicesExptagsChildren: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of tags. */
@@ -6563,7 +6572,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/children", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/children", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many children a tag has. GET /services/exptags/childrencount */
     servicesExptagsChildrencount: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -6574,7 +6583,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/childrencount", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/childrencount", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One tag with counts. GET /services/exptags/get */
     servicesExptagsGet: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: tag. */
@@ -6585,7 +6594,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: tag. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/get", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/get", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The tags attached to a node. GET /services/exptags/ofnode */
     servicesExptagsOfnode: (params: { node: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of attribute with tags. */
@@ -6596,7 +6605,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of attribute with tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/ofnode", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/ofnode", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The parent of a tag. GET /services/exptags/parent */
     servicesExptagsParent: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: tag or null. */
@@ -6607,7 +6616,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: tag or null. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/parent", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/parent", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The path of a tag from the root. GET /services/exptags/path */
     servicesExptagsPath: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of tags root first. */
@@ -6618,7 +6627,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of tags root first. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/path", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/path", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most used tags. GET /services/exptags/popular */
     servicesExptagsPopular: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of tag, uses. */
@@ -6629,7 +6638,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of tag, uses. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/popular", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/popular", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The most recently modified tags. GET /services/exptags/recent */
     servicesExptagsRecent: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of tags. */
@@ -6640,7 +6649,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/recent", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/recent", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The objects tagged with a tag that the user may read. GET /services/exptags/related */
     servicesExptagsRelated: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of objects. */
@@ -6651,7 +6660,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of objects. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/related", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/related", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many published objects carry a tag. GET /services/exptags/relatedcount */
     servicesExptagsRelatedcount: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -6662,7 +6671,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/relatedcount", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/relatedcount", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The top level tags. GET /services/exptags/roots */
     servicesExptagsRoots: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of tags. */
@@ -6673,7 +6682,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/roots", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/roots", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Tags whose keyword contains the text. GET /services/exptags/search */
     servicesExptagsSearch: (params: { text: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of tags. */
@@ -6684,7 +6693,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/search", ["text","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/search", ["text","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Counts of tags, synonyms, translations and attachments. GET /services/exptags/stats */
     servicesExptagsStats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: tags, synonyms, translations, links, roots. */
@@ -6695,7 +6704,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: tags, synonyms, translations, links, roots. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/stats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/stats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Autocomplete: tags whose keyword starts with the text. GET /services/exptags/suggest */
     servicesExptagsSuggest: (params: { text: string; limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of tags. */
@@ -6706,7 +6715,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/suggest", ["text","limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/suggest", ["text","limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The synonyms of a tag. GET /services/exptags/synonyms */
     servicesExptagsSynonyms: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of tags. */
@@ -6717,7 +6726,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of tags. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/synonyms", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/synonyms", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The translations (keyword per locale) of a tag. GET /services/exptags/translations */
     servicesExptagsTranslations: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of locale, keyword. */
@@ -6728,7 +6737,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of locale, keyword. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/translations", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/translations", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A tag subtree as nested nodes down to a depth (at most 5). GET /services/exptags/tree */
     servicesExptagsTree: (params?: { id?: number; depth?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nested tag nodes. */
@@ -6739,7 +6748,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nested tag nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptags/tree", ["id","depth"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptags/tree", ["id","depth"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The topics a user started. GET /services/exptopic/by-user */
     servicesExptopicByUser: (params: { userId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of topics. */
@@ -6750,7 +6759,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of topics. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/by-user", ["userId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/by-user", ["userId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the current user may start a topic in a forum. GET /services/exptopic/can-create */
     servicesExptopicCanCreate: (params: { forumNodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: can. */
@@ -6761,7 +6770,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: can. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/can-create", ["forumNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/can-create", ["forumNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many topics a forum has. GET /services/exptopic/count */
     servicesExptopicCount: (params: { forumNodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -6772,7 +6781,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/count", ["forumNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/count", ["forumNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The newest reply of a topic. GET /services/exptopic/last-reply */
     servicesExptopicLastReply: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: reply or null. */
@@ -6783,7 +6792,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: reply or null. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/last-reply", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/last-reply", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The latest topics, in one forum or everywhere. GET /services/exptopic/latest */
     servicesExptopicLatest: (params?: { limit?: number; forumNodeId?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of topics. */
@@ -6794,7 +6803,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of topics. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/latest", ["limit","forumNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/latest", ["limit","forumNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The topics of a forum, sticky ones first, then newest first. GET /services/exptopic/list */
     servicesExptopicList: (params: { forumNodeId: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of topics with reply counts. */
@@ -6805,7 +6814,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of topics with reply counts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/list", ["forumNodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/list", ["forumNodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The topics the logged-in user started. GET /services/exptopic/mine */
     servicesExptopicMine: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of topics. */
@@ -6816,7 +6825,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of topics. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/mine", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/mine", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Words in topic subjects and texts. GET /services/exptopic/search */
     servicesExptopicSearch: (params: { text: string; forumNodeId?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of topics. */
@@ -6827,7 +6836,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of topics. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/search", ["text","forumNodeId","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/search", ["text","forumNodeId","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The sticky topics of a forum. GET /services/exptopic/sticky */
     servicesExptopicSticky: (params: { forumNodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of topics. */
@@ -6838,7 +6847,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of topics. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/sticky", ["forumNodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/sticky", ["forumNodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One topic with its text and reply count. GET /services/exptopic/view */
     servicesExptopicView: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: topic. */
@@ -6849,7 +6858,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: topic. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptopic/view", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptopic/view", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the current user can translate an object, and into which languages. GET /services/exptranslation/can-translate */
     servicesExptranslationCanTranslate: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {can_translate, languages}. */
@@ -6860,7 +6869,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {can_translate, languages}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/can-translate", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/can-translate", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The name of a class in every language. GET /services/exptranslation/class-names */
     servicesExptranslationClassNames: (params: { class: string }, options?: CallOptions): Promise<{
   /** Not typed yet: language => name. */
@@ -6871,7 +6880,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/class-names", ["class"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/class-names", ["class"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The attributes of an object in one language. GET /services/exptranslation/content */
     servicesExptranslationContent: (params: { objectId: number; language: string }, options?: CallOptions): Promise<{
   /** Not typed yet: identifier => attribute. */
@@ -6882,7 +6891,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: identifier => attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/content", ["objectId","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/content", ["objectId","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Locales that can be added as site languages. GET /services/exptranslation/known-locales */
     servicesExptranslationKnownLocales: (params?: { text?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of locales. */
@@ -6893,7 +6902,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of locales. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/known-locales", ["text","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/known-locales", ["text","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One site language by locale code. GET /services/exptranslation/language */
     servicesExptranslationLanguage: (params: { locale: string }, options?: CallOptions): Promise<{
   /** Not typed yet: language. */
@@ -6904,7 +6913,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/language", ["locale"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/language", ["locale"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The languages of the site. GET /services/exptranslation/languages */
     servicesExptranslationLanguages: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: languages. */
@@ -6915,7 +6924,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: languages. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/languages", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/languages", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Site languages an object has no translation in. GET /services/exptranslation/missing */
     servicesExptranslationMissing: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: languages. */
@@ -6926,7 +6935,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: languages. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/missing", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/missing", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The object name in every language. GET /services/exptranslation/names */
     servicesExptranslationNames: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: language => name. */
@@ -6937,7 +6946,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/names", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/names", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The names of a node in every language. GET /services/exptranslation/node-names */
     servicesExptranslationNodeNames: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: language => name. */
@@ -6948,7 +6957,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => name. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/node-names", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/node-names", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The translations of an object with names and initial flag. GET /services/exptranslation/of-object */
     servicesExptranslationOfObject: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: translations. */
@@ -6959,7 +6968,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: translations. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/of-object", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/of-object", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The language codes of the siteaccess in priority order. GET /services/exptranslation/prioritized */
     servicesExptranslationPrioritized: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: codes. */
@@ -6970,7 +6979,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: codes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/prioritized", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/prioritized", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects and classes per site language. GET /services/exptranslation/stats */
     servicesExptranslationStats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: languages with counts. */
@@ -6981,7 +6990,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: languages with counts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/stats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/stats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Translation completeness of a node subtree: objects per language. GET /services/exptranslation/status */
     servicesExptranslationStatus: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: language => count. */
@@ -6992,7 +7001,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language => count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/status", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/status", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The first language of the siteaccess. GET /services/exptranslation/top-priority */
     servicesExptranslationTopPriority: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: language. */
@@ -7003,7 +7012,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptranslation/top-priority", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptranslation/top-priority", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Trashed objects of a class. GET /services/exptrash/by-class */
     servicesExptrashByClass: (params: { class: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page. */
@@ -7014,7 +7023,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptrash/by-class", ["class","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptrash/by-class", ["class","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the current user may purge from the trash. GET /services/exptrash/can-empty */
     servicesExptrashCanEmpty: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {can_empty}. */
@@ -7025,7 +7034,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {can_empty}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptrash/can-empty", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptrash/can-empty", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of trashed objects. GET /services/exptrash/count */
     servicesExptrashCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -7036,7 +7045,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptrash/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptrash/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One trashed object. GET /services/exptrash/get */
     servicesExptrashGet: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: trashed object. */
@@ -7047,7 +7056,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: trashed object. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptrash/get", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptrash/get", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether an object is in the trash. GET /services/exptrash/is-trashed */
     servicesExptrashIsTrashed: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {trashed}. */
@@ -7058,7 +7067,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {trashed}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptrash/is-trashed", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptrash/is-trashed", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Trashed objects, paged and sorted (sort: name, class_name, published, modified, section). GET /services/exptrash/list */
     servicesExptrashList: (params?: { sort?: string; order?: string; limit?: number; offset?: number; filter?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: page of trashed objects. */
@@ -7069,7 +7078,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of trashed objects. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptrash/list", ["sort","order","limit","offset","filter"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptrash/list", ["sort","order","limit","offset","filter"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The node a trashed object was removed from, when it still exists in the same place. GET /services/exptrash/original-parent */
     servicesExptrashOriginalParent: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: node or null. */
@@ -7080,7 +7089,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node or null. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptrash/original-parent", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptrash/original-parent", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Objects trashed since a time (timestamp or date). GET /services/exptrash/since */
     servicesExptrashSince: (params: { since: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page. */
@@ -7091,7 +7100,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/exptrash/since", ["since","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/exptrash/since", ["since","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Link counts per host name. GET /services/expurl/bydomain */
     servicesExpurlBydomain: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of host, count. */
@@ -7102,7 +7111,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of host, count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/bydomain", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/bydomain", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The stored link with exactly this address. GET /services/expurl/byurl */
     servicesExpurlByurl: (params: { url: string }, options?: CallOptions): Promise<{
   /** Not typed yet: link. */
@@ -7113,7 +7122,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: link. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/byurl", ["url"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/byurl", ["url"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of stored links. GET /services/expurl/count */
     servicesExpurlCount: (params?: { validity?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -7124,7 +7133,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/count", ["validity"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/count", ["validity"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One link with its check state. GET /services/expurl/get */
     servicesExpurlGet: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: link. */
@@ -7135,7 +7144,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: link. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/get", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/get", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The links found invalid. GET /services/expurl/invalid */
     servicesExpurlInvalid: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of links. */
@@ -7146,7 +7155,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of links. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/invalid", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/invalid", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The stored links, newest first. GET /services/expurl/list */
     servicesExpurlList: (params?: { limit?: number; offset?: number; validity?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of links (validity: all, valid, invalid, unchecked). */
@@ -7157,7 +7166,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of links (validity: all, valid, invalid, unchecked). */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/list", ["limit","offset","validity"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/list", ["limit","offset","validity"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The objects (readable by the user) that use a link. GET /services/expurl/objects */
     servicesExpurlObjects: (params: { id: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of object, node, version. */
@@ -7168,7 +7177,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of object, node, version. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/objects", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/objects", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Links whose address contains the text. GET /services/expurl/search */
     servicesExpurlSearch: (params: { text: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of links. */
@@ -7179,7 +7188,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of links. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/search", ["text","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/search", ["text","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Links by validity: valid, invalid, never checked. GET /services/expurl/stats */
     servicesExpurlStats: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: total, valid, invalid, unchecked. */
@@ -7190,7 +7199,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: total, valid, invalid, unchecked. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/stats", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/stats", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The links never checked. GET /services/expurl/unchecked */
     servicesExpurlUnchecked: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of links. */
@@ -7201,7 +7210,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of links. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurl/unchecked", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurl/unchecked", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The aliases of an action such as eznode:43 or module:search. GET /services/expurlalias/by-action */
     servicesExpurlaliasByAction: (params: { action: string }, options?: CallOptions): Promise<{
   /** Not typed yet: aliases. */
@@ -7212,7 +7221,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: aliases. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/by-action", ["action"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/by-action", ["action"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The alias elements directly below a path (empty path: the top). GET /services/expurlalias/children */
     servicesExpurlaliasChildren: (params?: { path?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of aliases. */
@@ -7223,7 +7232,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of aliases. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/children", ["path","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/children", ["path","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of aliases of a type. GET /services/expurlalias/count */
     servicesExpurlaliasCount: (params?: { type?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -7234,7 +7243,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/count", ["type"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/count", ["type"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a path is taken by an alias. GET /services/expurlalias/exists */
     servicesExpurlaliasExists: (params: { path: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {exists}. */
@@ -7245,7 +7254,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {exists}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/exists", ["path"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/exists", ["path"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The URL aliases of a node. type: alias (custom), name (generated) or all. GET /services/expurlalias/for-node */
     servicesExpurlaliasForNode: (params: { nodeId: number; type?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of aliases. */
@@ -7256,7 +7265,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of aliases. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/for-node", ["nodeId","type","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/for-node", ["nodeId","type","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The generated URL of every location of an object. GET /services/expurlalias/for-object */
     servicesExpurlaliasForObject: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes with url. */
@@ -7267,7 +7276,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes with url. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/for-object", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/for-object", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All custom aliases (type alias), name or all, paged. GET /services/expurlalias/list */
     servicesExpurlaliasList: (params?: { type?: string; limit?: number; offset?: number; text?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: page of aliases. */
@@ -7278,7 +7287,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of aliases. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/list", ["type","limit","offset","text"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/list", ["type","limit","offset","text"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Turns text into the form the URL transformation rules give it. GET /services/expurlalias/normalize */
     servicesExpurlaliasNormalize: (params: { text: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {alias}. */
@@ -7289,7 +7298,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {alias}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/normalize", ["text"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/normalize", ["text"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Normalises every element of a path. GET /services/expurlalias/normalize-path */
     servicesExpurlaliasNormalizePath: (params: { path: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {path}. */
@@ -7300,7 +7309,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {path}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/normalize-path", ["path"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/normalize-path", ["path"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The URL path of a node (generated alias). GET /services/expurlalias/path */
     servicesExpurlaliasPath: (params: { nodeId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {path}. */
@@ -7311,7 +7320,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {path}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/path", ["nodeId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/path", ["nodeId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The path prefix of the siteaccess. GET /services/expurlalias/path-prefix */
     servicesExpurlaliasPathPrefix: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {prefix}. */
@@ -7322,7 +7331,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {prefix}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/path-prefix", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/path-prefix", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Aliases that redirect to the real URL, paged. GET /services/expurlalias/redirects */
     servicesExpurlaliasRedirects: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of aliases. */
@@ -7333,7 +7342,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of aliases. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/redirects", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/redirects", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Resolves a URL path to its action and node. GET /services/expurlalias/resolve */
     servicesExpurlaliasResolve: (params: { path: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {action, node}. */
@@ -7344,7 +7353,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {action, node}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/resolve", ["path"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/resolve", ["path"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One wildcard by id. GET /services/expurlalias/wildcard */
     servicesExpurlaliasWildcard: (params: { wildcardId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: wildcard. */
@@ -7355,7 +7364,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: wildcard. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/wildcard", ["wildcardId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/wildcard", ["wildcardId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A wildcard by its source URL. GET /services/expurlalias/wildcard-by-source */
     servicesExpurlaliasWildcardBySource: (params: { source: string }, options?: CallOptions): Promise<{
   /** Not typed yet: wildcard. */
@@ -7366,7 +7375,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: wildcard. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/wildcard-by-source", ["source"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/wildcard-by-source", ["source"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of wildcards. GET /services/expurlalias/wildcard-count */
     servicesExpurlaliasWildcardCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -7377,7 +7386,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/wildcard-count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/wildcard-count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a path is caught by any wildcard. GET /services/expurlalias/wildcard-matches */
     servicesExpurlaliasWildcardMatches: (params: { path: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {matches}. */
@@ -7388,7 +7397,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {matches}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/wildcard-matches", ["path"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/wildcard-matches", ["path"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The URL wildcards, paged. GET /services/expurlalias/wildcards */
     servicesExpurlaliasWildcards: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of wildcards. */
@@ -7399,7 +7408,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of wildcards. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expurlalias/wildcards", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expurlalias/wildcards", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The modules and functions the current user has any access to. GET /services/expuser/access-summary */
     servicesExpuserAccessSummary: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: module => functions. */
@@ -7410,7 +7419,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: module => functions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/access-summary", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/access-summary", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The id of the anonymous user. GET /services/expuser/anonymous */
     servicesExpuserAnonymous: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: id. */
@@ -7421,7 +7430,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: id. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/anonymous", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/anonymous", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** A user by e-mail address, only when the caller may see that user's private data. GET /services/expuser/by-email */
     servicesExpuserByEmail: (params?: { email?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: user. */
@@ -7432,7 +7441,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: user. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/by-email", ["email"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/by-email", ["email"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A user by login name. GET /services/expuser/by-login */
     servicesExpuserByLogin: (params?: { login?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: user. */
@@ -7443,7 +7452,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: user. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/by-login", ["login"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/by-login", ["login"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a user may log in to a siteaccess. GET /services/expuser/can-login-to */
     servicesExpuserCanLoginTo: (params?: { id?: number; siteaccess?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: allowed. */
@@ -7454,7 +7463,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: allowed. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/can-login-to", ["id","siteaccess"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/can-login-to", ["id","siteaccess"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The current user's rights on a node: read, edit, remove, create, move, hide, translate. GET /services/expuser/can-node */
     servicesExpuserCanNode: (params?: { node?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: rights. */
@@ -7465,7 +7474,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: rights. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/can-node", ["node"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/can-node", ["node"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of users. GET /services/expuser/count */
     servicesExpuserCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -7476,7 +7485,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The current user: id, name, groups, and the private data of oneself. GET /services/expuser/current */
     servicesExpuserCurrent: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: user. */
@@ -7487,7 +7496,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: user. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/current", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/current", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The effective module/function access of a user, paged. GET /services/expuser/effective-policies */
     servicesExpuserEffectivePolicies: (params?: { id?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: module, function, unlimited, policies. */
@@ -7498,7 +7507,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: module, function, unlimited, policies. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/effective-policies", ["id","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/effective-policies", ["id","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a login name is taken. GET /services/expuser/exists */
     servicesExpuserExists: (params?: { login?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: exists. */
@@ -7509,7 +7518,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: exists. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/exists", ["login"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/exists", ["login"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A user by content object id; login, e-mail and state only for oneself or users the caller may edit. GET /services/expuser/fetch */
     servicesExpuserFetch: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: user. */
@@ -7520,7 +7529,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: user. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/fetch", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/fetch", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A generated password. GET /services/expuser/generate-password */
     servicesExpuserGeneratePassword: (params?: { length?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: password. */
@@ -7531,7 +7540,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: password. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/generate-password", ["length"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/generate-password", ["length"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The groups a user is a member of. GET /services/expuser/groups-of */
     servicesExpuserGroupsOf: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: groups. */
@@ -7542,7 +7551,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/groups-of", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/groups-of", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether the current user has access to a module and function. GET /services/expuser/has-access */
     servicesExpuserHasAccess: (params?: { module?: string; function?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: access, allowed. */
@@ -7553,7 +7562,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: access, allowed. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/has-access", ["module","function"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/has-access", ["module","function"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a given user has access to a module and function. GET /services/expuser/has-access-of */
     servicesExpuserHasAccessOf: (params?: { id?: number; module?: string; function?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: access, allowed. */
@@ -7564,7 +7573,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: access, allowed. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/has-access-of", ["id","module","function"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/has-access-of", ["id","module","function"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The password hash types and the default. GET /services/expuser/hash-types */
     servicesExpuserHashTypes: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: types, default. */
@@ -7575,7 +7584,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: types, default. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/hash-types", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/hash-types", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a user has an active session. GET /services/expuser/is-online */
     servicesExpuserIsOnline: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: online. */
@@ -7586,7 +7595,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: online. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/is-online", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/is-online", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The last visit of a user. GET /services/expuser/last-visit */
     servicesExpuserLastVisit: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: last_visit. */
@@ -7597,7 +7606,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: last_visit. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/last-visit", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/last-visit", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The limited role assignments of a user. GET /services/expuser/limitations */
     servicesExpuserLimitations: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: assignments, values. */
@@ -7608,7 +7617,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: assignments, values. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/limitations", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/limitations", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** All users, paged. GET /services/expuser/list-all */
     servicesExpuserListAll: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged users. */
@@ -7619,7 +7628,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged users. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/list-all", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/list-all", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The users directly in a user group (group node id), paged. GET /services/expuser/list-by-group */
     servicesExpuserListByGroup: (params?: { group?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged users. */
@@ -7630,7 +7639,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged users. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/list-by-group", ["group","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/list-by-group", ["group","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The users with an active session. GET /services/expuser/logged-in */
     servicesExpuserLoggedIn: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged users. */
@@ -7641,7 +7650,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged users. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/logged-in", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/logged-in", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Logged in registered and anonymous sessions. GET /services/expuser/logged-in-count */
     servicesExpuserLoggedInCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: registered, anonymous. */
@@ -7652,7 +7661,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: registered, anonymous. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/logged-in-count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/logged-in-count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Login count, last visit, failed attempts, lock and online state. GET /services/expuser/login-info */
     servicesExpuserLoginInfo: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: login info. */
@@ -7663,7 +7672,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: login info. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/login-info", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/login-info", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The password and e-mail rules of the site. GET /services/expuser/password-policy */
     servicesExpuserPasswordPolicy: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: min_length, generated_length, unique_email. */
@@ -7674,7 +7683,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: min_length, generated_length, unique_email. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/password-policy", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/password-policy", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The content attributes of a user (not the account), oneself when no id. GET /services/expuser/profile */
     servicesExpuserProfile: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: fields. */
@@ -7685,7 +7694,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: fields. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/profile", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/profile", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The roles a user has, directly and through groups. GET /services/expuser/roles-of */
     servicesExpuserRolesOf: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: roles. */
@@ -7696,7 +7705,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: roles. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/roles-of", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/roles-of", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Search users by login or name (2 characters or more). GET /services/expuser/search */
     servicesExpuserSearch: (params?: { query?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged users. */
@@ -7707,7 +7716,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged users. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/search", ["query","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/search", ["query","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Account settings: enabled and the maximum number of logins. GET /services/expuser/settings */
     servicesExpuserSettings: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: is_enabled, max_login. */
@@ -7718,7 +7727,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: is_enabled, max_login. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/settings", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/settings", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The content class identifiers of users and of user groups. GET /services/expuser/user-classes */
     servicesExpuserUserClasses: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: user, group. */
@@ -7729,7 +7738,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: user, group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/user-classes", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/user-classes", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Check a login name against the validation rules and whether it is taken. GET /services/expuser/validate-login */
     servicesExpuserValidateLogin: (params?: { login?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: valid, error, taken. */
@@ -7740,7 +7749,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: valid, error, taken. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/validate-login", ["login"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/validate-login", ["login"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Check a password against the password rules (length, [PasswordSettings], well-known passwords). GET /services/expuser/validate-password */
     servicesExpuserValidatePassword: (params?: { password?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: valid. */
@@ -7751,7 +7760,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: valid. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expuser/validate-password", ["password"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expuser/validate-password", ["password"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The subgroups of a group, paged. GET /services/expusergroup/children */
     servicesExpusergroupChildren: (params?: { group?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged groups. */
@@ -7762,7 +7771,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/children", ["group","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/children", ["group","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** A user group by node id. GET /services/expusergroup/fetch */
     servicesExpusergroupFetch: (params?: { group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: group. */
@@ -7773,7 +7782,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/fetch", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/fetch", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a user is directly in a group. GET /services/expusergroup/is-member */
     servicesExpusergroupIsMember: (params?: { user?: number; group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: member. */
@@ -7784,7 +7793,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: member. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/is-member", ["user","group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/is-member", ["user","group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of users directly in a group. GET /services/expusergroup/member-count */
     servicesExpusergroupMemberCount: (params?: { group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -7795,7 +7804,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/member-count", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/member-count", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The users directly in a group, paged. GET /services/expusergroup/members */
     servicesExpusergroupMembers: (params?: { group?: number; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged users. */
@@ -7806,7 +7815,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged users. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/members", ["group","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/members", ["group","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The groups of a user. GET /services/expusergroup/of-user */
     servicesExpusergroupOfUser: (params?: { id?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: groups. */
@@ -7817,7 +7826,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/of-user", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/of-user", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The parent group. GET /services/expusergroup/parent */
     servicesExpusergroupParent: (params?: { group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: group. */
@@ -7828,7 +7837,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: group. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/parent", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/parent", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The path from the root to a group. GET /services/expusergroup/path */
     servicesExpusergroupPath: (params?: { group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nodes. */
@@ -7839,7 +7848,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nodes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/path", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/path", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The roles assigned to a group. GET /services/expusergroup/roles-of */
     servicesExpusergroupRolesOf: (params?: { group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: roles. */
@@ -7850,7 +7859,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: roles. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/roles-of", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/roles-of", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The users root node, the default placement and the group classes. GET /services/expusergroup/root */
     servicesExpusergroupRoot: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: node_id. */
@@ -7861,7 +7870,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: node_id. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/root", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/root", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Search groups by name. GET /services/expusergroup/search */
     servicesExpusergroupSearch: (params?: { query?: string; limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged groups. */
@@ -7872,7 +7881,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/search", ["query","limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/search", ["query","limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The number of subgroups. GET /services/expusergroup/subgroup-count */
     servicesExpusergroupSubgroupCount: (params?: { group?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -7883,7 +7892,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/subgroup-count", ["group"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/subgroup-count", ["group"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The group tree below a node, to a depth (default the users root, depth 3). GET /services/expusergroup/tree */
     servicesExpusergroupTree: (params?: { group?: number; depth?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: nested groups. */
@@ -7894,7 +7903,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: nested groups. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expusergroup/tree", ["group","depth"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expusergroup/tree", ["group","depth"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The product categories the rules refer to, with their product count. GET /services/expvat/categories */
     servicesExpvatCategories: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of categories. */
@@ -7905,7 +7914,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of categories. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/categories", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/categories", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The country codes with VAT rules and the countries of the installation. GET /services/expvat/countries */
     servicesExpvatCountries: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: list of codes. */
@@ -7916,7 +7925,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of codes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/countries", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/countries", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The VAT percent of a product for a country (dynamic VAT handler), or the product's own. GET /services/expvat/for-product */
     servicesExpvatForProduct: (params: { nodeId: number; country?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: percent, handler. */
@@ -7927,7 +7936,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: percent, handler. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/for-product", ["nodeId","country"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/for-product", ["nodeId","country"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One VAT charging rule. GET /services/expvat/rule */
     servicesExpvatRule: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: rule. */
@@ -7938,7 +7947,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: rule. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/rule", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/rule", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The VAT charging rules. GET /services/expvat/rules */
     servicesExpvatRules: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of rules. */
@@ -7949,7 +7958,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of rules. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/rules", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/rules", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The VAT settings of the shop: dynamic charging, handler, country requirement. GET /services/expvat/settings */
     servicesExpvatSettings: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: settings. */
@@ -7960,7 +7969,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: settings. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/settings", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/settings", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** One VAT type. GET /services/expvat/type */
     servicesExpvatType: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: VAT type. */
@@ -7971,7 +7980,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: VAT type. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/type", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/type", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many products, product classes and rules use a VAT type. GET /services/expvat/type-usage */
     servicesExpvatTypeUsage: (params: { id: number }, options?: CallOptions): Promise<{
   /** Not typed yet: products, classes, rules. */
@@ -7982,7 +7991,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: products, classes, rules. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/type-usage", ["id"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/type-usage", ["id"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The VAT types with their percentage. GET /services/expvat/types */
     servicesExpvatTypes: (params?: { skipDynamic?: boolean }, options?: CallOptions): Promise<{
   /** Not typed yet: list of VAT types. */
@@ -7993,7 +8002,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of VAT types. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/types", ["skipDynamic"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/types", ["skipDynamic"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The country used for the VAT of the current user. GET /services/expvat/user-country */
     servicesExpvatUserCountry: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: country, required. */
@@ -8004,7 +8013,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: country, required. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expvat/user-country", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expvat/user-country", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** Drafts of all users (needs unrestricted version access), paged. GET /services/expversion/all-drafts */
     servicesExpversionAllDrafts: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of drafts. */
@@ -8015,7 +8024,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of drafts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/all-drafts", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/all-drafts", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Differences between two versions, attribute by attribute. GET /services/expversion/compare */
     servicesExpversionCompare: (params: { objectId: number; versionA: number; versionB: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: attribute differences. */
@@ -8026,7 +8035,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: attribute differences. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/compare", ["objectId","versionA","versionB","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/compare", ["objectId","versionA","versionB","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Number of versions of an object. GET /services/expversion/count */
     servicesExpversionCount: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {count}. */
@@ -8037,7 +8046,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {count}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/count", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/count", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The creator object of a version. GET /services/expversion/creator */
     servicesExpversionCreator: (params?: { objectId?: number; version?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: object. */
@@ -8048,7 +8057,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: object. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/creator", ["objectId","version"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/creator", ["objectId","version"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The current (published) version. GET /services/expversion/current */
     servicesExpversionCurrent: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: version. */
@@ -8059,7 +8068,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: version. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/current", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/current", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The attributes of a version with their values. GET /services/expversion/data-map */
     servicesExpversionDataMap: (params?: { objectId?: number; version?: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: identifier => attribute. */
@@ -8070,7 +8079,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: identifier => attribute. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/data-map", ["objectId","version","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/data-map", ["objectId","version","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The drafts of an object. GET /services/expversion/drafts */
     servicesExpversionDrafts: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: versions. */
@@ -8081,7 +8090,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: versions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/drafts", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/drafts", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** One version. GET /services/expversion/get */
     servicesExpversionGet: (params?: { objectId?: number; version?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: version. */
@@ -8092,7 +8101,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: version. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/get", ["objectId","version"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/get", ["objectId","version"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a draft is older than the published version of its language. GET /services/expversion/has-conflicts */
     servicesExpversionHasConflicts: (params?: { objectId?: number; version?: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {conflicts}. */
@@ -8103,7 +8112,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {conflicts}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/has-conflicts", ["objectId","version","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/has-conflicts", ["objectId","version","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The versions of an object, newest first, paged. GET /services/expversion/list */
     servicesExpversionList: (params: { objectId: number; limit?: number; offset?: number; status?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: page of versions. */
@@ -8114,7 +8123,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of versions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/list", ["objectId","limit","offset","status"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/list", ["objectId","limit","offset","status"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The current user's drafts of all objects, paged. GET /services/expversion/my-drafts */
     servicesExpversionMyDrafts: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of drafts. */
@@ -8125,7 +8134,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of drafts. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/my-drafts", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/my-drafts", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The locations a version is assigned to. GET /services/expversion/node-assignments */
     servicesExpversionNodeAssignments: (params?: { objectId?: number; version?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: assignments. */
@@ -8136,7 +8145,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: assignments. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/node-assignments", ["objectId","version"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/node-assignments", ["objectId","version"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Versions waiting in the publishing queue, paged. GET /services/expversion/pending */
     servicesExpversionPending: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: page of versions. */
@@ -8147,7 +8156,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: page of versions. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/pending", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/pending", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The published version number. GET /services/expversion/published */
     servicesExpversionPublished: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {version}. */
@@ -8158,7 +8167,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {version}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/published", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/published", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The status of a version. GET /services/expversion/status */
     servicesExpversionStatus: (params?: { objectId?: number; version?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: {status, status_name}. */
@@ -8169,7 +8178,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {status, status_name}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/status", ["objectId","version"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/status", ["objectId","version"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The languages of a version. GET /services/expversion/translations */
     servicesExpversionTranslations: (params?: { objectId?: number; version?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: language codes. */
@@ -8180,7 +8189,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: language codes. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/translations", ["objectId","version"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/translations", ["objectId","version"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The relative URL that previews a version. GET /services/expversion/view-url */
     servicesExpversionViewUrl: (params?: { objectId?: number; version?: number; language?: string }, options?: CallOptions): Promise<{
   /** Not typed yet: {url}. */
@@ -8191,7 +8200,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: {url}. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expversion/view-url", ["objectId","version","language"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expversion/view-url", ["objectId","version","language"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The wish lists of all users with their size. GET /services/expwishlist/admin-list */
     servicesExpwishlistAdminList: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of wish lists. */
@@ -8202,7 +8211,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of wish lists. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expwishlist/admin-list", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expwishlist/admin-list", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The wish list of one user by object id. GET /services/expwishlist/admin-view */
     servicesExpwishlistAdminView: (params: { userId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: wish list. */
@@ -8213,7 +8222,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: wish list. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expwishlist/admin-view", ["userId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expwishlist/admin-view", ["userId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** Whether a product is on the wish list. GET /services/expwishlist/contains */
     servicesExpwishlistContains: (params: { objectId: number }, options?: CallOptions): Promise<{
   /** Not typed yet: contains, item_id. */
@@ -8224,7 +8233,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: contains, item_id. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expwishlist/contains", ["objectId"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expwishlist/contains", ["objectId"], [], (params ?? {}) as Record<string, unknown>, options),
     /** How many lines the wish list has. GET /services/expwishlist/count */
     servicesExpwishlistCount: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: count. */
@@ -8235,7 +8244,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expwishlist/count", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expwishlist/count", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The lines of the wish list. GET /services/expwishlist/items */
     servicesExpwishlistItems: (params?: { limit?: number; offset?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: paged list of lines. */
@@ -8246,7 +8255,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: paged list of lines. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expwishlist/items", ["limit","offset"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expwishlist/items", ["limit","offset"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The products on most wish lists. GET /services/expwishlist/popular */
     servicesExpwishlistPopular: (params?: { limit?: number }, options?: CallOptions): Promise<{
   /** Not typed yet: list of product and count. */
@@ -8257,7 +8266,7 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: list of product and count. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expwishlist/popular", ["limit"], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expwishlist/popular", ["limit"], [], (params ?? {}) as Record<string, unknown>, options),
     /** The wish list of the logged-in user with its lines. GET /services/expwishlist/view */
     servicesExpwishlistView: (params?: Record<string, never>, options?: CallOptions): Promise<{
   /** Not typed yet: wish list id, items, totals. */
@@ -8268,10 +8277,10 @@ export function createContentApi(options: ContentApiOptions = {}) {
   /** Not typed yet: wish list id, items, totals. */
   data: unknown;
   meta: ServicesMeta;
-}>("/services/expwishlist/view", [], (params ?? {}) as Record<string, unknown>, options),
+}>("GET", "/services/expwishlist/view", [], [], (params ?? {}) as Record<string, unknown>, options),
     /** The API version, the kernel version and the schema hashes. GET /version */
     getVersion: (params?: Record<string, never>, options?: CallOptions): Promise<Version> =>
-      call<Version>("/version", [], (params ?? {}) as Record<string, unknown>, options),
+      call<Version>("GET", "/version", [], [], (params ?? {}) as Record<string, unknown>, options),
   };
 }
 

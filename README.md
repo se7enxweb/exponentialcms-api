@@ -2,7 +2,7 @@
 
 The typed TypeScript client of every **feature set** of the Exponential API contract: health, the services bridge
 (about 700 ezjscore server functions a site may opt in to), the operation list, and every set that follows. It is
-**generated**: `src/generated/client.ts` is written by `@exponentialcms/codegen` from the kernel's reference OpenAPI
+**generated**: `src/generated/` is written by `@exponentialcms/codegen` from the kernel's reference OpenAPI
 document, and nothing in it is written by hand.
 
 > Not on npm yet. Install it from GitHub: `npm install github:se7enxweb/exponentialcms-api`.
@@ -34,14 +34,23 @@ npx exponential-codegen --openapi https://www.example.com/api/openapi.json --out
 |---|---|
 | 1 | `./console exp:api:operations:export --output=exponential-operations.openapi.json` on an installation with every shipped extension: the core document plus the operations of every available provider |
 | 2 | the file is committed as `reference/exponential-operations.openapi.json` |
-| 3 | `npm run generate` writes `src/generated/client.ts` with `@exponentialcms/codegen --openapi` |
+| 3 | `npm run generate` writes `src/generated/` with `@exponentialcms/codegen --openapi --split-by-set`: `index.ts` (everything) and a module per feature set |
 | 4 | CI: `npm run generate:check` fails when the committed client differs from the reference document |
 
 The reference document is also exported as `@exponentialcms/api/reference.openapi.json`.
 
-Today the generator writes methods for the read operations (`GET`). Writes (mutations with a JSON body) follow when
-the generator supports request bodies; per-set entry points (`@exponentialcms/api/health` ...) follow when it can
-split the output by set.
+Every feature set has its own entry point with a client of only its operations:
+
+```ts
+import { createHealthApi } from '@exponentialcms/api/health';
+import { createServicesApi } from '@exponentialcms/api/services';
+
+const health = createHealthApi({ baseUrl: 'https://www.example.com' });
+await health.healthReady();
+```
+
+Writes (POST, PUT, PATCH, DELETE operations) are methods too, their JSON body's properties as named parameters; the
+reference document holds reads only today, because a site opts in to writes itself.
 
 ## Documentation
 

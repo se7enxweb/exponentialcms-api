@@ -37,3 +37,12 @@ test('a call goes to the content API path with typed query parameters', async ()
   assert.equal(seen[0], 'https://www.example.com/api/content/v1/services/expnode/get?nodeId=2');
   assert.equal((answer.data as { node_id: number }).node_id, 2);
 });
+
+test('each feature set has its own entry point with only its operations', async () => {
+  const health = await import('../src/generated/health.js');
+  const services = await import('../src/generated/services.js');
+  const api = health.createHealthApi({ baseUrl: 'https://www.example.com' }) as unknown as Record<string, unknown>;
+  assert.deepEqual(Object.keys(api).sort(), [...health.HEALTH_OPERATIONS].sort());
+  assert.ok(!('servicesExpnodeGet' in api));
+  assert.ok(services.SERVICES_OPERATIONS.length > 690);
+});
