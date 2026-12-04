@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+bc34d555290b",
+        "version": "1.0.0+39ea6e058619",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "bc34d555290b"
+        "x-exponential-schema-hash": "39ea6e058619"
     },
     "security": [
         {},
@@ -48,6 +48,10 @@
         {
             "name": "search",
             "description": "Search for front ends: hits with highlights, sort, filters and facets, type-ahead suggestions, top phrases."
+        },
+        {
+            "name": "seo",
+            "description": "Routing and search engine data: resolve an address as the site does, alternates per language, sitemap entries, redirects."
         },
         {
             "name": "services",
@@ -1631,6 +1635,300 @@
                 },
                 "x-exponential-operation": "search.top",
                 "x-graphql-field": "Query.searchTop",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/seo/alternates/{nodeId}": {
+            "get": {
+                "operationId": "seoAlternates",
+                "tags": [
+                    "seo"
+                ],
+                "summary": "The address of a location in each language it is translated into (hreflang).",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The address of a location in each language it is translated into (hreflang).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SeoAlternates"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "seo.alternates",
+                "x-graphql-field": "Query.seoAlternates",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/seo/redirects": {
+            "get": {
+                "operationId": "seoRedirects",
+                "tags": [
+                    "seo"
+                ],
+                "summary": "The redirects of old addresses (exp_url_redirect), newest change first.",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 500,
+                            "default": 100
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The redirects of old addresses (exp_url_redirect), newest change first.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SeoRedirects"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "seo.redirects",
+                "x-graphql-field": "Query.seoRedirects",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/seo/resolve": {
+            "get": {
+                "operationId": "seoResolve",
+                "tags": [
+                    "seo"
+                ],
+                "summary": "What the site does with an address: content, a redirect with its status and target, a module, or not found.",
+                "parameters": [
+                    {
+                        "name": "path",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "description": "The path inside the siteaccess (/about/company); / is the start page."
+                        },
+                        "description": "The path inside the siteaccess (/about/company); / is the start page."
+                    },
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "description": "The query of the address, for redirects of old addresses with one (id=12)."
+                        },
+                        "description": "The query of the address, for redirects of old addresses with one (id=12)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "What the site does with an address: content, a redirect with its status and target, a module, or not found.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SeoResolution"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "seo.resolve",
+                "x-graphql-field": "Query.seoResolve",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/seo/sitemap": {
+            "get": {
+                "operationId": "seoSitemap",
+                "tags": [
+                    "seo"
+                ],
+                "summary": "The visible locations of a subtree the requester may read, paged, with address and last change.",
+                "parameters": [
+                    {
+                        "name": "subtree",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "A node id (default: the root node of the siteaccess)."
+                        },
+                        "description": "A node id (default: the root node of the siteaccess)."
+                    },
+                    {
+                        "name": "classes",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_]+$"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000,
+                            "default": 500
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The visible locations of a subtree the requester may read, paged, with address and last change.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SeoSitemap"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "seo.sitemap",
+                "x-graphql-field": "Query.seoSitemap",
                 "x-exponential-scope": "read"
             }
         },
@@ -54842,6 +55140,224 @@
                     }
                 }
             },
+            "SeoAlternate": {
+                "type": "object",
+                "required": [
+                    "locale",
+                    "path"
+                ],
+                "properties": {
+                    "locale": {
+                        "type": "string"
+                    },
+                    "path": {
+                        "type": "string",
+                        "description": "Leading slash, inside the siteaccess."
+                    }
+                }
+            },
+            "SeoAlternates": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "canonical",
+                    "alternates"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "canonical": {
+                        "type": "string"
+                    },
+                    "alternates": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SeoAlternate"
+                        }
+                    }
+                }
+            },
+            "SeoRedirect": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "source",
+                    "target",
+                    "status",
+                    "siteaccess",
+                    "language",
+                    "modified"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "target": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "siteaccess": {
+                        "type": "string",
+                        "description": "Empty: every siteaccess."
+                    },
+                    "language": {
+                        "type": "string"
+                    },
+                    "modified": {
+                        "type": "string"
+                    }
+                }
+            },
+            "SeoRedirects": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SeoRedirect"
+                        }
+                    }
+                }
+            },
+            "SeoResolution": {
+                "type": "object",
+                "required": [
+                    "path",
+                    "kind",
+                    "status",
+                    "location",
+                    "nodeId",
+                    "contentId",
+                    "classIdentifier",
+                    "canonical"
+                ],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "The address asked for, normalized."
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "content",
+                            "redirect",
+                            "module",
+                            "notFound"
+                        ]
+                    },
+                    "status": {
+                        "type": "integer",
+                        "description": "The HTTP status the site answers: 200, 301, 302, 303, 307, 308 or 404."
+                    },
+                    "location": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "redirect: the target, an address of the site (leading slash) or a full URL."
+                    },
+                    "nodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "contentId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "classIdentifier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "canonical": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "content: the main address of the location (leading slash)."
+                    }
+                }
+            },
+            "SeoSitemap": {
+                "type": "object",
+                "required": [
+                    "subtree",
+                    "total",
+                    "offset",
+                    "limit",
+                    "entries"
+                ],
+                "properties": {
+                    "subtree": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "entries": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SeoSitemapEntry"
+                        }
+                    }
+                }
+            },
+            "SeoSitemapEntry": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "contentId",
+                    "path",
+                    "classIdentifier",
+                    "modified",
+                    "depth"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "modified": {
+                        "type": "string",
+                        "description": "ISO 8601 (lastmod)."
+                    },
+                    "depth": {
+                        "type": "integer"
+                    }
+                }
+            },
             "ServicesCount": {
                 "type": "object",
                 "required": [
@@ -55485,5 +56001,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "8c8c9833fc7f"
+    "x-exponential-operations-hash": "dd3f8d9298f4"
 }
