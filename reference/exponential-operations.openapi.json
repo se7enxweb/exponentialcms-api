@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+3745780ccf28",
+        "version": "1.0.0+1eef25629343",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "3745780ccf28"
+        "x-exponential-schema-hash": "1eef25629343"
     },
     "security": [
         {},
@@ -36,6 +36,14 @@
         {
             "name": "ai",
             "description": "Exponential Intelligence: the models a requester may use, the own usage and cost, the state and budget."
+        },
+        {
+            "name": "analytics",
+            "description": "View counts of locations, the most viewed content of a subtree, and publishing activity per day and class."
+        },
+        {
+            "name": "audit",
+            "description": "The audit log: events filtered as in the console, one event, and the state of the hash chains."
         },
         {
             "name": "health",
@@ -569,6 +577,512 @@
                 },
                 "x-exponential-operation": "ai.usage",
                 "x-graphql-field": "Query.aiUsage",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/analytics/popular": {
+            "get": {
+                "operationId": "analyticsPopular",
+                "tags": [
+                    "analytics"
+                ],
+                "summary": "The most viewed locations of a subtree that the requester may read.",
+                "parameters": [
+                    {
+                        "name": "subtree",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 2
+                        }
+                    },
+                    {
+                        "name": "classes",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_]+$"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The most viewed locations of a subtree that the requester may read.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnalyticsPopular"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "analytics.popular",
+                "x-graphql-field": "Query.analyticsPopular",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/analytics/publishing": {
+            "get": {
+                "operationId": "analyticsPublishing",
+                "tags": [
+                    "analytics"
+                ],
+                "summary": "Content published per day and class over a period (up to 366 days).",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        }
+                    },
+                    {
+                        "name": "classes",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_]+$"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Content published per day and class over a period (up to 366 days).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnalyticsPublishing"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "analytics.publishing",
+                "x-graphql-field": "Query.analyticsPublishing",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/analytics/views/{nodeId}": {
+            "get": {
+                "operationId": "analyticsViews",
+                "tags": [
+                    "analytics"
+                ],
+                "summary": "The view count of a location.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The view count of a location.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnalyticsViewCount"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "analytics.views",
+                "x-graphql-field": "Query.analyticsViews",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/audit/chains": {
+            "get": {
+                "operationId": "auditChains",
+                "tags": [
+                    "audit"
+                ],
+                "summary": "The state of the hash chain of each channel the requester may read.",
+                "responses": {
+                    "200": {
+                        "description": "The state of the hash chain of each channel the requester may read.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuditChains"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "audit.chains",
+                "x-graphql-field": "Query.auditChains",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/audit/events": {
+            "get": {
+                "operationId": "auditEvents",
+                "tags": [
+                    "audit"
+                ],
+                "summary": "Audit events, newest first, with the filters of the audit console.",
+                "parameters": [
+                    {
+                        "name": "channel",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "user",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "login",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "object",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "target",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "result",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "severity",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "request",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 500,
+                            "default": 50
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Audit events, newest first, with the filters of the audit console.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuditEvents"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "audit.events",
+                "x-graphql-field": "Query.auditEvents",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/audit/events/{id}": {
+            "get": {
+                "operationId": "auditEvent",
+                "tags": [
+                    "audit"
+                ],
+                "summary": "One audit event.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.:\\-]{1,100}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One audit event.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuditEvent"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "audit.event",
+                "x-graphql-field": "Query.auditEvent",
                 "x-exponential-scope": "read"
             }
         },
@@ -54783,6 +55297,280 @@
                     }
                 }
             },
+            "AnalyticsClassCount": {
+                "type": "object",
+                "required": [
+                    "classIdentifier",
+                    "count"
+                ],
+                "properties": {
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "AnalyticsDay": {
+                "type": "object",
+                "required": [
+                    "date",
+                    "total",
+                    "classes"
+                ],
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "description": "YYYY-MM-DD (UTC)."
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "classes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnalyticsClassCount"
+                        }
+                    }
+                }
+            },
+            "AnalyticsPopular": {
+                "type": "object",
+                "required": [
+                    "subtree",
+                    "items"
+                ],
+                "properties": {
+                    "subtree": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnalyticsViewCount"
+                        }
+                    }
+                }
+            },
+            "AnalyticsPublishing": {
+                "type": "object",
+                "required": [
+                    "from",
+                    "to",
+                    "total",
+                    "days"
+                ],
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnalyticsDay"
+                        },
+                        "description": "Every day of the period, also those without publishing."
+                    }
+                }
+            },
+            "AnalyticsViewCount": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "contentId",
+                    "name",
+                    "classIdentifier",
+                    "urlAlias",
+                    "views"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "urlAlias": {
+                        "type": "string"
+                    },
+                    "views": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "AuditChain": {
+                "type": "object",
+                "required": [
+                    "channel",
+                    "result",
+                    "files",
+                    "firstBreak",
+                    "verifiedAt",
+                    "partial"
+                ],
+                "properties": {
+                    "channel": {
+                        "type": "string"
+                    },
+                    "result": {
+                        "type": "string",
+                        "description": "ok, broken or unchecked (from the last exp:audit verify)."
+                    },
+                    "files": {
+                        "type": "integer"
+                    },
+                    "firstBreak": {
+                        "type": "string"
+                    },
+                    "verifiedAt": {
+                        "type": "string"
+                    },
+                    "partial": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "AuditChains": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditChain"
+                        }
+                    }
+                }
+            },
+            "AuditEvent": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "time",
+                    "name",
+                    "label",
+                    "channel",
+                    "severity",
+                    "login",
+                    "userId",
+                    "ip",
+                    "objectType",
+                    "objectId",
+                    "targetType",
+                    "targetId",
+                    "result",
+                    "reason",
+                    "request",
+                    "siteaccess"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "time": {
+                        "type": "string",
+                        "description": "ISO 8601 UTC with milliseconds."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "channel": {
+                        "type": "string"
+                    },
+                    "severity": {
+                        "type": "string"
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "userId": {
+                        "type": "integer"
+                    },
+                    "ip": {
+                        "type": "string",
+                        "description": "As recorded under the privacy rules (often truncated)."
+                    },
+                    "objectType": {
+                        "type": "string"
+                    },
+                    "objectId": {
+                        "type": "string"
+                    },
+                    "targetType": {
+                        "type": "string"
+                    },
+                    "targetId": {
+                        "type": "string"
+                    },
+                    "result": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "request": {
+                        "type": "string"
+                    },
+                    "siteaccess": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AuditEvents": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "source",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "string",
+                        "enum": [
+                            "index",
+                            "files"
+                        ]
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditEvent"
+                        }
+                    }
+                }
+            },
             "Author": {
                 "type": "object",
                 "description": "An author of an authors field.",
@@ -58508,5 +59296,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "5c4908235df6"
+    "x-exponential-operations-hash": "6318e4e1094e"
 }
