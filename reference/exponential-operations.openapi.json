@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+8a04dc61ded4",
+        "version": "1.0.0+b97822d34ece",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "8a04dc61ded4"
+        "x-exponential-schema-hash": "b97822d34ece"
     },
     "security": [
         {},
@@ -128,6 +128,10 @@
         {
             "name": "operations",
             "description": "The operations of the contract: what this request may call."
+        },
+        {
+            "name": "ratings",
+            "description": "The star ratings of eZ Star Rating: the ratings of an object and rating it."
         },
         {
             "name": "search",
@@ -7167,6 +7171,143 @@
                 },
                 "x-exponential-operation": "operations.get",
                 "x-graphql-field": "Query.operationsGet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/ratings/objects/{objectId}": {
+            "post": {
+                "operationId": "ratingsRate",
+                "tags": [
+                    "ratings"
+                ],
+                "summary": "Rates a rating attribute of an object, 1 to 5; a second rating of the same user or session changes the first.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "rating"
+                                ],
+                                "properties": {
+                                    "rating": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 5
+                                    },
+                                    "attribute": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9_]{1,50}$",
+                                        "description": "The attribute identifier; default: the object's first rating attribute."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rates a rating attribute of an object, 1 to 5; a second rating of the same user or session changes the first.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RatingsRateResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "ratings.rate",
+                "x-graphql-field": "Mutation.ratingsRate",
+                "x-exponential-scope": "edit"
+            },
+            "get": {
+                "operationId": "ratingsSummary",
+                "tags": [
+                    "ratings"
+                ],
+                "summary": "The rating attributes of an object: count, average, rounded average, and whether the requester rated.",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The rating attributes of an object: count, average, rounded average, and whether the requester rated.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RatingsSummary"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "ratings.summary",
+                "x-graphql-field": "Query.ratingsSummary",
                 "x-exponential-scope": "read"
             }
         },
@@ -67314,6 +67455,95 @@
                     }
                 }
             },
+            "RatingsAttribute": {
+                "type": "object",
+                "required": [
+                    "attributeId",
+                    "identifier",
+                    "count",
+                    "average",
+                    "rounded",
+                    "disabled",
+                    "rated"
+                ],
+                "properties": {
+                    "attributeId": {
+                        "type": "integer"
+                    },
+                    "identifier": {
+                        "type": "string",
+                        "description": "The attribute identifier of the class."
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "average": {
+                        "type": "number",
+                        "description": "The average, one decimal."
+                    },
+                    "rounded": {
+                        "type": "number",
+                        "description": "The average rounded to half stars, as the stars show it."
+                    },
+                    "disabled": {
+                        "type": "boolean",
+                        "description": "Rating is switched off for this attribute."
+                    },
+                    "rated": {
+                        "type": "boolean",
+                        "description": "The requester (user or session) has rated it."
+                    }
+                }
+            },
+            "RatingsRateResult": {
+                "type": "object",
+                "required": [
+                    "rated",
+                    "alreadyRated",
+                    "attribute"
+                ],
+                "properties": {
+                    "rated": {
+                        "type": "boolean",
+                        "description": "The rating was stored (a first one, or a change of the earlier one)."
+                    },
+                    "alreadyRated": {
+                        "type": "boolean",
+                        "description": "The requester had rated before."
+                    },
+                    "attribute": {
+                        "$ref": "#/components/schemas/RatingsAttribute"
+                    }
+                }
+            },
+            "RatingsSummary": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "count",
+                    "average",
+                    "attributes"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "description": "The ratings of all rating attributes."
+                    },
+                    "average": {
+                        "type": "number",
+                        "description": "The average of the attributes' averages, one decimal."
+                    },
+                    "attributes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RatingsAttribute"
+                        }
+                    }
+                }
+            },
             "RichText": {
                 "type": "object",
                 "description": "A rich text field (ezxmltext).",
@@ -69558,5 +69788,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "016957316f60"
+    "x-exponential-operations-hash": "745382e266e6"
 }
