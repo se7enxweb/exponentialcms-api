@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+cc6082d4d670",
+        "version": "1.0.0+0c5bcc0beef7",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "cc6082d4d670"
+        "x-exponential-schema-hash": "0c5bcc0beef7"
     },
     "security": [
         {},
@@ -192,6 +192,10 @@
         {
             "name": "webhooks",
             "description": "The webhooks of the installation: end points and their state, the delivery log, test pings, the event kinds."
+        },
+        {
+            "name": "workflows",
+            "description": "Workflows with their events and triggers, and the workflow processes with what each waits for; cancel a waiting process."
         }
     ],
     "paths": {
@@ -60246,6 +60250,591 @@
                 "x-graphql-field": "Query.webhooksEventKinds",
                 "x-exponential-scope": "read"
             }
+        },
+        "/workflows/definitions": {
+            "get": {
+                "operationId": "workflowsList",
+                "tags": [
+                    "workflows"
+                ],
+                "summary": "The workflows, by name, with their groups and how many events each has.",
+                "parameters": [
+                    {
+                        "name": "groupId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Only the workflows of this group."
+                        },
+                        "description": "Only the workflows of this group."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The workflows, by name, with their groups and how many events each has.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkflowsList"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "workflows.list",
+                "x-graphql-field": "Query.workflowsList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/workflows/definitions/{id}": {
+            "get": {
+                "operationId": "workflowsGet",
+                "tags": [
+                    "workflows"
+                ],
+                "summary": "One workflow with its events in order and the triggers that start it.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One workflow with its events in order and the triggers that start it.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkflowsDetail"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "workflows.get",
+                "x-graphql-field": "Query.workflowsGet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/workflows/processes": {
+            "get": {
+                "operationId": "workflowsProcesses",
+                "tags": [
+                    "workflows"
+                ],
+                "summary": "The workflow processes of a status (waiting, stopped or all), oldest first, with the overview of the process list.",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "waiting",
+                                "stopped",
+                                "all"
+                            ],
+                            "default": "waiting"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The workflow processes of a status (waiting, stopped or all), oldest first, with the overview of the process list.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkflowsProcesses"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "workflows.processes",
+                "x-graphql-field": "Query.workflowsProcesses",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/workflows/processes/{id}": {
+            "get": {
+                "operationId": "workflowsProcess",
+                "tags": [
+                    "workflows"
+                ],
+                "summary": "One workflow process and what it waits for.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One workflow process and what it waits for.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkflowsProcess"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "workflows.process",
+                "x-graphql-field": "Query.workflowsProcess",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/workflows/processes/{id}/cancel": {
+            "post": {
+                "operationId": "workflowsProcessesCancel",
+                "tags": [
+                    "workflows"
+                ],
+                "summary": "Cancels a process as the process list does: a pending version becomes a draft again, its approval leaves the inbox, nothing is published.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cancels a process as the process list does: a pending version becomes a draft again, its approval leaves the inbox, nothing is published.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkflowsCancelled"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: not_cancelled.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_cancelled"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "workflows.processes.cancel",
+                "x-graphql-field": "Mutation.workflowsProcessesCancel",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/workflows/triggers": {
+            "get": {
+                "operationId": "workflowsTriggers",
+                "tags": [
+                    "workflows"
+                ],
+                "summary": "Every trigger: the operation, before or after it, in words, and the workflow it starts.",
+                "responses": {
+                    "200": {
+                        "description": "Every trigger: the operation, before or after it, in words, and the workflow it starts.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkflowsTriggers"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "workflows.triggers",
+                "x-graphql-field": "Query.workflowsTriggers",
+                "x-exponential-scope": "read"
+            }
         }
     },
     "components": {
@@ -68946,6 +69535,7 @@
                             "invalid",
                             "not_acceptable",
                             "not_api_submittable",
+                            "not_cancelled",
                             "not_found",
                             "rate_limited",
                             "refused",
@@ -71916,6 +72506,482 @@
                         ]
                     }
                 }
+            },
+            "WorkflowsCancelled": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "cancelled",
+                    "versionToDraft",
+                    "approvalClosed",
+                    "message"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "cancelled": {
+                        "type": "boolean"
+                    },
+                    "versionToDraft": {
+                        "type": "boolean",
+                        "description": "The pending version is a draft again."
+                    },
+                    "approvalClosed": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The collaboration item taken out of the inbox."
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            },
+            "WorkflowsDetail": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "enabled",
+                    "eventCount",
+                    "groups",
+                    "modified",
+                    "events",
+                    "triggers"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "eventCount": {
+                        "type": "integer"
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkflowsGroup"
+                        }
+                    },
+                    "modified": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkflowsEvent"
+                        }
+                    },
+                    "triggers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkflowsTrigger"
+                        }
+                    }
+                }
+            },
+            "WorkflowsEvent": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "position",
+                    "type",
+                    "typeName",
+                    "description"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "The event type, e.g. event_ezapprove."
+                    },
+                    "typeName": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                }
+            },
+            "WorkflowsGroup": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "WorkflowsList": {
+                "type": "object",
+                "required": [
+                    "groups",
+                    "items"
+                ],
+                "properties": {
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkflowsGroup"
+                        }
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkflowsWorkflow"
+                        }
+                    }
+                }
+            },
+            "WorkflowsProcess": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "status",
+                    "contentId",
+                    "version",
+                    "contentName",
+                    "contentExists",
+                    "userId",
+                    "userName",
+                    "workflowId",
+                    "workflowName",
+                    "step",
+                    "created",
+                    "modified",
+                    "stuck",
+                    "approvalItemId",
+                    "waitingFor"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/WorkflowsStatus"
+                    },
+                    "contentId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "contentName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "null: the content is gone or the requester may not read it."
+                    },
+                    "contentExists": {
+                        "type": "boolean"
+                    },
+                    "userId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "userName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "workflowId": {
+                        "type": "integer"
+                    },
+                    "workflowName": {
+                        "type": "string"
+                    },
+                    "step": {
+                        "$ref": "#/components/schemas/WorkflowsStep"
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "modified": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "stuck": {
+                        "type": "boolean",
+                        "description": "Not ended and idle for more than a day."
+                    },
+                    "approvalItemId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The collaboration item of an approval it waits in."
+                    },
+                    "waitingFor": {
+                        "type": "string"
+                    }
+                }
+            },
+            "WorkflowsProcesses": {
+                "type": "object",
+                "required": [
+                    "status",
+                    "total",
+                    "offset",
+                    "limit",
+                    "summary",
+                    "items"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/WorkflowsSummary"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkflowsProcess"
+                        }
+                    }
+                }
+            },
+            "WorkflowsStatus": {
+                "type": "object",
+                "required": [
+                    "key",
+                    "code",
+                    "name",
+                    "label"
+                ],
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "enum": [
+                            "cron",
+                            "person",
+                            "parent",
+                            "failed",
+                            "running",
+                            "ended"
+                        ]
+                    },
+                    "code": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                }
+            },
+            "WorkflowsStep": {
+                "type": "object",
+                "required": [
+                    "position",
+                    "type",
+                    "typeName",
+                    "description",
+                    "status"
+                ],
+                "properties": {
+                    "position": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "typeName": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "The event status name, empty when unknown."
+                    }
+                }
+            },
+            "WorkflowsSummary": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "waiting",
+                    "cron",
+                    "person",
+                    "parent",
+                    "stopped",
+                    "failed",
+                    "oldestWaiting",
+                    "stuck"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "waiting": {
+                        "type": "integer"
+                    },
+                    "cron": {
+                        "type": "integer"
+                    },
+                    "person": {
+                        "type": "integer"
+                    },
+                    "parent": {
+                        "type": "integer"
+                    },
+                    "stopped": {
+                        "type": "integer"
+                    },
+                    "failed": {
+                        "type": "integer"
+                    },
+                    "oldestWaiting": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "stuck": {
+                        "type": "boolean",
+                        "description": "The oldest waiting process waits longer than a day."
+                    }
+                }
+            },
+            "WorkflowsTrigger": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "module",
+                    "function",
+                    "connect",
+                    "name",
+                    "label",
+                    "workflowId",
+                    "workflowName"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "module": {
+                        "type": "string"
+                    },
+                    "function": {
+                        "type": "string"
+                    },
+                    "connect": {
+                        "type": "string",
+                        "enum": [
+                            "before",
+                            "after"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "workflowId": {
+                        "type": "integer"
+                    },
+                    "workflowName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "null: the workflow is gone."
+                    }
+                }
+            },
+            "WorkflowsTriggers": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkflowsTrigger"
+                        }
+                    }
+                }
+            },
+            "WorkflowsWorkflow": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "enabled",
+                    "eventCount",
+                    "groups",
+                    "modified"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "eventCount": {
+                        "type": "integer"
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkflowsGroup"
+                        }
+                    },
+                    "modified": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
             }
         },
         "parameters": {
@@ -72103,5 +73169,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "57c553d08b1b"
+    "x-exponential-operations-hash": "25b828b861ef"
 }
