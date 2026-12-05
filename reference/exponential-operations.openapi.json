@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+e8c013407b69",
+        "version": "1.0.0+2e8072b28569",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "e8c013407b69"
+        "x-exponential-schema-hash": "2e8072b28569"
     },
     "security": [
         {},
@@ -147,7 +147,7 @@
         },
         {
             "name": "search",
-            "description": "Search for front ends: hits with highlights, sort, filters and facets, type-ahead suggestions, top phrases, saved searches."
+            "description": "Search for front ends: hits with highlights, sort, filters and facets, type-ahead suggestions, spelling, similar content, top phrases, saved searches with alerts."
         },
         {
             "name": "seo",
@@ -11011,7 +11011,29 @@
                         "$ref": "#/components/responses/NotModified"
                     },
                     "400": {
-                        "$ref": "#/components/responses/BadRequest"
+                        "description": "A problem: bad_request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bad_request"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthorized"
@@ -11104,6 +11126,32 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "description": "A problem: invalid, refused.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid",
+                                                        "refused"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -11203,7 +11251,29 @@
                         "$ref": "#/components/responses/Forbidden"
                     },
                     "404": {
-                        "$ref": "#/components/responses/NotFound"
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -11211,6 +11281,205 @@
                 },
                 "x-exponential-operation": "search.saved.delete",
                 "x-graphql-field": "Mutation.searchSavedDelete",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/search/saved/{id}/alert": {
+            "get": {
+                "operationId": "searchSavedAlertGet",
+                "tags": [
+                    "search"
+                ],
+                "summary": "Whether a saved search of the requester has an alert, and when it last ran and told.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Whether a saved search of the requester has an alert, and when it last ran and told.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchSavedAlert"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "search.saved.alert.get",
+                "x-graphql-field": "Query.searchSavedAlertGet",
+                "x-exponential-scope": "read"
+            },
+            "put": {
+                "operationId": "searchSavedAlertSet",
+                "tags": [
+                    "search"
+                ],
+                "summary": "Switches the alert of a saved search on or off: a user notification when new hits are published (cronjob searchalerts.php, at most AlertNotificationsPerDay a day).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "enabled"
+                                ],
+                                "properties": {
+                                    "enabled": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Switches the alert of a saved search on or off: a user notification when new hits are published (cronjob searchalerts.php, at most AlertNotificationsPerDay a day).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchSavedAlert"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: alert_limit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "alert_limit"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "search.saved.alert.set",
+                "x-graphql-field": "Mutation.searchSavedAlertSet",
                 "x-exponential-scope": "read"
             }
         },
@@ -11274,7 +11543,271 @@
                         "$ref": "#/components/responses/NotModified"
                     },
                     "400": {
-                        "$ref": "#/components/responses/BadRequest"
+                        "description": "A problem: bad_request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bad_request"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "search.saved.run",
+                "x-graphql-field": "Query.searchSavedRun",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/search/similar": {
+            "get": {
+                "operationId": "searchSimilar",
+                "tags": [
+                    "search"
+                ],
+                "summary": "Similar content: the telling words of a location the requester may read, searched again; hits by read rights, never the location itself.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "classes",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9_]+$"
+                            },
+                            "description": "Class identifiers; default: every class the contract shows the requester."
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "Class identifiers; default: every class the contract shows the requester."
+                    },
+                    {
+                        "name": "sameClass",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "description": "true: only content of the location's class."
+                        },
+                        "description": "true: only content of the location's class."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 20,
+                            "default": 5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Similar content: the telling words of a location the requester may read, searched again; hits by read rights, never the location itself.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchSimilar"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "description": "A problem: bad_request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bad_request"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "search.similar",
+                "x-graphql-field": "Query.searchSimilar",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/search/spell": {
+            "get": {
+                "operationId": "searchSpell",
+                "tags": [
+                    "search"
+                ],
+                "summary": "Spelling: the text as the engine's spell checker corrects it (ezfind); the kernel's engine has none and answers supported false.",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Spelling: the text as the engine's spell checker corrects it (ezfind); the kernel's engine has none and answers supported false.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchSpelling"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "description": "A problem: bad_request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bad_request"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthorized"
@@ -11289,8 +11822,8 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
-                "x-exponential-operation": "search.saved.run",
-                "x-graphql-field": "Query.searchSavedRun",
+                "x-exponential-operation": "search.spell",
+                "x-graphql-field": "Query.searchSpell",
                 "x-exponential-scope": "read"
             }
         },
@@ -11344,7 +11877,29 @@
                         "$ref": "#/components/responses/NotModified"
                     },
                     "400": {
-                        "$ref": "#/components/responses/BadRequest"
+                        "description": "A problem: bad_request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bad_request"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthorized"
@@ -67540,6 +68095,7 @@
                     "code": {
                         "type": "string",
                         "enum": [
+                            "alert_limit",
                             "already_submitted",
                             "bad_request",
                             "conflict",
@@ -67553,6 +68109,7 @@
                             "not_api_submittable",
                             "not_found",
                             "rate_limited",
+                            "refused",
                             "unauthorized",
                             "unavailable",
                             "unknown_field"
@@ -67953,6 +68510,45 @@
                     }
                 }
             },
+            "SearchSavedAlert": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "enabled",
+                    "since",
+                    "lastChecked",
+                    "lastNotified"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "since": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601: hits published after this are new."
+                    },
+                    "lastChecked": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601: the last run."
+                    },
+                    "lastNotified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601: the last notice."
+                    }
+                }
+            },
             "SearchSavedList": {
                 "type": "object",
                 "required": [
@@ -67975,6 +68571,61 @@
                 "properties": {
                     "removed": {
                         "type": "integer"
+                    }
+                }
+            },
+            "SearchSimilar": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "terms",
+                    "hits"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "terms": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The words of the location that were searched for."
+                    },
+                    "hits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchHit"
+                        }
+                    }
+                }
+            },
+            "SearchSpelling": {
+                "type": "object",
+                "required": [
+                    "query",
+                    "engine",
+                    "supported",
+                    "suggestion"
+                ],
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "engine": {
+                        "type": "string",
+                        "description": "kernel (the built-in engine) or solr (ezfind)."
+                    },
+                    "supported": {
+                        "type": "boolean",
+                        "description": "The engine has a spell checker; false: suggestion is always null."
+                    },
+                    "suggestion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The corrected text; null when the text is fine or nothing better is known."
                     }
                 }
             },
@@ -70431,5 +71082,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "27ee3665830d"
+    "x-exponential-operations-hash": "bc579f75bb55"
 }
