@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+2a9c1f5d4919",
+        "version": "1.0.0+8a04dc61ded4",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "2a9c1f5d4919"
+        "x-exponential-schema-hash": "8a04dc61ded4"
     },
     "security": [
         {},
@@ -76,6 +76,10 @@
         {
             "name": "events",
             "description": "The event journal as a paged feed: what changed after a cursor, as the requester may read it."
+        },
+        {
+            "name": "export",
+            "description": "Content as PDF: a background job of the kernel's PDF export, handed out as a signed download."
         },
         {
             "name": "feeds",
@@ -4244,6 +4248,209 @@
                 },
                 "x-exponential-operation": "events.kinds",
                 "x-graphql-field": "Query.eventsKinds",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/export/pdf": {
+            "post": {
+                "operationId": "exportPdf",
+                "tags": [
+                    "export"
+                ],
+                "summary": "Plans a PDF of a node (dryRun: nothing written) or starts the job that draws it.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "nodeId"
+                                ],
+                                "properties": {
+                                    "nodeId": {
+                                        "type": "integer",
+                                        "minimum": 2
+                                    },
+                                    "tree": {
+                                        "type": "boolean",
+                                        "default": false,
+                                        "description": "The children too (one level), as a tree export of Setup > PDF export."
+                                    },
+                                    "classes": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-z0-9_]{1,50}$"
+                                        },
+                                        "description": "The classes of the children a tree takes (default: every class)."
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "maxLength": 200,
+                                        "description": "A front page with this title (default: none)."
+                                    },
+                                    "dryRun": {
+                                        "type": "boolean",
+                                        "default": false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Plans a PDF of a node (dryRun: nothing written) or starts the job that draws it.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExportPdfStart"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "export.pdf",
+                "x-graphql-field": "Mutation.exportPdf",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/export/pdf/{id}": {
+            "get": {
+                "operationId": "exportPdfJob",
+                "tags": [
+                    "export"
+                ],
+                "summary": "A PDF job: its state and progress.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-z][0-9a-z-]{5,63}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A PDF job: its state and progress.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExportPdfJob"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "export.pdfJob",
+                "x-graphql-field": "Query.exportPdfJob",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/export/pdf/{id}/download": {
+            "get": {
+                "operationId": "exportPdfDownload",
+                "tags": [
+                    "export"
+                ],
+                "summary": "A short-lived signed address of the finished PDF, for the user who asked for it or content/jobs.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-z][0-9a-z-]{5,63}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A short-lived signed address of the finished PDF, for the user who asked for it or content/jobs.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExportPdfDownload"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "export.pdfDownload",
+                "x-graphql-field": "Query.exportPdfDownload",
                 "x-exponential-scope": "read"
             }
         },
@@ -64146,6 +64353,174 @@
                     }
                 }
             },
+            "ExportPdfDownload": {
+                "type": "object",
+                "required": [
+                    "url",
+                    "expires",
+                    "name",
+                    "bytes",
+                    "sha256"
+                ],
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "The PDF, without signing in, until expires: a capability, do not share it."
+                    },
+                    "expires": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "bytes": {
+                        "type": "integer"
+                    },
+                    "sha256": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ExportPdfJob": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "state",
+                    "nodeId",
+                    "tree",
+                    "mine",
+                    "created",
+                    "finished",
+                    "done",
+                    "total",
+                    "percent",
+                    "error",
+                    "bytes"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "running",
+                            "done",
+                            "failed",
+                            "cancelled"
+                        ]
+                    },
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "tree": {
+                        "type": "boolean"
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "created": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "finished": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "done": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "percent": {
+                        "type": "integer"
+                    },
+                    "error": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "bytes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The size of the PDF once it is done."
+                    }
+                }
+            },
+            "ExportPdfPlan": {
+                "type": "object",
+                "required": [
+                    "description",
+                    "nodes",
+                    "nodeId",
+                    "tree",
+                    "classes",
+                    "title"
+                ],
+                "properties": {
+                    "description": {
+                        "type": "string"
+                    },
+                    "nodes": {
+                        "type": "integer",
+                        "description": "The nodes the PDF draws."
+                    },
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "tree": {
+                        "type": "boolean"
+                    },
+                    "classes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ExportPdfStart": {
+                "type": "object",
+                "required": [
+                    "dryRun",
+                    "plan",
+                    "job",
+                    "spawned"
+                ],
+                "properties": {
+                    "dryRun": {
+                        "type": "boolean"
+                    },
+                    "plan": {
+                        "$ref": "#/components/schemas/ExportPdfPlan"
+                    },
+                    "job": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ExportPdfJob"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "spawned": {
+                        "type": "boolean",
+                        "description": "The worker was started; otherwise the cronjob starts it."
+                    }
+                }
+            },
             "FeedsAuthor": {
                 "type": "object",
                 "required": [
@@ -69183,5 +69558,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "008f407e7cb4"
+    "x-exponential-operations-hash": "016957316f60"
 }
