@@ -106,6 +106,7 @@ reference document holds reads only today, because a site opts in to writes itse
 - [Page meta data (xrowmetadata)](https://github.com/se7enxweb/xrowmetadata/blob/master/doc/meta-api.md)
 - [The newsletter API (cjw_newsletter)](https://github.com/se7enxweb/cjw_newsletter/blob/master/doc/newsletter-api.md)
 - [The AI API (expai)](https://github.com/se7enxweb/expai/blob/main/doc/ai-api.md)
+- [The translation API (expai)](https://github.com/se7enxweb/expai/blob/main/doc/translation-api.md)
 
 ## License
 

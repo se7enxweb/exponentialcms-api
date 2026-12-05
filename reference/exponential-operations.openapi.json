@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+0feb985426b0",
+        "version": "1.0.0+300a9fd1346d",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "0feb985426b0"
+        "x-exponential-schema-hash": "300a9fd1346d"
     },
     "security": [
         {},
@@ -168,6 +168,10 @@
         {
             "name": "tickets",
             "description": "The help desk: customers open, read and answer their tickets; staff assign them and set their status."
+        },
+        {
+            "name": "translation",
+            "description": "Machine translation of a page's translations into drafts by the translation sync of Exponential Intelligence."
         },
         {
             "name": "tron",
@@ -56398,6 +56402,228 @@
                 "x-exponential-scope": "edit"
             }
         },
+        "/translation/nodes/{nodeId}": {
+            "get": {
+                "operationId": "translationStatus",
+                "tags": [
+                    "translation"
+                ],
+                "summary": "The translations of a node's object: state, decision, translation service and job.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The translations of a node's object: state, decision, translation service and job.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationStatus"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "translation.status",
+                "x-graphql-field": "Query.translationStatus",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/translation/nodes/{nodeId}/request": {
+            "post": {
+                "operationId": "translationRequest",
+                "tags": [
+                    "translation"
+                ],
+                "summary": "Queue the machine translation of one language into a draft; answers the job (follow it with jobs.get).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "language"
+                                ],
+                                "properties": {
+                                    "language": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 20,
+                                        "description": "A language code of a translation of the object (ger-DE)."
+                                    },
+                                    "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                            "decision",
+                                            "patch",
+                                            "full"
+                                        ],
+                                        "default": "decision",
+                                        "description": "decision: what the sync decides; patch: only the changed blocks; full: all again."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Queue the machine translation of one language into a draft; answers the job (follow it with jobs.get).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationLanguage"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "translation.request",
+                "x-graphql-field": "Mutation.translationRequest",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/translation/nodes/{nodeId}/skip": {
+            "post": {
+                "operationId": "translationSkip",
+                "tags": [
+                    "translation"
+                ],
+                "summary": "Mark one translation as up to date with the current source (a queued translation is cancelled).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "language"
+                                ],
+                                "properties": {
+                                    "language": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 20,
+                                        "description": "A language code of a translation of the object (ger-DE)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mark one translation as up to date with the current source (a queued translation is cancelled).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationLanguage"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "translation.skip",
+                "x-graphql-field": "Mutation.translationSkip",
+                "x-exponential-scope": "edit"
+            }
+        },
         "/tron/hash": {
             "get": {
                 "operationId": "tronCatalogueHash",
@@ -66246,6 +66472,163 @@
                     }
                 }
             },
+            "TranslationLanguage": {
+                "type": "object",
+                "required": [
+                    "language",
+                    "name",
+                    "state",
+                    "decision",
+                    "mode",
+                    "reason",
+                    "stale",
+                    "changeRatio",
+                    "units",
+                    "estimate",
+                    "provider",
+                    "providerKind",
+                    "fromVersion",
+                    "toVersion",
+                    "jobId",
+                    "jobState",
+                    "draftVersion",
+                    "error",
+                    "canEdit"
+                ],
+                "properties": {
+                    "language": {
+                        "type": "string",
+                        "description": "The language code of the translation (ger-DE)."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "unchecked",
+                            "up_to_date",
+                            "waiting",
+                            "would_queue",
+                            "queued",
+                            "held",
+                            "running",
+                            "draft",
+                            "failed",
+                            "skipped",
+                            "blocked",
+                            "no_provider"
+                        ]
+                    },
+                    "decision": {
+                        "type": "string",
+                        "description": "What the sync decided: noop, patch, full, review, or empty when unchecked."
+                    },
+                    "mode": {
+                        "type": "string",
+                        "description": "patch or full, of the queued translation; empty when none."
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "stale": {
+                        "type": "boolean",
+                        "description": "The source changed after the decision."
+                    },
+                    "changeRatio": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Percent of the source that changed; null when unchecked."
+                    },
+                    "units": {
+                        "type": "integer"
+                    },
+                    "estimate": {
+                        "type": "string",
+                        "description": "The estimated cost, formatted; empty when none."
+                    },
+                    "provider": {
+                        "type": "string",
+                        "description": "The translation service id (llm, deepl, libretranslate ...)."
+                    },
+                    "providerKind": {
+                        "type": "string",
+                        "description": "llm or mt; empty when none."
+                    },
+                    "fromVersion": {
+                        "type": "integer"
+                    },
+                    "toVersion": {
+                        "type": "integer"
+                    },
+                    "jobId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The expqueue job (jobs.get); null when none."
+                    },
+                    "jobState": {
+                        "type": "string"
+                    },
+                    "draftVersion": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The draft the translation was written into, while it is a draft."
+                    },
+                    "error": {
+                        "type": "string"
+                    },
+                    "canEdit": {
+                        "type": "boolean",
+                        "description": "The requester may edit the object in this language (request, skip)."
+                    }
+                }
+            },
+            "TranslationStatus": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "objectId",
+                    "source",
+                    "sourceName",
+                    "currentVersion",
+                    "canAct",
+                    "languages"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "string",
+                        "description": "The source language the translations follow."
+                    },
+                    "sourceName": {
+                        "type": "string"
+                    },
+                    "currentVersion": {
+                        "type": "integer"
+                    },
+                    "canAct": {
+                        "type": "boolean",
+                        "description": "The requester has expai/translation_sync (request, skip)."
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TranslationLanguage"
+                        }
+                    }
+                }
+            },
             "TronCatalogue": {
                 "type": "object",
                 "required": [
@@ -66926,5 +67309,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "81f6b3eed18e"
+    "x-exponential-operations-hash": "880c6c3e364f"
 }
