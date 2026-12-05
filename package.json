@@ -1,7 +1,7 @@
 {
   "name": "@exponentialcms/api",
   "version": "1.0.0",
-  "description": "The typed client of every Exponential feature set (health, search, media, i18n, seo, taxonomy, webhooks, account, sites, analytics, audit, bulk, jobs, newsletter, tickets, appstore, events, forms, commerce, ai, tron, services, operations ...), generated from the kernel's reference OpenAPI document: nothing here is written by hand.",
+  "description": "The typed client of every Exponential feature set (health, search, media, i18n, seo, taxonomy, webhooks, account, sites, analytics, audit, bulk, jobs, newsletter, tickets, appstore, events, forms, commerce, access, ai, tron, services, operations ...), generated from the kernel's reference OpenAPI document: nothing here is written by hand.",
   "keywords": [
     "exponential",
     "exponential-cms",

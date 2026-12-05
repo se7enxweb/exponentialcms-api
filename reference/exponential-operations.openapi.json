@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+4e3177afb554",
+        "version": "1.0.0+fe8acd29192a",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "4e3177afb554"
+        "x-exponential-schema-hash": "fe8acd29192a"
     },
     "security": [
         {},
@@ -28,6 +28,10 @@
         {
             "name": "classes",
             "description": "The content classes and their items."
+        },
+        {
+            "name": "access",
+            "description": "What the requester may do: per node, and per module function."
         },
         {
             "name": "account",
@@ -123,6 +127,138 @@
         }
     ],
     "paths": {
+        "/access/capabilities": {
+            "get": {
+                "operationId": "accessCapabilities",
+                "tags": [
+                    "access"
+                ],
+                "summary": "What the requester may do with each node: read, edit, remove, hide, move, locations, create (which classes), translate (which languages).",
+                "parameters": [
+                    {
+                        "name": "nodeIds",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 50,
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        },
+                        "style": "form",
+                        "explode": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "What the requester may do with each node: read, edit, remove, hide, move, locations, create (which classes), translate (which languages).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccessCapabilities"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "access.capabilities",
+                "x-graphql-field": "Query.accessCapabilities",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/access/check": {
+            "get": {
+                "operationId": "accessCheck",
+                "tags": [
+                    "access"
+                ],
+                "summary": "Whether the requester holds module functions (content/create, shop/buy ...): yes, limited or no.",
+                "parameters": [
+                    {
+                        "name": "functions",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,63}/[a-z][a-z0-9_]{0,63}$"
+                            },
+                            "description": "module/function pairs."
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "module/function pairs."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Whether the requester holds module functions (content/create, shop/buy ...): yes, limited or no.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccessChecks"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "access.check",
+                "x-graphql-field": "Query.accessCheck",
+                "x-exponential-scope": "read"
+            }
+        },
         "/account/api-keys": {
             "post": {
                 "operationId": "accountApiKeysCreate",
@@ -58247,6 +58383,137 @@
     },
     "components": {
         "schemas": {
+            "AccessCapabilities": {
+                "type": "object",
+                "required": [
+                    "signedIn",
+                    "nodes"
+                ],
+                "properties": {
+                    "signedIn": {
+                        "type": "boolean"
+                    },
+                    "nodes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessNode"
+                        }
+                    }
+                }
+            },
+            "AccessChecks": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessResult"
+                        }
+                    }
+                }
+            },
+            "AccessNode": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "read",
+                    "edit",
+                    "remove",
+                    "hide",
+                    "move",
+                    "addLocation",
+                    "removeLocation",
+                    "create",
+                    "createClasses",
+                    "editLanguages",
+                    "createLanguages",
+                    "diff"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "read": {
+                        "type": "boolean"
+                    },
+                    "edit": {
+                        "type": "boolean"
+                    },
+                    "remove": {
+                        "type": "boolean"
+                    },
+                    "hide": {
+                        "type": "boolean"
+                    },
+                    "move": {
+                        "type": "boolean",
+                        "description": "Move it away (where to is checked per target)."
+                    },
+                    "addLocation": {
+                        "type": "boolean"
+                    },
+                    "removeLocation": {
+                        "type": "boolean"
+                    },
+                    "create": {
+                        "type": "boolean",
+                        "description": "Create something below it."
+                    },
+                    "createClasses": {
+                        "type": "array",
+                        "description": "The classes the requester may create below it (identifiers).",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "editLanguages": {
+                        "type": "array",
+                        "description": "The languages of the content the requester may edit (locales).",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "createLanguages": {
+                        "type": "array",
+                        "description": "The languages the requester may add a translation in.",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "diff": {
+                        "type": "boolean",
+                        "description": "Compare its versions."
+                    }
+                }
+            },
+            "AccessResult": {
+                "type": "object",
+                "required": [
+                    "module",
+                    "function",
+                    "access"
+                ],
+                "properties": {
+                    "module": {
+                        "type": "string"
+                    },
+                    "function": {
+                        "type": "string"
+                    },
+                    "access": {
+                        "type": "string",
+                        "enum": [
+                            "yes",
+                            "limited",
+                            "no"
+                        ],
+                        "description": "limited: by sections, subtrees, classes or the like, which are not answered."
+                    }
+                }
+            },
             "AccountApiKey": {
                 "type": "object",
                 "required": [
@@ -65739,5 +66006,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "92ea7e86a72e"
+    "x-exponential-operations-hash": "e450e8d2eb81"
 }
