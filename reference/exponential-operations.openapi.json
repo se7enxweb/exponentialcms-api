@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+9635b651746a",
+        "version": "1.0.0+55f850ed0ef8",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "9635b651746a"
+        "x-exponential-schema-hash": "55f850ed0ef8"
     },
     "security": [
         {},
@@ -7403,6 +7403,236 @@
                 },
                 "x-exponential-operation": "media.focalPoint.set",
                 "x-graphql-field": "Mutation.mediaFocalPointSet",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/media/uploads": {
+            "post": {
+                "operationId": "mediaUploadSign",
+                "tags": [
+                    "media"
+                ],
+                "summary": "A short-lived signed address to send one file to, for a file field of a draft of the requester.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "contentId",
+                                    "version",
+                                    "attribute",
+                                    "name",
+                                    "size"
+                                ],
+                                "properties": {
+                                    "contentId": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "version": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "description": "A draft of the requester (editorialDraftsCreate)."
+                                    },
+                                    "attribute": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9_]{1,50}$",
+                                        "description": "An image, file or media field."
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "pattern": "^[a-z]{3}-[A-Z]{2}$",
+                                        "description": "Default: the draft's initial language."
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 255,
+                                        "description": "The file name (no path is kept)."
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "maxLength": 100,
+                                        "pattern": "^[a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+$"
+                                    },
+                                    "size": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "description": "The size of the file in bytes: the address takes no more."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "A short-lived signed address to send one file to, for a file field of a draft of the requester.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MediaUploadSigned"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "media.upload.sign",
+                "x-graphql-field": "Mutation.mediaUploadSign",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/media/uploads/{uploadId}": {
+            "get": {
+                "operationId": "mediaUploadStatus",
+                "tags": [
+                    "media"
+                ],
+                "summary": "An upload of the requester: received, refused with the reason, committed.",
+                "parameters": [
+                    {
+                        "name": "uploadId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "An upload of the requester: received, refused with the reason, committed.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MediaUpload"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "media.upload.status",
+                "x-graphql-field": "Query.mediaUploadStatus",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/media/uploads/{uploadId}/commit": {
+            "post": {
+                "operationId": "mediaUploadCommit",
+                "tags": [
+                    "media"
+                ],
+                "summary": "Writes a received and checked upload into its field of the draft (the draft is not published).",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "description": "The alternative text (image) or the file name shown (file)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "uploadId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Writes a received and checked upload into its field of the draft (the draft is not published).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MediaUpload"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "media.upload.commit",
+                "x-graphql-field": "Mutation.mediaUploadCommit",
                 "x-exponential-scope": "edit"
             }
         },
@@ -63810,6 +64040,121 @@
                     }
                 }
             },
+            "MediaUpload": {
+                "type": "object",
+                "required": [
+                    "uploadId",
+                    "state",
+                    "contentId",
+                    "version",
+                    "attribute",
+                    "language",
+                    "name",
+                    "type",
+                    "size",
+                    "bytes",
+                    "sha256",
+                    "reason",
+                    "expires"
+                ],
+                "properties": {
+                    "uploadId": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "signed",
+                            "received",
+                            "refused",
+                            "committed"
+                        ]
+                    },
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "attribute": {
+                        "type": "string"
+                    },
+                    "language": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "The file name, without a path."
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "The MIME type the client named."
+                    },
+                    "size": {
+                        "type": "integer",
+                        "description": "The most bytes the upload was signed for."
+                    },
+                    "bytes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The bytes received; null before."
+                    },
+                    "sha256": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why the file was refused (UploadCheckList[], MaxUploadSize)."
+                    },
+                    "expires": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MediaUploadSigned": {
+                "type": "object",
+                "required": [
+                    "upload",
+                    "url",
+                    "method",
+                    "headers",
+                    "maxBytes"
+                ],
+                "properties": {
+                    "upload": {
+                        "$ref": "#/components/schemas/MediaUpload"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "Send the file as the body of a PUT to this address, without a key, before upload.expires."
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "PUT"
+                        ]
+                    },
+                    "headers": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "The headers to send with the file."
+                    },
+                    "maxBytes": {
+                        "type": "integer",
+                        "description": "The most bytes the address takes."
+                    }
+                }
+            },
             "MediaVariation": {
                 "type": "object",
                 "required": [
@@ -68139,5 +68484,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "44639c0cdae5"
+    "x-exponential-operations-hash": "88e6715559fa"
 }
