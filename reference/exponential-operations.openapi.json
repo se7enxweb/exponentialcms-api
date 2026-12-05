@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+d2c442a58777",
+        "version": "1.0.0+736f05b236ef",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "d2c442a58777"
+        "x-exponential-schema-hash": "736f05b236ef"
     },
     "security": [
         {},
@@ -65707,7 +65707,7 @@
                 "tags": [
                     "webhooks"
                 ],
-                "summary": "Adds an end point as Setup > GraphQL does; its signing secret is made and answered this once, never again.",
+                "summary": "Adds an end point, kept in the database, as Setup > GraphQL does; its signing secret is made, kept in the secret store and answered this once, never again.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -65787,7 +65787,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Adds an end point as Setup > GraphQL does; its signing secret is made and answered this once, never again.",
+                        "description": "Adds an end point, kept in the database, as Setup > GraphQL does; its signing secret is made, kept in the secret store and answered this once, never again.",
                         "headers": {
                             "X-Exponential-Schema": {
                                 "$ref": "#/components/headers/X-Exponential-Schema"
@@ -65836,7 +65836,7 @@
                         "$ref": "#/components/responses/NotFound"
                     },
                     "409": {
-                        "description": "A problem: exists.",
+                        "description": "A problem: exists, ini_endpoint.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -65850,7 +65850,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "exists"
+                                                        "exists",
+                                                        "ini_endpoint"
                                                     ]
                                                 }
                                             }
@@ -66047,6 +66048,32 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: exists, ini_endpoint.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "exists",
+                                                        "ini_endpoint"
                                                     ]
                                                 }
                                             }
@@ -66295,6 +66322,32 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: exists, ini_endpoint.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "exists",
+                                                        "ini_endpoint"
                                                     ]
                                                 }
                                             }
@@ -76980,6 +77033,7 @@
                             "exists",
                             "forbidden",
                             "group_not_found",
+                            "ini_endpoint",
                             "insufficient_scope",
                             "internal",
                             "invalid",
@@ -80531,7 +80585,9 @@
                     "waiting",
                     "failed",
                     "lastResult",
-                    "lastTime"
+                    "lastTime",
+                    "source",
+                    "readOnly"
                 ],
                 "properties": {
                     "name": {
@@ -80616,6 +80672,18 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "source": {
+                        "type": "string",
+                        "enum": [
+                            "ini",
+                            "table"
+                        ],
+                        "description": "ini: set in graphql.ini; table: kept in the database (exp_webhook_endpoint)."
+                    },
+                    "readOnly": {
+                        "type": "boolean",
+                        "description": "An end point of graphql.ini: webhooks.update and webhooks.delete refuse it (ini_endpoint); exp:graphql:webhooks --import moves it into the table."
                     }
                 }
             },
@@ -81456,5 +81524,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "01468b714368"
+    "x-exponential-operations-hash": "484725fcd0cd"
 }
