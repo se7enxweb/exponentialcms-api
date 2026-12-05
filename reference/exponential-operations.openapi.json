@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+0ad765630532",
+        "version": "1.0.0+5a03624d79c0",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "0ad765630532"
+        "x-exponential-schema-hash": "5a03624d79c0"
     },
     "security": [
         {},
@@ -56,6 +56,10 @@
         {
             "name": "events",
             "description": "The event journal as a paged feed: what changed after a cursor, as the requester may read it."
+        },
+        {
+            "name": "forms",
+            "description": "Forms of information collection: their fields and JSON Schema, submitting them, and their submissions for editors."
         },
         {
             "name": "health",
@@ -2242,6 +2246,219 @@
                 "x-exponential-operation": "events.kinds",
                 "x-graphql-field": "Query.eventsKinds",
                 "x-exponential-scope": "read"
+            }
+        },
+        "/forms/forms/{nodeId}": {
+            "get": {
+                "operationId": "formsDefinition",
+                "tags": [
+                    "forms"
+                ],
+                "summary": "The fields of a form, its rules (anonymous, unique) and the JSON Schema of a submission.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "The node of the form."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The fields of a form, its rules (anonymous, unique) and the JSON Schema of a submission.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FormsDefinition"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "forms.definition",
+                "x-graphql-field": "Query.formsDefinition",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/forms/forms/{nodeId}/submissions": {
+            "get": {
+                "operationId": "formsSubmissions",
+                "tags": [
+                    "forms"
+                ],
+                "summary": "The submissions of a form, newest first.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "The node of the form."
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The submissions of a form, newest first.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FormsSubmissions"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "forms.submissions",
+                "x-graphql-field": "Query.formsSubmissions",
+                "x-exponential-scope": "read"
+            },
+            "post": {
+                "operationId": "formsSubmit",
+                "tags": [
+                    "forms"
+                ],
+                "summary": "Submit a form as the form view does: its rules, the datatypes' validation, the collector's mail.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "values"
+                                ],
+                                "properties": {
+                                    "values": {
+                                        "type": "object",
+                                        "description": "Field identifier => value (text, number, boolean, choice id), as the schema of forms.definition says."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "The node of the form."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Submit a form as the form view does: its rules, the datatypes' validation, the collector's mail.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FormsSubmitted"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "forms.submit",
+                "x-graphql-field": "Mutation.formsSubmit",
+                "x-exponential-scope": "edit"
             }
         },
         "/health/live": {
@@ -59331,6 +59548,226 @@
                     }
                 }
             },
+            "FormsChoice": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "value"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "FormsDefinition": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "objectId",
+                    "name",
+                    "classIdentifier",
+                    "collectorType",
+                    "anonymous",
+                    "handling",
+                    "fields",
+                    "schema"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "collectorType": {
+                        "type": "string",
+                        "description": "collect.ini: feedback, poll, form ..."
+                    },
+                    "anonymous": {
+                        "type": "boolean",
+                        "description": "Anonymous users may submit it."
+                    },
+                    "handling": {
+                        "type": "string",
+                        "enum": [
+                            "multiple",
+                            "unique",
+                            "overwrite"
+                        ],
+                        "description": "unique: one submission per user; overwrite: a new one replaces it."
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormsField"
+                        }
+                    },
+                    "schema": {
+                        "type": "object",
+                        "description": "The JSON Schema (draft 2020-12) of the values of a submission."
+                    }
+                }
+            },
+            "FormsField": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "name",
+                    "type",
+                    "required",
+                    "supported",
+                    "choices"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "The datatype (ezstring, eztext, ezemail, ezinteger, ezfloat, ezboolean, ezoption ...)."
+                    },
+                    "required": {
+                        "type": "boolean"
+                    },
+                    "supported": {
+                        "type": "boolean",
+                        "description": "The API can submit a value for it."
+                    },
+                    "choices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormsChoice"
+                        }
+                    }
+                }
+            },
+            "FormsSubmission": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "created",
+                    "modified",
+                    "creatorId",
+                    "values"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "created": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "modified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "creatorId": {
+                        "type": "integer",
+                        "description": "The user who submitted it (the anonymous user for an anonymous submission)."
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormsValue"
+                        }
+                    }
+                }
+            },
+            "FormsSubmissions": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FormsSubmission"
+                        }
+                    }
+                }
+            },
+            "FormsSubmitted": {
+                "type": "object",
+                "required": [
+                    "collectionId",
+                    "handling",
+                    "mailSent"
+                ],
+                "properties": {
+                    "collectionId": {
+                        "type": "integer"
+                    },
+                    "handling": {
+                        "type": "string"
+                    },
+                    "mailSent": {
+                        "type": "boolean",
+                        "description": "The collector's mail was handed to the mail transport (collect.ini SendEmailList); the submission is stored either way."
+                    }
+                }
+            },
+            "FormsValue": {
+                "type": "object",
+                "required": [
+                    "field",
+                    "name",
+                    "type",
+                    "text",
+                    "int",
+                    "float"
+                ],
+                "properties": {
+                    "field": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "int": {
+                        "type": "integer"
+                    },
+                    "float": {
+                        "type": "number"
+                    }
+                }
+            },
             "GeoLocation": {
                 "type": "object",
                 "description": "A map location field (ezgmaplocation).",
@@ -63272,5 +63709,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "b371c18fa781"
+    "x-exponential-operations-hash": "106351abba80"
 }
