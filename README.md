@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE) ![npm: not published yet](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)
 
-The typed TypeScript client of every **feature set** of the Exponential API contract: health, search, media, languages, SEO and routing, taxonomy (eZ Tags), webhooks, accounts, multi-site, analytics, audit, bulk content jobs, jobs, newsletter sign-up, help desk tickets, the App Store, the event feed, forms, commerce, access (what may I do), navigation, relations and the trash, cache purge, e-mail preferences, bookmarks, Exponential Intelligence, the tron tool catalogue, the services bridge
+The typed TypeScript client of every **feature set** of the Exponential API contract: health, search, media, languages, SEO and routing, taxonomy (eZ Tags), webhooks, accounts, multi-site, analytics, audit, bulk content jobs, jobs, newsletter sign-up, help desk tickets, the App Store, the event feed, forms, commerce, access (what may I do), navigation, relations and the trash, cache purge, e-mail preferences, bookmarks, comments and reviews, Exponential Intelligence, the tron tool catalogue, the services bridge
 (about 700 ezjscore server functions a site may opt in to), the operation list, and every set that follows. It is
 **generated**: `src/generated/` is written by `@exponentialcms/codegen` from the kernel's reference OpenAPI
 document, and nothing in it is written by hand.
@@ -93,6 +93,7 @@ reference document holds reads only today, because a site opts in to writes itse
 - [Cache: state and purge](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/cache.md)
 - [E-mail preferences and consent](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/mail-preferences.md)
 - [Bookmarks](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/bookmarks.md)
+- [Community: comments, reviews, polls](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/community.md)
 - [The jobs API (expqueue)](https://github.com/se7enxweb/expqueue/blob/main/doc/jobs-api.md)
 - [The tickets API (ticketsystem)](https://github.com/se7enxweb/ticketsystem/blob/main/doc/tickets-api.md)
 - [The App Store API (exp_app_store)](https://github.com/se7enxweb/exp_app_store/blob/main/doc/app-store-api.md)

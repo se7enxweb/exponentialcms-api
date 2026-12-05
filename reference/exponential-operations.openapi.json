@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+ff91481bd718",
+        "version": "1.0.0+010352bf75b2",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "ff91481bd718"
+        "x-exponential-schema-hash": "010352bf75b2"
     },
     "security": [
         {},
@@ -68,6 +68,10 @@
         {
             "name": "commerce",
             "description": "The shop: products with prices and options, and the customer's own orders."
+        },
+        {
+            "name": "community",
+            "description": "Comments, reviews with stars, and poll results."
         },
         {
             "name": "events",
@@ -3507,6 +3511,437 @@
                 "x-exponential-operation": "commerce.wishlist.remove",
                 "x-graphql-field": "Mutation.commerceWishlistRemove",
                 "x-exponential-scope": "edit"
+            }
+        },
+        "/community/comments": {
+            "post": {
+                "operationId": "communityCommentsAdd",
+                "tags": [
+                    "community"
+                ],
+                "summary": "Comments on a node, as the requester (anonymous when the anonymous role may).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "nodeId",
+                                    "fields"
+                                ],
+                                "properties": {
+                                    "nodeId": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "fields": {
+                                        "type": "object",
+                                        "description": "Attribute identifier => text (the text fields of the class: subject, author, message ...)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Comments on a node, as the requester (anonymous when the anonymous role may).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityEntry"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "community.comments.add",
+                "x-graphql-field": "Mutation.communityCommentsAdd",
+                "x-exponential-scope": "edit"
+            },
+            "get": {
+                "operationId": "communityCommentsList",
+                "tags": [
+                    "community"
+                ],
+                "summary": "The comments below a node, oldest or newest first.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "oldest",
+                                "newest"
+                            ],
+                            "default": "oldest"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The comments below a node, oldest or newest first.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityEntries"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "community.comments.list",
+                "x-graphql-field": "Query.communityCommentsList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/community/comments/{nodeId}/moderate": {
+            "post": {
+                "operationId": "communityCommentsModerate",
+                "tags": [
+                    "community"
+                ],
+                "summary": "Hides or reveals a comment or a review (moderation).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "action"
+                                ],
+                                "properties": {
+                                    "action": {
+                                        "type": "string",
+                                        "enum": [
+                                            "hide",
+                                            "reveal"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Hides or reveals a comment or a review (moderation).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityEntry"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "community.comments.moderate",
+                "x-graphql-field": "Mutation.communityCommentsModerate",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/community/polls/{nodeId}/results": {
+            "get": {
+                "operationId": "communityPollsResults",
+                "tags": [
+                    "community"
+                ],
+                "summary": "The votes of a poll per choice; vote with forms.submit.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The votes of a poll per choice; vote with forms.submit.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityPollResults"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "community.polls.results",
+                "x-graphql-field": "Query.communityPollsResults",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/community/reviews": {
+            "post": {
+                "operationId": "communityReviewsAdd",
+                "tags": [
+                    "community"
+                ],
+                "summary": "Reviews a product: the fields of the review class, rating 1 to 5.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "nodeId",
+                                    "fields"
+                                ],
+                                "properties": {
+                                    "nodeId": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "fields": {
+                                        "type": "object",
+                                        "description": "Attribute identifier => text (the text fields of the class: subject, author, message ...)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Reviews a product: the fields of the review class, rating 1 to 5.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityEntry"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "community.reviews.add",
+                "x-graphql-field": "Mutation.communityReviewsAdd",
+                "x-exponential-scope": "edit"
+            },
+            "get": {
+                "operationId": "communityReviewsList",
+                "tags": [
+                    "community"
+                ],
+                "summary": "The reviews of a product, newest first, with the average and the stars.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The reviews of a product, newest first, with the average and the stars.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommunityReviews"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "community.reviews.list",
+                "x-graphql-field": "Query.communityReviewsList",
+                "x-exponential-scope": "read"
             }
         },
         "/content/remote/{remoteId}": {
@@ -62500,6 +62935,171 @@
                     }
                 }
             },
+            "CommunityChoice": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "value",
+                    "votes",
+                    "percent"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "votes": {
+                        "type": "integer"
+                    },
+                    "percent": {
+                        "type": "number"
+                    }
+                }
+            },
+            "CommunityEntries": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommunityEntry"
+                        }
+                    }
+                }
+            },
+            "CommunityEntry": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "objectId",
+                    "name",
+                    "author",
+                    "mine",
+                    "hidden",
+                    "published",
+                    "fields"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "author": {
+                        "type": "string",
+                        "description": "The name of the user who wrote it (the anonymous user's for a guest)."
+                    },
+                    "mine": {
+                        "type": "boolean",
+                        "description": "The requester wrote it (signed in)."
+                    },
+                    "hidden": {
+                        "type": "boolean",
+                        "description": "Hidden by a moderator (shown to those who see hidden nodes)."
+                    },
+                    "published": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fields": {
+                        "type": "object",
+                        "description": "The text fields by attribute identifier (subject, author, message, rating ...)."
+                    }
+                }
+            },
+            "CommunityPollResults": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "question",
+                    "total",
+                    "choices"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "question": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "choices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommunityChoice"
+                        }
+                    }
+                }
+            },
+            "CommunityReviews": {
+                "type": "object",
+                "required": [
+                    "summary",
+                    "items"
+                ],
+                "properties": {
+                    "summary": {
+                        "$ref": "#/components/schemas/CommunityStars"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommunityEntry"
+                        }
+                    }
+                }
+            },
+            "CommunityStars": {
+                "type": "object",
+                "required": [
+                    "average",
+                    "count",
+                    "stars"
+                ],
+                "properties": {
+                    "average": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "stars": {
+                        "type": "array",
+                        "description": "The number of reviews with 1, 2, 3, 4 and 5 stars.",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            },
             "Content": {
                 "description": "Content of any class.",
                 "allOf": [
@@ -67736,5 +68336,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "50527c8e4267"
+    "x-exponential-operations-hash": "1e7733d69ccb"
 }
