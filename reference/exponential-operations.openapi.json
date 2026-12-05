@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+5328a53fbe81",
+        "version": "1.0.0+e8c013407b69",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "5328a53fbe81"
+        "x-exponential-schema-hash": "e8c013407b69"
     },
     "security": [
         {},
@@ -6785,13 +6785,131 @@
                         "$ref": "#/components/responses/BadRequest"
                     },
                     "401": {
-                        "$ref": "#/components/responses/Unauthorized"
+                        "description": "A problem: unauthorized.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "unauthorized"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "403": {
-                        "$ref": "#/components/responses/Forbidden"
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "$ref": "#/components/responses/NotFound"
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: already_submitted, not_api_submittable.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "already_submitted",
+                                                        "not_api_submittable"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: invalid, unknown_field.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid",
+                                                        "unknown_field"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -67422,14 +67540,22 @@
                     "code": {
                         "type": "string",
                         "enum": [
+                            "already_submitted",
                             "bad_request",
-                            "unauthorized",
-                            "forbidden",
-                            "not_found",
-                            "not_acceptable",
-                            "rate_limited",
+                            "conflict",
+                            "contract_violation",
                             "disabled",
-                            "internal"
+                            "forbidden",
+                            "insufficient_scope",
+                            "internal",
+                            "invalid",
+                            "not_acceptable",
+                            "not_api_submittable",
+                            "not_found",
+                            "rate_limited",
+                            "unauthorized",
+                            "unavailable",
+                            "unknown_field"
                         ]
                     },
                     "requestId": {
@@ -67437,6 +67563,32 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "errors": {
+                        "type": "array",
+                        "description": "With code invalid (and some others): what failed, as sentences or as field and message.",
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "object",
+                                    "required": [
+                                        "field",
+                                        "message"
+                                    ],
+                                    "properties": {
+                                        "field": {
+                                            "type": "string"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
                     }
                 }
             },
@@ -70279,5 +70431,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "ee5c30478363"
+    "x-exponential-operations-hash": "27ee3665830d"
 }
