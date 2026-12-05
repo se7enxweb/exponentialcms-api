@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+0858ce77cc6e",
+        "version": "1.0.0+5328a53fbe81",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "0858ce77cc6e"
+        "x-exponential-schema-hash": "5328a53fbe81"
     },
     "security": [
         {},
@@ -127,7 +127,7 @@
         },
         {
             "name": "newsletter",
-            "description": "Newsletter sign-up: the lists a site offers, double opt-in subscribe, confirm and unsubscribe."
+            "description": "Newsletter: the lists a site offers, double opt-in subscribe, confirm and unsubscribe, the archive of editions, a subscriber's preferences, statistics for editors."
         },
         {
             "name": "notifications",
@@ -8955,6 +8955,87 @@
                 "x-exponential-scope": "graphql:write"
             }
         },
+        "/newsletter/editions": {
+            "get": {
+                "operationId": "newsletterEditions",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "The editions sent to the public lists, newest first, with the address of their web version.",
+                "parameters": [
+                    {
+                        "name": "listId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Only this public list."
+                        },
+                        "description": "Only this public list."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The editions sent to the public lists, newest first, with the address of their web version.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewsletterEditionPage"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.editions",
+                "x-graphql-field": "Query.newsletterEditions",
+                "x-exponential-scope": "read"
+            }
+        },
         "/newsletter/lists": {
             "get": {
                 "operationId": "newsletterLists",
@@ -9002,6 +9083,296 @@
                 },
                 "x-exponential-operation": "newsletter.lists",
                 "x-graphql-field": "Query.newsletterLists",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/newsletter/preferences": {
+            "post": {
+                "operationId": "newsletterPreferencesSet",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "Changes a subscriber's choices as the page newsletter/configure does: the public lists named are subscribed, the others ended; lists that are not public are never touched.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "hash",
+                                    "lists"
+                                ],
+                                "properties": {
+                                    "hash": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-fA-F]{16,64}$",
+                                        "description": "The hash of the configure link."
+                                    },
+                                    "lists": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/NewsletterListChoice"
+                                        },
+                                        "description": "Every public list the subscriber wants; an empty list ends them all."
+                                    },
+                                    "interestIds": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "description": "The interests wanted, of those the lists offer; null leaves them."
+                                    },
+                                    "salutation": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "firstName": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "lastName": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Changes a subscriber's choices as the page newsletter/configure does: the public lists named are subscribed, the others ended; lists that are not public are never touched.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewsletterPreferences"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.preferencesSet",
+                "x-graphql-field": "Mutation.newsletterPreferencesSet",
+                "x-exponential-scope": "graphql:write"
+            }
+        },
+        "/newsletter/preferences/{hash}": {
+            "get": {
+                "operationId": "newsletterPreferences",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "A subscriber's choices on the public lists, by the hash of the configure link of a newsletter. Reading changes nothing.",
+                "parameters": [
+                    {
+                        "name": "hash",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{16,64}$",
+                            "description": "The hash of the configure link."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A subscriber's choices on the public lists, by the hash of the configure link of a newsletter. Reading changes nothing.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewsletterPreferences"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.preferences",
+                "x-graphql-field": "Query.newsletterPreferences",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/newsletter/stats": {
+            "get": {
+                "operationId": "newsletterStats",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "Editors: the sends with their numbers, newest first (totals only).",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Editors: the sends with their numbers, newest first (totals only).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewsletterStatsPage"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.stats",
+                "x-graphql-field": "Query.newsletterStats",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/newsletter/stats/{sendId}": {
+            "get": {
+                "operationId": "newsletterStatsSend",
+                "tags": [
+                    "newsletter"
+                ],
+                "summary": "Editors: one send with its numbers and its links (totals only).",
+                "parameters": [
+                    {
+                        "name": "sendId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Editors: one send with its numbers and its links (totals only).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewsletterSendStats"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "newsletter.statsSend",
+                "x-graphql-field": "Query.newsletterStatsSend",
                 "x-exponential-scope": "read"
             }
         },
@@ -65925,6 +66296,73 @@
                     }
                 }
             },
+            "NewsletterEdition": {
+                "type": "object",
+                "description": "An edition sent to a public list.",
+                "required": [
+                    "sendId",
+                    "editionId",
+                    "listId",
+                    "listName",
+                    "subject",
+                    "sent",
+                    "archiveUrl"
+                ],
+                "properties": {
+                    "sendId": {
+                        "type": "integer"
+                    },
+                    "editionId": {
+                        "type": "integer"
+                    },
+                    "listId": {
+                        "type": "integer"
+                    },
+                    "listName": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "sent": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601: when the send finished."
+                    },
+                    "archiveUrl": {
+                        "type": "string",
+                        "description": "The web version (newsletter/archive)."
+                    }
+                }
+            },
+            "NewsletterEditionPage": {
+                "type": "object",
+                "required": [
+                    "items",
+                    "total",
+                    "offset",
+                    "limit"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsletterEdition"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    }
+                }
+            },
             "NewsletterInterest": {
                 "type": "object",
                 "description": "An interest a newsletter list offers.",
@@ -65938,6 +66376,57 @@
                     },
                     "name": {
                         "type": "string"
+                    }
+                }
+            },
+            "NewsletterInterestChoice": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "listName",
+                    "picked"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "listName": {
+                        "type": "string"
+                    },
+                    "picked": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "NewsletterLinkStats": {
+                "type": "object",
+                "required": [
+                    "url",
+                    "position",
+                    "clicks",
+                    "uniqueClicks",
+                    "share"
+                ],
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "clicks": {
+                        "type": "integer"
+                    },
+                    "uniqueClicks": {
+                        "type": "integer"
+                    },
+                    "share": {
+                        "type": "number",
+                        "description": "Percent, one decimal."
                     }
                 }
             },
@@ -66022,6 +66511,158 @@
                     }
                 }
             },
+            "NewsletterPreferences": {
+                "type": "object",
+                "description": "A subscriber's choices on the public lists; the address masked.",
+                "required": [
+                    "email",
+                    "confirmed",
+                    "salutation",
+                    "firstName",
+                    "lastName",
+                    "subscriptions",
+                    "interests"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "confirmed": {
+                        "type": "boolean"
+                    },
+                    "salutation": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "subscriptions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsletterSubscriptionChoice"
+                        }
+                    },
+                    "interests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsletterInterestChoice"
+                        }
+                    }
+                }
+            },
+            "NewsletterSendStats": {
+                "type": "object",
+                "description": "The numbers of one send: totals only, never a person.",
+                "required": [
+                    "sendId",
+                    "editionId",
+                    "editionName",
+                    "listId",
+                    "listName",
+                    "status",
+                    "channel",
+                    "created",
+                    "finished",
+                    "trackingEnabled",
+                    "sent",
+                    "delivered",
+                    "bounced",
+                    "opens",
+                    "uniqueOpens",
+                    "clicks",
+                    "uniqueClicks",
+                    "openRate",
+                    "clickRate",
+                    "unsubscribes",
+                    "bounceRate",
+                    "links"
+                ],
+                "properties": {
+                    "sendId": {
+                        "type": "integer"
+                    },
+                    "editionId": {
+                        "type": "integer"
+                    },
+                    "editionName": {
+                        "type": "string"
+                    },
+                    "listId": {
+                        "type": "integer"
+                    },
+                    "listName": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer",
+                        "description": "CjwNewsletterEditionSend::STATUS_* (3: finished)."
+                    },
+                    "channel": {
+                        "type": "string"
+                    },
+                    "created": {
+                        "type": "string"
+                    },
+                    "finished": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "trackingEnabled": {
+                        "type": "boolean"
+                    },
+                    "sent": {
+                        "type": "integer"
+                    },
+                    "delivered": {
+                        "type": "integer"
+                    },
+                    "bounced": {
+                        "type": "integer"
+                    },
+                    "opens": {
+                        "type": "integer"
+                    },
+                    "uniqueOpens": {
+                        "type": "integer"
+                    },
+                    "clicks": {
+                        "type": "integer"
+                    },
+                    "uniqueClicks": {
+                        "type": "integer"
+                    },
+                    "openRate": {
+                        "type": "number",
+                        "description": "Percent, one decimal."
+                    },
+                    "clickRate": {
+                        "type": "number",
+                        "description": "Percent, one decimal."
+                    },
+                    "unsubscribes": {
+                        "type": "integer"
+                    },
+                    "bounceRate": {
+                        "type": "number",
+                        "description": "Percent, one decimal."
+                    },
+                    "links": {
+                        "type": "array",
+                        "description": "Per link, most clicked first; empty in a list of sends.",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsletterLinkStats"
+                        }
+                    }
+                }
+            },
             "NewsletterSignupPayload": {
                 "type": "object",
                 "required": [
@@ -66040,6 +66681,68 @@
                     "ACCEPTED",
                     "SUBSCRIBED"
                 ]
+            },
+            "NewsletterStatsPage": {
+                "type": "object",
+                "required": [
+                    "items",
+                    "total",
+                    "offset",
+                    "limit"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsletterSendStats"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "NewsletterSubscriptionChoice": {
+                "type": "object",
+                "required": [
+                    "listId",
+                    "listName",
+                    "status",
+                    "outputFormatIds"
+                ],
+                "properties": {
+                    "listId": {
+                        "type": "integer"
+                    },
+                    "listName": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "confirmed",
+                            "approved",
+                            "removed_self",
+                            "removed_admin",
+                            "bounced_soft",
+                            "bounced_hard",
+                            "blacklisted"
+                        ]
+                    },
+                    "outputFormatIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                }
             },
             "NewsletterUnsubscribePayload": {
                 "type": "object",
@@ -69576,5 +70279,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "ffd296832edb"
+    "x-exponential-operations-hash": "ee5c30478363"
 }
