@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+5a03624d79c0",
+        "version": "1.0.0+464170be6ef7",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "5a03624d79c0"
+        "x-exponential-schema-hash": "464170be6ef7"
     },
     "security": [
         {},
@@ -52,6 +52,10 @@
         {
             "name": "bulk",
             "description": "Bulk content operations as background jobs: plan, start, follow and cancel."
+        },
+        {
+            "name": "commerce",
+            "description": "The shop: products with prices and options, and the customer's own orders."
         },
         {
             "name": "events",
@@ -1951,6 +1955,317 @@
                         "$ref": "#/components/responses/Forbidden"
                     }
                 }
+            }
+        },
+        "/commerce/orders": {
+            "get": {
+                "operationId": "commerceOrders",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "The requester's orders, newest first (archived ones too).",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The requester's orders, newest first (archived ones too).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceOrders"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.orders",
+                "x-graphql-field": "Query.commerceOrders",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/commerce/orders/{orderId}": {
+            "get": {
+                "operationId": "commerceOrder",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "One of the requester's orders with its lines, extra items and status history.",
+                "parameters": [
+                    {
+                        "name": "orderId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One of the requester's orders with its lines, extra items and status history.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceOrderDetail"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.order",
+                "x-graphql-field": "Query.commerceOrder",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/commerce/products": {
+            "get": {
+                "operationId": "commerceProducts",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Products below a node (all products by default), by name or newest first, or by words in name, number and description.",
+                "parameters": [
+                    {
+                        "name": "parentNodeId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "published"
+                            ],
+                            "default": "name"
+                        }
+                    },
+                    {
+                        "name": "currency",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]{3}$",
+                            "description": "Also the price in this currency (ISO 4217), by the currency table."
+                        },
+                        "description": "Also the price in this currency (ISO 4217), by the currency table."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Products below a node (all products by default), by name or newest first, or by words in name, number and description.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceProducts"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.products",
+                "x-graphql-field": "Query.commerceProducts",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/commerce/products/{nodeId}": {
+            "get": {
+                "operationId": "commerceProduct",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "One product with its price, fields and the options a buyer chooses.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "currency",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]{3}$",
+                            "description": "Also the price in this currency (ISO 4217), by the currency table."
+                        },
+                        "description": "Also the price in this currency (ISO 4217), by the currency table."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One product with its price, fields and the options a buyer chooses.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceProductDetail"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.product",
+                "x-graphql-field": "Query.commerceProduct",
+                "x-exponential-scope": "read"
             }
         },
         "/content/remote/{remoteId}": {
@@ -58890,6 +59205,644 @@
                     }
                 }
             },
+            "CommerceChoice": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "value",
+                    "additionalPrice"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "additionalPrice": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CommerceLine": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "objectId",
+                    "nodeId",
+                    "name",
+                    "count",
+                    "unitIncVat",
+                    "unitExVat",
+                    "vatPercent",
+                    "discountPercent",
+                    "totalIncVat",
+                    "totalExVat",
+                    "options"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "nodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "unitIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "unitExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "vatPercent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "discountPercent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "totalIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "totalExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceLineOption"
+                        }
+                    }
+                }
+            },
+            "CommerceLineOption": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "value",
+                    "additionalPrice"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "additionalPrice": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CommerceMoney": {
+                "type": "object",
+                "required": [
+                    "currency",
+                    "incVat",
+                    "exVat"
+                ],
+                "properties": {
+                    "currency": {
+                        "type": "string"
+                    },
+                    "incVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "exVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CommerceOption": {
+                "type": "object",
+                "required": [
+                    "attributeId",
+                    "identifier",
+                    "type",
+                    "groups"
+                ],
+                "properties": {
+                    "attributeId": {
+                        "type": "integer"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceOptionGroup"
+                        }
+                    }
+                }
+            },
+            "CommerceOptionGroup": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "choices"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "choices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceChoice"
+                        }
+                    }
+                }
+            },
+            "CommerceOrder": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "orderNr",
+                    "created",
+                    "status",
+                    "statusModified",
+                    "archived",
+                    "currency",
+                    "totalIncVat",
+                    "totalExVat"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "orderNr": {
+                        "type": "integer"
+                    },
+                    "created": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "statusModified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "archived": {
+                        "type": "boolean"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "totalIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "totalExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CommerceOrderDetail": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "orderNr",
+                    "created",
+                    "status",
+                    "statusModified",
+                    "archived",
+                    "currency",
+                    "totalIncVat",
+                    "totalExVat",
+                    "lines",
+                    "orderItems",
+                    "history"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "orderNr": {
+                        "type": "integer"
+                    },
+                    "created": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "statusModified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "archived": {
+                        "type": "boolean"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "totalIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "totalExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceLine"
+                        }
+                    },
+                    "orderItems": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceOrderItem"
+                        }
+                    },
+                    "history": {
+                        "type": "array",
+                        "description": "The status changes, newest first.",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceStatusChange"
+                        }
+                    }
+                }
+            },
+            "CommerceOrderItem": {
+                "type": "object",
+                "required": [
+                    "type",
+                    "description",
+                    "priceIncVat",
+                    "priceExVat",
+                    "vatPercent"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "shipping, discount ..."
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "priceIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "priceExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "vatPercent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CommerceOrders": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceOrder"
+                        }
+                    }
+                }
+            },
+            "CommercePrice": {
+                "type": "object",
+                "required": [
+                    "currency",
+                    "price",
+                    "incVat",
+                    "exVat",
+                    "vatPercent",
+                    "vatIncluded",
+                    "discountPercent",
+                    "discountIncVat",
+                    "discountExVat",
+                    "hasDiscount",
+                    "inCurrency"
+                ],
+                "properties": {
+                    "currency": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "The price as entered."
+                    },
+                    "incVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "exVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "vatPercent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "vatIncluded": {
+                        "type": "boolean",
+                        "description": "The entered price includes VAT."
+                    },
+                    "discountPercent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "discountIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "discountExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "hasDiscount": {
+                        "type": "boolean"
+                    },
+                    "inCurrency": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/CommerceMoney"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The price in the currency asked for (currency=), by the currency table's rates."
+                    }
+                }
+            },
+            "CommerceProduct": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "objectId",
+                    "parentNodeId",
+                    "name",
+                    "classIdentifier",
+                    "urlAlias",
+                    "published",
+                    "price",
+                    "hasOptions"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "parentNodeId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "urlAlias": {
+                        "type": "string"
+                    },
+                    "published": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "price": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/CommercePrice"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Null for a product class without a price attribute value."
+                    },
+                    "hasOptions": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "CommerceProductDetail": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "objectId",
+                    "parentNodeId",
+                    "name",
+                    "classIdentifier",
+                    "urlAlias",
+                    "published",
+                    "price",
+                    "hasOptions",
+                    "number",
+                    "fields",
+                    "options"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "parentNodeId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "urlAlias": {
+                        "type": "string"
+                    },
+                    "published": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "price": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/CommercePrice"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Null for a product class without a price attribute value."
+                    },
+                    "hasOptions": {
+                        "type": "boolean"
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The product number (attribute product_number)."
+                    },
+                    "fields": {
+                        "type": "object",
+                        "description": "Text, number and rich text fields as plain text, by attribute identifier."
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceOption"
+                        }
+                    }
+                }
+            },
+            "CommerceProducts": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceProduct"
+                        }
+                    }
+                }
+            },
+            "CommerceStatusChange": {
+                "type": "object",
+                "required": [
+                    "status",
+                    "modified"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    },
+                    "modified": {
+                        "type": "string"
+                    }
+                }
+            },
             "Content": {
                 "description": "Content of any class.",
                 "allOf": [
@@ -63709,5 +64662,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "106351abba80"
+    "x-exponential-operations-hash": "f8f2e45659ef"
 }
