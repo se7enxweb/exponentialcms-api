@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+8184206317d1",
+        "version": "1.0.0+4e3177afb554",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "8184206317d1"
+        "x-exponential-schema-hash": "4e3177afb554"
     },
     "security": [
         {},
@@ -2015,6 +2015,495 @@
                 }
             }
         },
+        "/commerce/basket": {
+            "post": {
+                "operationId": "commerceBasketCreate",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "A basket: for an anonymous client a new one with its token (send it back in X-Exponential-Basket); for a signed-in user theirs.",
+                "responses": {
+                    "200": {
+                        "description": "A basket: for an anonymous client a new one with its token (send it back in X-Exponential-Basket); for a signed-in user theirs.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceBasket"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.basket.create",
+                "x-graphql-field": "Mutation.commerceBasketCreate",
+                "x-exponential-scope": "edit"
+            },
+            "get": {
+                "operationId": "commerceBasketGet",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "The basket with its lines, VAT per rate, shipping and totals.",
+                "responses": {
+                    "200": {
+                        "description": "The basket with its lines, VAT per rate, shipping and totals.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceBasket"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.basket.get",
+                "x-graphql-field": "Query.commerceBasketGet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/commerce/basket/lines": {
+            "post": {
+                "operationId": "commerceBasketAdd",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Puts a product into the basket, with its options, as the shop's add-to-basket does (workflows included).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "nodeId"
+                                ],
+                                "properties": {
+                                    "nodeId": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "description": "The product's node."
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 10000,
+                                        "default": 1
+                                    },
+                                    "options": {
+                                        "type": "object",
+                                        "description": "Option attribute id => choice id (ezoption, ezmultioption: choice ids by group)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Puts a product into the basket, with its options, as the shop's add-to-basket does (workflows included).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceBasket"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.basket.add",
+                "x-graphql-field": "Mutation.commerceBasketAdd",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/commerce/basket/lines/{lineId}": {
+            "delete": {
+                "operationId": "commerceBasketRemove",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Removes a line.",
+                "parameters": [
+                    {
+                        "name": "lineId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removes a line.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceBasket"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.basket.remove",
+                "x-graphql-field": "Mutation.commerceBasketRemove",
+                "x-exponential-scope": "edit"
+            },
+            "patch": {
+                "operationId": "commerceBasketUpdate",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Sets the quantity of a line (0 removes it), or its options (the line is put in again with them).",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 10000
+                                    },
+                                    "options": {
+                                        "type": "object",
+                                        "description": "Option attribute id => choice id (ezoption, ezmultioption: choice ids by group)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "lineId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sets the quantity of a line (0 removes it), or its options (the line is put in again with them).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceBasket"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.basket.update",
+                "x-graphql-field": "Mutation.commerceBasketUpdate",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/commerce/checkout": {
+            "post": {
+                "operationId": "commerceCheckoutStart",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Makes the temporary order of the basket with the buyer's account and address, and the shop's confirm step (shipping, discounts): nothing is charged.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "firstName",
+                                    "lastName",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "firstName": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    },
+                                    "lastName": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 150
+                                    },
+                                    "street1": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    },
+                                    "street2": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    },
+                                    "zip": {
+                                        "type": "string",
+                                        "maxLength": 20
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "maxLength": 50
+                                    },
+                                    "comment": {
+                                        "type": "string",
+                                        "maxLength": 2000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Makes the temporary order of the basket with the buyer's account and address, and the shop's confirm step (shipping, discounts): nothing is charged.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceCheckout"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.checkout.start",
+                "x-graphql-field": "Mutation.commerceCheckoutStart",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/commerce/checkout/cancel": {
+            "post": {
+                "operationId": "commerceCheckoutCancel",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Drops the temporary order: the basket is the buyer's again.",
+                "responses": {
+                    "200": {
+                        "description": "Drops the temporary order: the basket is the buyer's again.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceBasket"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.checkout.cancel",
+                "x-graphql-field": "Mutation.commerceCheckoutCancel",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/commerce/checkout/confirm": {
+            "post": {
+                "operationId": "commerceCheckoutConfirm",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Runs the shop's checkout of the temporary order: the order completes, or the payment gateway takes over and completes it on its callback.",
+                "responses": {
+                    "200": {
+                        "description": "Runs the shop's checkout of the temporary order: the order completes, or the payment gateway takes over and completes it on its callback.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceCheckout"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.checkout.confirm",
+                "x-graphql-field": "Mutation.commerceCheckoutConfirm",
+                "x-exponential-scope": "edit"
+            }
+        },
         "/commerce/orders": {
             "get": {
                 "operationId": "commerceOrders",
@@ -2324,6 +2813,176 @@
                 "x-exponential-operation": "commerce.product",
                 "x-graphql-field": "Query.commerceProduct",
                 "x-exponential-scope": "read"
+            }
+        },
+        "/commerce/wishlist": {
+            "get": {
+                "operationId": "commerceWishlistGet",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "The requester's wish list with the products' prices now.",
+                "responses": {
+                    "200": {
+                        "description": "The requester's wish list with the products' prices now.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceWishlist"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.wishlist.get",
+                "x-graphql-field": "Query.commerceWishlistGet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/commerce/wishlist/items": {
+            "post": {
+                "operationId": "commerceWishlistAdd",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Puts a product on the wish list (once).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "nodeId"
+                                ],
+                                "properties": {
+                                    "nodeId": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "options": {
+                                        "type": "object",
+                                        "description": "Option attribute id => choice id (ezoption, ezmultioption: choice ids by group)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Puts a product on the wish list (once).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceWishlist"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.wishlist.add",
+                "x-graphql-field": "Mutation.commerceWishlistAdd",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/commerce/wishlist/items/{itemId}": {
+            "delete": {
+                "operationId": "commerceWishlistRemove",
+                "tags": [
+                    "commerce"
+                ],
+                "summary": "Takes an item off the wish list.",
+                "parameters": [
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Takes an item off the wish list.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommerceWishlist"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "commerce.wishlist.remove",
+                "x-graphql-field": "Mutation.commerceWishlistRemove",
+                "x-exponential-scope": "edit"
             }
         },
         "/content/remote/{remoteId}": {
@@ -59296,6 +59955,187 @@
                     }
                 }
             },
+            "CommerceAccount": {
+                "type": "object",
+                "required": [
+                    "firstName",
+                    "lastName",
+                    "email",
+                    "street1",
+                    "street2",
+                    "zip",
+                    "city",
+                    "state",
+                    "country",
+                    "phone",
+                    "comment"
+                ],
+                "properties": {
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "street1": {
+                        "type": "string"
+                    },
+                    "street2": {
+                        "type": "string"
+                    },
+                    "zip": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "country": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "comment": {
+                        "type": "string"
+                    }
+                }
+            },
+            "CommerceBasket": {
+                "type": "object",
+                "required": [
+                    "token",
+                    "currency",
+                    "lines",
+                    "vat",
+                    "totals",
+                    "vatKnown",
+                    "checkoutOrderId"
+                ],
+                "properties": {
+                    "token": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Only from commerce.basket.create for an anonymous client: send it back in the header X-Exponential-Basket."
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceLine"
+                        }
+                    },
+                    "vat": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceVatGroup"
+                        }
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/CommerceTotals"
+                    },
+                    "vatKnown": {
+                        "type": "boolean",
+                        "description": "The VAT is known (a dynamic VAT needs the buyer's country)."
+                    },
+                    "checkoutOrderId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The temporary order of a running checkout."
+                    }
+                }
+            },
+            "CommerceCheckout": {
+                "type": "object",
+                "required": [
+                    "status",
+                    "orderId",
+                    "account",
+                    "lines",
+                    "orderItems",
+                    "totalIncVat",
+                    "totalExVat",
+                    "currency",
+                    "redirectUrl",
+                    "message"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "review",
+                            "placed",
+                            "payment",
+                            "cancelled"
+                        ],
+                        "description": "review: the temporary order waits for confirm; placed: the order is complete; payment: a payment gateway takes over; cancelled: the checkout stopped."
+                    },
+                    "orderId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "account": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/CommerceAccount"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceLine"
+                        }
+                    },
+                    "orderItems": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceOrderItem"
+                        }
+                    },
+                    "totalIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "totalExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "redirectUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Where the buyer pays, when the gateway gives one."
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            },
             "CommerceChoice": {
                 "type": "object",
                 "required": [
@@ -59931,6 +60771,152 @@
                     },
                     "modified": {
                         "type": "string"
+                    }
+                }
+            },
+            "CommerceTotals": {
+                "type": "object",
+                "required": [
+                    "lines",
+                    "quantity",
+                    "totalIncVat",
+                    "totalExVat",
+                    "vat",
+                    "shippingIncVat",
+                    "shippingExVat"
+                ],
+                "properties": {
+                    "lines": {
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "type": "integer"
+                    },
+                    "totalIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Lines and shipping."
+                    },
+                    "totalExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "vat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "shippingIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "By the shipping handler (shop.ini); null: none."
+                    },
+                    "shippingExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CommerceVatGroup": {
+                "type": "object",
+                "required": [
+                    "vatPercent",
+                    "totalExVat",
+                    "totalIncVat",
+                    "vat"
+                ],
+                "properties": {
+                    "vatPercent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "totalExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "totalIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "vat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CommerceWishlist": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceWishlistItem"
+                        }
+                    }
+                }
+            },
+            "CommerceWishlistItem": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "objectId",
+                    "nodeId",
+                    "name",
+                    "options",
+                    "price"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "nodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommerceLineOption"
+                        }
+                    },
+                    "price": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/CommercePrice"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The product's price now; null when it is gone or unreadable."
                     }
                 }
             },
@@ -64753,5 +65739,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "2851c5698b84"
+    "x-exponential-operations-hash": "92ea7e86a72e"
 }
