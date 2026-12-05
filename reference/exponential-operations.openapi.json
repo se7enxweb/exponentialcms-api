@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+0f5bce08c8a3",
+        "version": "1.0.0+0ad765630532",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "0f5bce08c8a3"
+        "x-exponential-schema-hash": "0ad765630532"
     },
     "security": [
         {},
@@ -52,6 +52,10 @@
         {
             "name": "bulk",
             "description": "Bulk content operations as background jobs: plan, start, follow and cancel."
+        },
+        {
+            "name": "events",
+            "description": "The event journal as a paged feed: what changed after a cursor, as the requester may read it."
         },
         {
             "name": "health",
@@ -2077,6 +2081,167 @@
                         "$ref": "#/components/responses/NotFound"
                     }
                 }
+            }
+        },
+        "/events/feed": {
+            "get": {
+                "operationId": "eventsFeed",
+                "tags": [
+                    "events"
+                ],
+                "summary": "The events after a cursor that the requester may read, oldest first; without after: none, and the position of the end.",
+                "parameters": [
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^\\d{1,9}\\.\\d{1,12}$",
+                            "description": "The position of an earlier answer."
+                        },
+                        "description": "The position of an earlier answer."
+                    },
+                    {
+                        "name": "events",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_.\\-]{0,63}$"
+                            },
+                            "description": "The kinds; none: the content kinds. Explicit and package kinds only by name."
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "The kinds; none: the content kinds. Explicit and package kinds only by name."
+                    },
+                    {
+                        "name": "classes",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_]{1,100}$"
+                            }
+                        },
+                        "style": "form",
+                        "explode": false
+                    },
+                    {
+                        "name": "subtreeId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Only content at or below this node."
+                        },
+                        "description": "Only content at or below this node."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The events after a cursor that the requester may read, oldest first; without after: none, and the position of the end.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EventsFeed"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "events.feed",
+                "x-graphql-field": "Query.eventsFeed",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/events/kinds": {
+            "get": {
+                "operationId": "eventsKinds",
+                "tags": [
+                    "events"
+                ],
+                "summary": "The event kinds this requester may receive: the content kinds, the explicit ones and the kinds of packages.",
+                "responses": {
+                    "200": {
+                        "description": "The event kinds this requester may receive: the content kinds, the explicit ones and the kinds of packages.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EventsKinds"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "events.kinds",
+                "x-graphql-field": "Query.eventsKinds",
+                "x-exponential-scope": "read"
             }
         },
         "/health/live": {
@@ -58950,6 +59115,222 @@
                     }
                 }
             },
+            "EventsEvent": {
+                "type": "object",
+                "required": [
+                    "position",
+                    "id",
+                    "event",
+                    "time",
+                    "objectId",
+                    "remoteId",
+                    "version",
+                    "classIdentifier",
+                    "name",
+                    "language",
+                    "languages",
+                    "nodeIds",
+                    "mainNodeId",
+                    "parentNodeIds",
+                    "oldParentNodeId",
+                    "newParentNodeId",
+                    "mutation",
+                    "migration",
+                    "objectIds",
+                    "purgeTags"
+                ],
+                "properties": {
+                    "position": {
+                        "type": "string",
+                        "description": "The cursor after this event."
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "string"
+                    },
+                    "time": {
+                        "type": "string"
+                    },
+                    "objectId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "remoteId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "classIdentifier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "language": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "nodeIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "mainNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "parentNodeIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "oldParentNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "newParentNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "mutation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "migration": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The migration that made the change."
+                    },
+                    "objectIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "The objects of a migration's summary event."
+                    },
+                    "purgeTags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The cache tags the event may have made stale."
+                    },
+                    "data": {
+                        "type": "object",
+                        "description": "The declared fields of an event of a package kind, or of a cache clear."
+                    }
+                }
+            },
+            "EventsFeed": {
+                "type": "object",
+                "required": [
+                    "events",
+                    "position",
+                    "lost",
+                    "more"
+                ],
+                "properties": {
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EventsEvent"
+                        }
+                    },
+                    "position": {
+                        "type": "string",
+                        "description": "Where the next request starts (after=)."
+                    },
+                    "lost": {
+                        "type": "boolean",
+                        "description": "The cursor was older than the journal files kept: events between were lost."
+                    },
+                    "more": {
+                        "type": "boolean",
+                        "description": "More events wait after position: ask again at once."
+                    }
+                }
+            },
+            "EventsKind": {
+                "type": "object",
+                "required": [
+                    "kind",
+                    "origin",
+                    "description"
+                ],
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "origin": {
+                        "type": "string",
+                        "enum": [
+                            "content",
+                            "explicit",
+                            "package"
+                        ],
+                        "description": "content: sent without asking; explicit and package: only when asked for by name."
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                }
+            },
+            "EventsKinds": {
+                "type": "object",
+                "required": [
+                    "items",
+                    "journal"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EventsKind"
+                        }
+                    },
+                    "journal": {
+                        "type": "boolean",
+                        "description": "The journal is written here (the GraphQL API is on and somebody listens)."
+                    }
+                }
+            },
             "GeoLocation": {
                 "type": "object",
                 "description": "A map location field (ezgmaplocation).",
@@ -62891,5 +63272,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "82e76a3a2420"
+    "x-exponential-operations-hash": "b371c18fa781"
 }
