@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+550a36f5fd9a",
+        "version": "1.0.0+9635b651746a",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "550a36f5fd9a"
+        "x-exponential-schema-hash": "9635b651746a"
     },
     "security": [
         {},
@@ -882,6 +882,267 @@
                 "x-exponential-operation": "account.sessions.revoke",
                 "x-graphql-field": "Mutation.accountSessionsRevoke",
                 "x-exponential-scope": "edit"
+            }
+        },
+        "/ai/drafts/{objectId}/{version}/fields/{attributeId}/action": {
+            "post": {
+                "operationId": "aiFieldAction",
+                "tags": [
+                    "ai"
+                ],
+                "summary": "Run a field action on a field of the requester's own draft; answers the proposed value (nothing is written).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "action",
+                                    "value"
+                                ],
+                                "properties": {
+                                    "action": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64,
+                                        "description": "A name of aiFieldActions."
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "maxLength": 200000,
+                                        "description": "The field's current value as the editor sees it."
+                                    },
+                                    "instruction": {
+                                        "type": "string",
+                                        "maxLength": 4000
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "maxLength": 20,
+                                        "description": "A language code (ger-DE); empty: the draft's."
+                                    },
+                                    "targetLanguage": {
+                                        "type": "string",
+                                        "maxLength": 20,
+                                        "description": "A language code (ger-DE); empty: the draft's."
+                                    },
+                                    "context": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "description": "Other fields of the form by identifier, as context (at most 100)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "attributeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "The id of the field (content object attribute) in the draft."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Run a field action on a field of the requester's own draft; answers the proposed value (nothing is written).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AiProposal"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "ai.fieldAction",
+                "x-graphql-field": "Mutation.aiFieldAction",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/ai/drafts/{objectId}/{version}/fill": {
+            "post": {
+                "operationId": "aiFill",
+                "tags": [
+                    "ai"
+                ],
+                "summary": "Proposed values for the writable fields of the requester's own draft from a brief (nothing is written).",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "brief"
+                                ],
+                                "properties": {
+                                    "language": {
+                                        "type": "string",
+                                        "maxLength": 20,
+                                        "description": "A language code (ger-DE); empty: the draft's."
+                                    },
+                                    "brief": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4000,
+                                        "description": "What to write."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proposed values for the writable fields of the requester's own draft from a brief (nothing is written).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AiFill"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "ai.fill",
+                "x-graphql-field": "Mutation.aiFill",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/ai/field-actions": {
+            "get": {
+                "operationId": "aiFieldActions",
+                "tags": [
+                    "ai"
+                ],
+                "summary": "The field actions of the edit form and the datatypes they work on.",
+                "responses": {
+                    "200": {
+                        "description": "The field actions of the edit form and the datatypes they work on.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AiFieldActions"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "ai.fieldActions",
+                "x-graphql-field": "Query.aiFieldActions",
+                "x-exponential-scope": "read"
             }
         },
         "/ai/models": {
@@ -57728,6 +57989,159 @@
                     }
                 }
             },
+            "AiFallback": {
+                "type": "object",
+                "required": [
+                    "requested",
+                    "used",
+                    "reason"
+                ],
+                "description": "Another model answered than the one asked for.",
+                "properties": {
+                    "requested": {
+                        "type": "string"
+                    },
+                    "used": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AiFieldActionInfo": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "label",
+                    "input",
+                    "datatypes"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "input": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "instruction",
+                            "optional_instruction",
+                            "language"
+                        ],
+                        "description": "What the action takes besides the value."
+                    },
+                    "datatypes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "AiFieldActions": {
+                "type": "object",
+                "required": [
+                    "enabled",
+                    "items"
+                ],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AiFieldActionInfo"
+                        }
+                    }
+                }
+            },
+            "AiFill": {
+                "type": "object",
+                "required": [
+                    "fields",
+                    "kept",
+                    "note",
+                    "fallback",
+                    "usageId"
+                ],
+                "properties": {
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AiFillField"
+                        }
+                    },
+                    "kept": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AiFillKept"
+                        }
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "fallback": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AiFallback"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "usageId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "AiFillField": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "attributeId",
+                    "datatype",
+                    "value"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "attributeId": {
+                        "type": "integer"
+                    },
+                    "datatype": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AiFillKept": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "name"
+                ],
+                "description": "A field a person wrote or confirmed: left out of the request.",
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
             "AiModel": {
                 "type": "object",
                 "required": [
@@ -57839,6 +58253,49 @@
                             "number",
                             "null"
                         ]
+                    }
+                }
+            },
+            "AiProposal": {
+                "type": "object",
+                "required": [
+                    "value",
+                    "note",
+                    "action",
+                    "datatype",
+                    "fallback",
+                    "usageId"
+                ],
+                "properties": {
+                    "value": {
+                        "type": "string",
+                        "description": "The proposed value, in the field's format; not written."
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "datatype": {
+                        "type": "string"
+                    },
+                    "fallback": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AiFallback"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "usageId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The request's row of the usage log."
                     }
                 }
             },
@@ -67682,5 +68139,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "f4decc5a446a"
+    "x-exponential-operations-hash": "44639c0cdae5"
 }
