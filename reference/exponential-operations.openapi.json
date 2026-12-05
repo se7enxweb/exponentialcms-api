@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+4d3637b7951b",
+        "version": "1.0.0+068e3fa133c1",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "4d3637b7951b"
+        "x-exponential-schema-hash": "068e3fa133c1"
     },
     "security": [
         {},
@@ -62539,6 +62539,224 @@
             }
         },
         "/webhooks/endpoints": {
+            "post": {
+                "operationId": "webhooksCreate",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "Adds an end point as Setup > GraphQL does; its signing secret is made and answered this once, never again.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "name",
+                                    "url"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                    },
+                                    "url": {
+                                        "type": "string",
+                                        "minLength": 8,
+                                        "maxLength": 2000,
+                                        "description": "http:// or https:// with a host, no user or password."
+                                    },
+                                    "events": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_.*-]{0,99}$"
+                                        },
+                                        "description": "The events it wants (webhooks.eventKinds); none: every content event."
+                                    },
+                                    "siteAccesses": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                                        },
+                                        "description": "Only events of these siteaccesses; none: all."
+                                    },
+                                    "classes": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-z0-9_]{1,100}$"
+                                        },
+                                        "description": "Only events of these class identifiers; none: all but the excluded ones."
+                                    },
+                                    "subtrees": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "description": "Only events below these node ids."
+                                    },
+                                    "delivery": {
+                                        "type": "string",
+                                        "enum": [
+                                            "outbox",
+                                            "queue"
+                                        ]
+                                    },
+                                    "enabled": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Adds an end point as Setup > GraphQL does; its signing secret is made and answered this once, never again.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksSaved"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "description": "A problem: exists.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "exists"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: invalid, recipient_only.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid",
+                                                        "recipient_only"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "500": {
+                        "description": "A problem: not_written, secret_not_stored.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_written",
+                                                        "secret_not_stored"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-exponential-operation": "webhooks.create",
+                "x-graphql-field": "Mutation.webhooksCreate",
+                "x-exponential-scope": "webhooks"
+            },
             "get": {
                 "operationId": "webhooksList",
                 "tags": [
@@ -62586,6 +62804,129 @@
             }
         },
         "/webhooks/endpoints/{name}": {
+            "delete": {
+                "operationId": "webhooksDelete",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "Removes an end point and its own signing secret; deliveries still waiting for it are given up at the next run.",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removes an end point and its own signing secret; deliveries still waiting for it are given up at the next run.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksDeleted"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "500": {
+                        "description": "A problem: not_written, secret_not_stored.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_written",
+                                                        "secret_not_stored"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-exponential-operation": "webhooks.delete",
+                "x-graphql-field": "Mutation.webhooksDelete",
+                "x-exponential-scope": "webhooks"
+            },
             "get": {
                 "operationId": "webhooksGet",
                 "tags": [
@@ -62641,6 +62982,375 @@
                 "x-exponential-operation": "webhooks.get",
                 "x-graphql-field": "Query.webhooksGet",
                 "x-exponential-scope": "read"
+            },
+            "patch": {
+                "operationId": "webhooksUpdate",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "Changes an end point: what is named is replaced, the rest stays; the signing secret stays (webhooks.secret.rotate replaces it).",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "url": {
+                                        "type": "string",
+                                        "minLength": 8,
+                                        "maxLength": 2000,
+                                        "description": "http:// or https:// with a host, no user or password."
+                                    },
+                                    "events": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_.*-]{0,99}$"
+                                        },
+                                        "description": "The events it wants (webhooks.eventKinds); none: every content event."
+                                    },
+                                    "siteAccesses": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                                        },
+                                        "description": "Only events of these siteaccesses; none: all."
+                                    },
+                                    "classes": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-z0-9_]{1,100}$"
+                                        },
+                                        "description": "Only events of these class identifiers; none: all but the excluded ones."
+                                    },
+                                    "subtrees": {
+                                        "type": "array",
+                                        "maxItems": 50,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "description": "Only events below these node ids."
+                                    },
+                                    "delivery": {
+                                        "type": "string",
+                                        "enum": [
+                                            "outbox",
+                                            "queue"
+                                        ]
+                                    },
+                                    "enabled": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Changes an end point: what is named is replaced, the rest stays; the signing secret stays (webhooks.secret.rotate replaces it).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksSaved"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: invalid, recipient_only.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid",
+                                                        "recipient_only"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "500": {
+                        "description": "A problem: not_written, secret_not_stored.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_written",
+                                                        "secret_not_stored"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-exponential-operation": "webhooks.update",
+                "x-graphql-field": "Mutation.webhooksUpdate",
+                "x-exponential-scope": "webhooks"
+            }
+        },
+        "/webhooks/endpoints/{name}/secret": {
+            "post": {
+                "operationId": "webhooksSecretRotate",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "Replaces the signing secret of an end point with a new one, answered this once; every delivery from now on is signed with it.",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Replaces the signing secret of an end point with a new one, answered this once; every delivery from now on is signed with it.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksSecret"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: invalid, recipient_only.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid",
+                                                        "recipient_only"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "500": {
+                        "description": "A problem: not_written, secret_not_stored.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_written",
+                                                        "secret_not_stored"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-exponential-operation": "webhooks.secret.rotate",
+                "x-graphql-field": "Mutation.webhooksSecretRotate",
+                "x-exponential-scope": "webhooks"
             }
         },
         "/webhooks/endpoints/{name}/test": {
@@ -72614,6 +73324,7 @@
                             "conflict",
                             "contract_violation",
                             "disabled",
+                            "exists",
                             "forbidden",
                             "insufficient_scope",
                             "internal",
@@ -72625,9 +73336,12 @@
                             "not_api_submittable",
                             "not_cancelled",
                             "not_found",
+                            "not_written",
                             "original_location_gone",
                             "rate_limited",
+                            "recipient_only",
                             "refused",
+                            "secret_not_stored",
                             "unauthorized",
                             "unavailable",
                             "unknown_field",
@@ -76038,6 +76752,21 @@
                     }
                 }
             },
+            "WebhooksDeleted": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "deleted"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "deleted": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "WebhooksDeliveries": {
                 "type": "object",
                 "required": [
@@ -76273,6 +77002,41 @@
                         "items": {
                             "$ref": "#/components/schemas/WebhooksEventKind"
                         }
+                    }
+                }
+            },
+            "WebhooksSaved": {
+                "type": "object",
+                "required": [
+                    "endpoint",
+                    "secret"
+                ],
+                "properties": {
+                    "endpoint": {
+                        "$ref": "#/components/schemas/WebhooksEndpoint"
+                    },
+                    "secret": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "A new signing secret, shown this once and never again; null when the stored secret stays."
+                    }
+                }
+            },
+            "WebhooksSecret": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "secret"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "secret": {
+                        "type": "string",
+                        "description": "The new signing secret, shown this once and never again."
                     }
                 }
             },
@@ -76968,5 +77732,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "5076903227a4"
+    "x-exponential-operations-hash": "77b1ff5e820a"
 }
