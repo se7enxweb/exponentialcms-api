@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+464170be6ef7",
+        "version": "1.0.0+8184206317d1",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "464170be6ef7"
+        "x-exponential-schema-hash": "8184206317d1"
     },
     "security": [
         {},
@@ -1847,6 +1847,64 @@
                 "x-exponential-operation": "bulk.contentJobs.cancel",
                 "x-graphql-field": "Mutation.bulkContentJobsCancel",
                 "x-exponential-scope": "edit"
+            }
+        },
+        "/bulk/content-jobs/{id}/download": {
+            "get": {
+                "operationId": "bulkContentJobsDownload",
+                "tags": [
+                    "bulk"
+                ],
+                "summary": "A short-lived signed address of the file of a finished export (contentexport), for its owner or content/jobs.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9a-z][0-9a-z-]{5,63}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A short-lived signed address of the file of a finished export (contentexport), for its owner or content/jobs.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BulkContentJobDownload"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bulk.contentJobs.download",
+                "x-graphql-field": "Query.bulkContentJobsDownload",
+                "x-exponential-scope": "read"
             }
         },
         "/classes": {
@@ -59019,6 +59077,39 @@
                     }
                 }
             },
+            "BulkContentJobDownload": {
+                "type": "object",
+                "required": [
+                    "url",
+                    "expires",
+                    "name",
+                    "format",
+                    "bytes",
+                    "sha256"
+                ],
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "The file, without signing in, until expires: a capability, do not share it."
+                    },
+                    "expires": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "bytes": {
+                        "type": "integer"
+                    },
+                    "sha256": {
+                        "type": "string"
+                    }
+                }
+            },
             "BulkContentJobLock": {
                 "type": "object",
                 "required": [
@@ -64662,5 +64753,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "f8f2e45659ef"
+    "x-exponential-operations-hash": "2851c5698b84"
 }
