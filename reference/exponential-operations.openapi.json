@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+343f8f6e90c9",
+        "version": "1.0.0+434eab855797",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "343f8f6e90c9"
+        "x-exponential-schema-hash": "434eab855797"
     },
     "security": [
         {},
@@ -196,6 +196,10 @@
         {
             "name": "urlaliases",
             "description": "The addresses of a node (generated and custom aliases) and the URL wildcards, read and managed as the URL alias pages manage them."
+        },
+        {
+            "name": "users",
+            "description": "The directory of user accounts for administrators, read only: state, last sign-in, groups and roles, as the page Check user accounts lists them."
         },
         {
             "name": "webhooks",
@@ -56176,7 +56180,7 @@
                     "services"
                 ],
                 "summary": "The roles assigned to a group.",
-                "description": "The ezjscore server function expusergroup::rolesOf (expUserGroupServices).",
+                "description": "The ezjscore server function expusergroup::rolesOf (expUserGroupServices). Deprecated: Use the operation users.groups instead.",
                 "parameters": [
                     {
                         "name": "group",
@@ -56234,6 +56238,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expusergroup.rolesOf",
                 "x-graphql-field": "Query.servicesExpusergroupRolesOf",
                 "x-exponential-scope": "read"
@@ -61097,6 +61102,457 @@
                 "x-exponential-operation": "urlaliases.wildcards.remove",
                 "x-graphql-field": "Mutation.urlaliasesWildcardsRemove",
                 "x-exponential-scope": "edit"
+            }
+        },
+        "/users": {
+            "get": {
+                "operationId": "usersList",
+                "tags": [
+                    "users"
+                ],
+                "summary": "The user accounts as the page Check user accounts lists them: filter, search, order and paging; state, last sign-in, groups and roles.",
+                "parameters": [
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "enabled",
+                                "disabled",
+                                "unactivated",
+                                "locked",
+                                "never",
+                                "inactive",
+                                "orphaned",
+                                "duplicate_login",
+                                "duplicate_email"
+                            ],
+                            "default": "all",
+                            "description": "duplicate_email only with role/assign; inactive uses days."
+                        },
+                        "description": "duplicate_email only with role/assign; inactive uses days."
+                    },
+                    {
+                        "name": "days",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 36500,
+                            "default": 180,
+                            "description": "inactive: not seen for this many days."
+                        },
+                        "description": "inactive: not seen for this many days."
+                    },
+                    {
+                        "name": "groupNodeId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Only accounts placed below this group node."
+                        },
+                        "description": "Only accounts placed below this group node."
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "description": "Text the login or name contains (also the address with role/assign)."
+                        },
+                        "description": "Text the login or name contains (also the address with role/assign)."
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "login",
+                                "email",
+                                "lastLogin",
+                                "loginCount",
+                                "id"
+                            ],
+                            "default": "name",
+                            "description": "email only with role/assign."
+                        },
+                        "description": "email only with role/assign."
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ],
+                            "default": "asc"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The user accounts as the page Check user accounts lists them: filter, search, order and paging; state, last sign-in, groups and roles.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsersList"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "503": {
+                        "description": "A problem: unavailable.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "unavailable"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-exponential-operation": "users.list",
+                "x-graphql-field": "Query.usersList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/users/groups": {
+            "get": {
+                "operationId": "usersGroups",
+                "tags": [
+                    "users"
+                ],
+                "summary": "The user groups below the users root, in tree order, with their members, subgroups and the roles assigned to each.",
+                "responses": {
+                    "200": {
+                        "description": "The user groups below the users root, in tree order, with their members, subgroups and the roles assigned to each.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsersGroups"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "503": {
+                        "description": "A problem: unavailable.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "unavailable"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-exponential-operation": "users.groups",
+                "x-graphql-field": "Query.usersGroups",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/users/{id}": {
+            "get": {
+                "operationId": "usersGet",
+                "tags": [
+                    "users"
+                ],
+                "summary": "One account: its state, sign-ins, groups, every role assignment with its limitation, and the profile fields the field rule lets through.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "The content object id of the account."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One account: its state, sign-ins, groups, every role assignment with its limitation, and the profile fields the field rule lets through.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UsersUser"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "503": {
+                        "description": "A problem: unavailable.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "unavailable"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-exponential-operation": "users.get",
+                "x-graphql-field": "Query.usersGet",
+                "x-exponential-scope": "read"
             }
         },
         "/version": {
@@ -73959,6 +74415,541 @@
                     }
                 }
             },
+            "UsersField": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "name",
+                    "datatype",
+                    "value"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "datatype": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "UsersGroup": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "objectId",
+                    "name",
+                    "parentNodeId",
+                    "depth",
+                    "memberCount",
+                    "subgroupCount",
+                    "roles"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "parentNodeId": {
+                        "type": "integer"
+                    },
+                    "depth": {
+                        "type": "integer",
+                        "description": "Below the users root: 1 for its direct groups."
+                    },
+                    "memberCount": {
+                        "type": "integer",
+                        "description": "Accounts placed directly in the group."
+                    },
+                    "subgroupCount": {
+                        "type": "integer"
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UsersGroupRole"
+                        },
+                        "description": "Roles assigned to the group itself."
+                    }
+                }
+            },
+            "UsersGroupRef": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "name"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "UsersGroupRole": {
+                "type": "object",
+                "required": [
+                    "roleId",
+                    "name",
+                    "limitation"
+                ],
+                "properties": {
+                    "roleId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "limitation": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/UsersLimitation"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            },
+            "UsersGroups": {
+                "type": "object",
+                "required": [
+                    "rootNodeId",
+                    "items"
+                ],
+                "properties": {
+                    "rootNodeId": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UsersGroup"
+                        }
+                    }
+                }
+            },
+            "UsersLimitation": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "value"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string",
+                        "description": "Subtree or Section."
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                }
+            },
+            "UsersList": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "emailShown",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "emailShown": {
+                        "type": "boolean",
+                        "description": "The requester sees e-mail addresses (role/assign)."
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UsersSummary"
+                        }
+                    }
+                }
+            },
+            "UsersRoleAssignment": {
+                "type": "object",
+                "required": [
+                    "roleId",
+                    "name",
+                    "via",
+                    "groupId",
+                    "groupName",
+                    "limitation"
+                ],
+                "properties": {
+                    "roleId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "via": {
+                        "type": "string",
+                        "enum": [
+                            "user",
+                            "group"
+                        ],
+                        "description": "Assigned to the account itself or to a group above it."
+                    },
+                    "groupId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The content object id of that group."
+                    },
+                    "groupName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "limitation": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/UsersLimitation"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            },
+            "UsersSummary": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "login",
+                    "email",
+                    "name",
+                    "states",
+                    "enabled",
+                    "unactivated",
+                    "locked",
+                    "failedLoginAttempts",
+                    "loginCount",
+                    "lastLogin",
+                    "idleDays",
+                    "object",
+                    "mainNodeId",
+                    "groups",
+                    "roles",
+                    "sharedLogin",
+                    "sharedEmail"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "The content object id of the account."
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Only for a requester who may assign roles (role/assign); null otherwise."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "states": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "disabled",
+                                "unactivated",
+                                "locked",
+                                "no_object",
+                                "draft_only",
+                                "no_location",
+                                "never"
+                            ]
+                        },
+                        "description": "The most pressing first; active when none applies."
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "unactivated": {
+                        "type": "boolean",
+                        "description": "Disabled and still waiting for its activation."
+                    },
+                    "locked": {
+                        "type": "boolean",
+                        "description": "More failed sign-ins than [UserSettings] MaxNumberOfFailedLogin allows."
+                    },
+                    "failedLoginAttempts": {
+                        "type": "integer"
+                    },
+                    "loginCount": {
+                        "type": "integer"
+                    },
+                    "lastLogin": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "The last sign-in or the last request after a longer pause; null: never."
+                    },
+                    "idleDays": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Whole days since lastLogin; null: never."
+                    },
+                    "object": {
+                        "type": "string",
+                        "enum": [
+                            "published",
+                            "draft",
+                            "none"
+                        ],
+                        "description": "The state of the account's content object."
+                    },
+                    "mainNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UsersGroupRef"
+                        },
+                        "description": "The parents of its locations."
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The names of the roles assigned to it or to a group above it."
+                    },
+                    "sharedLogin": {
+                        "type": "integer",
+                        "description": "How many listed accounts have this login, in any case (1: only this one)."
+                    },
+                    "sharedEmail": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "How many listed accounts have this address (1: only this one); null without role/assign."
+                    }
+                }
+            },
+            "UsersUser": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "login",
+                    "email",
+                    "name",
+                    "states",
+                    "enabled",
+                    "unactivated",
+                    "locked",
+                    "failedLoginAttempts",
+                    "loginCount",
+                    "lastLogin",
+                    "idleDays",
+                    "object",
+                    "mainNodeId",
+                    "groups",
+                    "roles",
+                    "sharedLogin",
+                    "sharedEmail",
+                    "maxLogin",
+                    "created",
+                    "modified",
+                    "roleAssignments",
+                    "fields"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "The content object id of the account."
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Only for a requester who may assign roles (role/assign); null otherwise."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "states": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "disabled",
+                                "unactivated",
+                                "locked",
+                                "no_object",
+                                "draft_only",
+                                "no_location",
+                                "never"
+                            ]
+                        },
+                        "description": "The most pressing first; active when none applies."
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "unactivated": {
+                        "type": "boolean",
+                        "description": "Disabled and still waiting for its activation."
+                    },
+                    "locked": {
+                        "type": "boolean",
+                        "description": "More failed sign-ins than [UserSettings] MaxNumberOfFailedLogin allows."
+                    },
+                    "failedLoginAttempts": {
+                        "type": "integer"
+                    },
+                    "loginCount": {
+                        "type": "integer"
+                    },
+                    "lastLogin": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "The last sign-in or the last request after a longer pause; null: never."
+                    },
+                    "idleDays": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Whole days since lastLogin; null: never."
+                    },
+                    "object": {
+                        "type": "string",
+                        "enum": [
+                            "published",
+                            "draft",
+                            "none"
+                        ],
+                        "description": "The state of the account's content object."
+                    },
+                    "mainNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UsersGroupRef"
+                        },
+                        "description": "The parents of its locations."
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The names of the roles assigned to it or to a group above it."
+                    },
+                    "sharedLogin": {
+                        "type": "integer",
+                        "description": "How many listed accounts have this login, in any case (1: only this one)."
+                    },
+                    "sharedEmail": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "How many listed accounts have this address (1: only this one); null without role/assign."
+                    },
+                    "maxLogin": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Simultaneous sign-ins allowed; null: no limit."
+                    },
+                    "created": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "modified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "roleAssignments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UsersRoleAssignment"
+                        }
+                    },
+                    "fields": {
+                        "oneOf": [
+                            {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/UsersField"
+                                }
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The profile fields the field rule of the API lets through; null when the requester may not read the object."
+                    }
+                }
+            },
             "Version": {
                 "type": "object",
                 "description": "The contract: versions and hashes, to detect drift.",
@@ -74973,5 +75964,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "4f164599264c"
+    "x-exponential-operations-hash": "6a2fd74595e0"
 }
