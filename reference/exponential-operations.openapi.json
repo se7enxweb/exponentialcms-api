@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+010352bf75b2",
+        "version": "1.0.0+5332b41a5142",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "010352bf75b2"
+        "x-exponential-schema-hash": "5332b41a5142"
     },
     "security": [
         {},
@@ -76,6 +76,10 @@
         {
             "name": "events",
             "description": "The event journal as a paged feed: what changed after a cursor, as the requester may read it."
+        },
+        {
+            "name": "feeds",
+            "description": "The RSS exports of the installation as JSON Feed 1.1."
         },
         {
             "name": "forms",
@@ -4236,6 +4240,111 @@
                 },
                 "x-exponential-operation": "events.kinds",
                 "x-graphql-field": "Query.eventsKinds",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/feeds/feeds": {
+            "get": {
+                "operationId": "feedsList",
+                "tags": [
+                    "feeds"
+                ],
+                "summary": "The active feeds with their public address.",
+                "responses": {
+                    "200": {
+                        "description": "The active feeds with their public address.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedsFeeds"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "feeds.list",
+                "x-graphql-field": "Query.feedsList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/feeds/feeds/{name}": {
+            "get": {
+                "operationId": "feedsItems",
+                "tags": [
+                    "feeds"
+                ],
+                "summary": "One feed as JSON Feed 1.1, the same items as its public address.",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.\\-]{1,200}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One feed as JSON Feed 1.1, the same items as its public address.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FeedsJsonFeed"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "feeds.items",
+                "x-graphql-field": "Query.feedsItems",
                 "x-exponential-scope": "read"
             }
         },
@@ -63758,6 +63867,160 @@
                     }
                 }
             },
+            "FeedsAuthor": {
+                "type": "object",
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "FeedsFeed": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "title",
+                    "description",
+                    "format",
+                    "url"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "The access URL part: rss/feed/<name>."
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string",
+                        "description": "The format of the public address: 1.0, 2.0, ATOM, ITUNES or OPML."
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "The public address of the feed in its own format."
+                    }
+                }
+            },
+            "FeedsFeeds": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FeedsFeed"
+                        }
+                    }
+                }
+            },
+            "FeedsItem": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "url",
+                    "title",
+                    "content_html",
+                    "summary",
+                    "date_published",
+                    "date_modified",
+                    "authors"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "content_html": {
+                        "type": "string",
+                        "description": "The item's text as the feed carries it."
+                    },
+                    "summary": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "date_published": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "date_modified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "authors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FeedsAuthor"
+                        }
+                    }
+                }
+            },
+            "FeedsJsonFeed": {
+                "type": "object",
+                "required": [
+                    "version",
+                    "title",
+                    "home_page_url",
+                    "feed_url",
+                    "description",
+                    "items"
+                ],
+                "description": "JSON Feed 1.1.",
+                "properties": {
+                    "version": {
+                        "type": "string",
+                        "enum": [
+                            "https://jsonfeed.org/version/1.1"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "home_page_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "feed_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FeedsItem"
+                        }
+                    }
+                }
+            },
             "FormsChoice": {
                 "type": "object",
                 "required": [
@@ -68336,5 +68599,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "1e7733d69ccb"
+    "x-exponential-operations-hash": "1d7c375b5fd0"
 }
