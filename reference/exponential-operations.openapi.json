@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+2f4a2749c1c7",
+        "version": "1.0.0+435735847c5b",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "2f4a2749c1c7"
+        "x-exponential-schema-hash": "435735847c5b"
     },
     "security": [
         {},
@@ -68802,5 +68802,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "b2195f7e147e"
+    "x-exponential-operations-hash": "6cf3b1ff0747"
 }
