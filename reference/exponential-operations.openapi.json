@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+5332b41a5142",
+        "version": "1.0.0+2a9c1f5d4919",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "5332b41a5142"
+        "x-exponential-schema-hash": "2a9c1f5d4919"
     },
     "security": [
         {},
@@ -104,6 +104,10 @@
         {
             "name": "media",
             "description": "Images and files for front ends: the alias catalogue, srcset and focal point of an image, file metadata."
+        },
+        {
+            "name": "migration",
+            "description": "The state of the migrations of the installation: status, migrations and runs (read only)."
         },
         {
             "name": "navigation",
@@ -5794,6 +5798,281 @@
                 },
                 "x-exponential-operation": "media.image",
                 "x-graphql-field": "Query.mediaImage",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/migration": {
+            "get": {
+                "operationId": "migrations",
+                "tags": [
+                    "migration"
+                ],
+                "summary": "The migrations found for the environment, the upgrade steps of the kernel first, with their state (policy migration/read).",
+                "parameters": [
+                    {
+                        "name": "state",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "description": "Only those in this state: done, pending, not-needed, failed, unknown."
+                        },
+                        "description": "Only those in this state: done, pending, not-needed, failed, unknown."
+                    },
+                    {
+                        "name": "source",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "description": "Only those of this source: kernel, site, or an extension."
+                        },
+                        "description": "Only those of this source: kernel, site, or an extension."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The migrations found for the environment, the upgrade steps of the kernel first, with their state (policy migration/read).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Migration"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "migration.list",
+                "x-graphql-field": "Query.migrations",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/migration/runs": {
+            "get": {
+                "operationId": "migrationRuns",
+                "tags": [
+                    "migration"
+                ],
+                "summary": "The latest runs of migrations, newest first (policy migration/read).",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "default": 20,
+                            "description": "At most this many (1 to 100)."
+                        },
+                        "description": "At most this many (1 to 100)."
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The latest runs of migrations, newest first (policy migration/read).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MigrationRun"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "migration.runs",
+                "x-graphql-field": "Query.migrationRuns",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/migration/runs/{id}": {
+            "get": {
+                "operationId": "migrationRun",
+                "tags": [
+                    "migration"
+                ],
+                "summary": "One run of migrations and the migrations it wrote (policy migration/read; null without it or when there is no such run).",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "The id of the run."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One run of migrations and the migrations it wrote (policy migration/read; null without it or when there is no such run).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/MigrationRun"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "migration.run",
+                "x-graphql-field": "Query.migrationRun",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/migration/status": {
+            "get": {
+                "operationId": "migrationStatus",
+                "tags": [
+                    "migration"
+                ],
+                "summary": "The state of the migrations of the installation (policy migration/read; null without it).",
+                "responses": {
+                    "200": {
+                        "description": "The state of the migrations of the installation (policy migration/read; null without it).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/MigrationStatus"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "migration.status",
+                "x-graphql-field": "Query.migrationStatus",
                 "x-exponential-scope": "read"
             }
         },
@@ -65503,6 +65782,311 @@
                     }
                 }
             },
+            "Migration": {
+                "type": "object",
+                "description": "A migration (or an upgrade step of the kernel) and its state.",
+                "required": [
+                    "id",
+                    "source",
+                    "description",
+                    "stage",
+                    "file",
+                    "state",
+                    "detail",
+                    "changed",
+                    "runId",
+                    "finishedAt"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "description": "kernel, site, or the extension it comes from."
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "stage": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "file": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The file, relative to the root of the installation."
+                    },
+                    "state": {
+                        "type": "string",
+                        "description": "done, pending, not-needed, failed or unknown."
+                    },
+                    "detail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed": {
+                        "type": "boolean",
+                        "description": "The file changed after it was applied."
+                    },
+                    "runId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The run that recorded it last."
+                    },
+                    "finishedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "When that run finished it (ISO 8601)."
+                    }
+                }
+            },
+            "MigrationRun": {
+                "type": "object",
+                "description": "A run of migrations (or a rollback).",
+                "required": [
+                    "id",
+                    "state",
+                    "startedAt",
+                    "finishedAt",
+                    "runBy",
+                    "environment",
+                    "captionBefore",
+                    "captionAfter",
+                    "commitId",
+                    "tagName",
+                    "pushState",
+                    "message",
+                    "migrations"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "startedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "finishedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "runBy": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Who ran it: cli or web, and the system user."
+                    },
+                    "environment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "captionBefore": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The caption taken before the run."
+                    },
+                    "captionAfter": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "commitId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tagName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pushState": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "migrations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MigrationRunEntry"
+                        },
+                        "description": "The migrations the run wrote (only when one run is asked for: migrationRun)."
+                    }
+                }
+            },
+            "MigrationRunEntry": {
+                "type": "object",
+                "description": "A migration as a run recorded it.",
+                "required": [
+                    "id",
+                    "source",
+                    "state",
+                    "file",
+                    "startedAt",
+                    "finishedAt",
+                    "durationMs",
+                    "runBy",
+                    "engine",
+                    "message"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "file": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "startedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "finishedAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "durationMs": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "runBy": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "engine": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "MigrationStatus": {
+                "type": "object",
+                "description": "The state of the migrations of the installation, as ./console exp:migration:status tells it.",
+                "required": [
+                    "pending",
+                    "failed",
+                    "orphans",
+                    "total",
+                    "ready",
+                    "environment",
+                    "engine",
+                    "lock",
+                    "warnings",
+                    "errors"
+                ],
+                "properties": {
+                    "pending": {
+                        "type": "integer",
+                        "description": "Migrations that wait to be applied."
+                    },
+                    "failed": {
+                        "type": "integer"
+                    },
+                    "orphans": {
+                        "type": "integer",
+                        "description": "Records whose migration file is gone."
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "ready": {
+                        "type": "boolean",
+                        "description": "The tables of the migrations exist."
+                    },
+                    "environment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "engine": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The database engine: mysql, postgresql, sqlite, oracle, mongodb."
+                    },
+                    "lock": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Who holds the lock of the installation (empty: nobody)."
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
             "NavigationBreadcrumb": {
                 "type": "object",
                 "required": [
@@ -68599,5 +69183,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "1d7c375b5fd0"
+    "x-exponential-operations-hash": "008f407e7cb4"
 }
