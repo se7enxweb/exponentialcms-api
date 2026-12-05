@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+72f05b899fe3",
+        "version": "1.0.0+343f8f6e90c9",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "72f05b899fe3"
+        "x-exponential-schema-hash": "343f8f6e90c9"
     },
     "security": [
         {},
@@ -72,6 +72,10 @@
         {
             "name": "community",
             "description": "Comments, reviews with stars, and poll results."
+        },
+        {
+            "name": "contentclasses",
+            "description": "The content class definitions, read only: groups, patterns, default sort, translations, object counts and every attribute definition."
         },
         {
             "name": "editorial",
@@ -5129,6 +5133,382 @@
                         "$ref": "#/components/responses/NotFound"
                     }
                 }
+            }
+        },
+        "/contentclasses": {
+            "get": {
+                "operationId": "contentclassesList",
+                "tags": [
+                    "contentclasses"
+                ],
+                "summary": "The defined content classes by name: ids, groups, object counts, whether the content API serves them.",
+                "parameters": [
+                    {
+                        "name": "groupId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Only the classes of this group."
+                        },
+                        "description": "Only the classes of this group."
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "description": "Text the name or identifier contains."
+                        },
+                        "description": "Text the name or identifier contains."
+                    },
+                    {
+                        "name": "remoteId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "description": "Only the class with this remote id."
+                        },
+                        "description": "Only the class with this remote id."
+                    },
+                    {
+                        "name": "container",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "description": "Only containers (true) or only the others (false)."
+                        },
+                        "description": "Only containers (true) or only the others (false)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The defined content classes by name: ids, groups, object counts, whether the content API serves them.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContentclassesList"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "contentclasses.list",
+                "x-graphql-field": "Query.contentclassesList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/contentclasses/datatypes": {
+            "get": {
+                "operationId": "contentclassesDatatypes",
+                "tags": [
+                    "contentclasses"
+                ],
+                "summary": "The datatypes a class attribute can have here (content.ini AvailableDataTypes[]), with what each supports and how often it is used.",
+                "responses": {
+                    "200": {
+                        "description": "The datatypes a class attribute can have here (content.ini AvailableDataTypes[]), with what each supports and how often it is used.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContentclassesDatatypes"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "contentclasses.datatypes",
+                "x-graphql-field": "Query.contentclassesDatatypes",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/contentclasses/groups": {
+            "get": {
+                "operationId": "contentclassesGroups",
+                "tags": [
+                    "contentclasses"
+                ],
+                "summary": "The class groups by name, with how many classes each has.",
+                "responses": {
+                    "200": {
+                        "description": "The class groups by name, with how many classes each has.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContentclassesGroups"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "contentclasses.groups",
+                "x-graphql-field": "Query.contentclassesGroups",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/contentclasses/{id}": {
+            "get": {
+                "operationId": "contentclassesGet",
+                "tags": [
+                    "contentclasses"
+                ],
+                "summary": "One class with its patterns, default sort, translations, groups, a draft in the class editor and every attribute definition.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One class with its patterns, default sort, translations, groups, a draft in the class editor and every attribute definition.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContentclassesClass"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "contentclasses.get",
+                "x-graphql-field": "Query.contentclassesGet",
+                "x-exponential-scope": "read"
             }
         },
         "/editorial/approvals/{itemId}/approve": {
@@ -15205,7 +15585,7 @@
                     "services"
                 ],
                 "summary": "One class attribute by class and identifier.",
-                "description": "The ezjscore server function expclass::attributeByIdentifier (expClassServices).",
+                "description": "The ezjscore server function expclass::attributeByIdentifier (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -15271,6 +15651,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.attributeByIdentifier",
                 "x-graphql-field": "Query.servicesExpclassAttributeByIdentifier",
                 "x-exponential-scope": "read"
@@ -15283,7 +15664,7 @@
                     "services"
                 ],
                 "summary": "The attributes of a class in order.",
-                "description": "The ezjscore server function expclass::attributes (expClassServices).",
+                "description": "The ezjscore server function expclass::attributes (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -15341,6 +15722,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.attributes",
                 "x-graphql-field": "Query.servicesExpclassAttributes",
                 "x-exponential-scope": "read"
@@ -15413,7 +15795,7 @@
                     "services"
                 ],
                 "summary": "The information collector attributes of a class.",
-                "description": "The ezjscore server function expclass::collectorAttributes (expClassServices).",
+                "description": "The ezjscore server function expclass::collectorAttributes (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -15471,6 +15853,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.collectorAttributes",
                 "x-graphql-field": "Query.servicesExpclassCollectorAttributes",
                 "x-exponential-scope": "read"
@@ -15483,7 +15866,7 @@
                     "services"
                 ],
                 "summary": "Classes that are containers.",
-                "description": "The ezjscore server function expclass::containers (expClassServices).",
+                "description": "The ezjscore server function expclass::containers (expClassServices). Deprecated: Use the operation contentclasses.list instead.",
                 "responses": {
                     "200": {
                         "description": "Classes that are containers.",
@@ -15531,6 +15914,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.containers",
                 "x-graphql-field": "Query.servicesExpclassContainers",
                 "x-exponential-scope": "read"
@@ -15543,7 +15927,7 @@
                     "services"
                 ],
                 "summary": "Number of classes.",
-                "description": "The ezjscore server function expclass::count (expClassServices).",
+                "description": "The ezjscore server function expclass::count (expClassServices). Deprecated: Use the operation contentclasses.list instead.",
                 "responses": {
                     "200": {
                         "description": "Number of classes.",
@@ -15591,6 +15975,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.count",
                 "x-graphql-field": "Query.servicesExpclassCount",
                 "x-exponential-scope": "read"
@@ -15603,7 +15988,7 @@
                     "services"
                 ],
                 "summary": "The datatypes available for class attributes.",
-                "description": "The ezjscore server function expclass::dataTypes (expClassServices).",
+                "description": "The ezjscore server function expclass::dataTypes (expClassServices). Deprecated: Use the operation contentclasses.datatypes instead.",
                 "responses": {
                     "200": {
                         "description": "The datatypes available for class attributes.",
@@ -15651,6 +16036,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.dataTypes",
                 "x-graphql-field": "Query.servicesExpclassDataTypes",
                 "x-exponential-scope": "read"
@@ -15793,7 +16179,7 @@
                     "services"
                 ],
                 "summary": "A class with its attributes and groups (id or identifier).",
-                "description": "The ezjscore server function expclass::get (expClassServices).",
+                "description": "The ezjscore server function expclass::get (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -15851,6 +16237,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.get",
                 "x-graphql-field": "Query.servicesExpclassGet",
                 "x-exponential-scope": "read"
@@ -15863,7 +16250,7 @@
                     "services"
                 ],
                 "summary": "A class by its remote id.",
-                "description": "The ezjscore server function expclass::getByRemoteId (expClassServices).",
+                "description": "The ezjscore server function expclass::getByRemoteId (expClassServices). Deprecated: Use the operation contentclasses.list instead.",
                 "parameters": [
                     {
                         "name": "remoteId",
@@ -15921,6 +16308,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.getByRemoteId",
                 "x-graphql-field": "Query.servicesExpclassGetByRemoteId",
                 "x-exponential-scope": "read"
@@ -15933,7 +16321,7 @@
                     "services"
                 ],
                 "summary": "The groups a class is in.",
-                "description": "The ezjscore server function expclass::groups (expClassServices).",
+                "description": "The ezjscore server function expclass::groups (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -15991,6 +16379,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.groups",
                 "x-graphql-field": "Query.servicesExpclassGroups",
                 "x-exponential-scope": "read"
@@ -16063,7 +16452,7 @@
                     "services"
                 ],
                 "summary": "Languages a class has names in.",
-                "description": "The ezjscore server function expclass::languages (expClassServices).",
+                "description": "The ezjscore server function expclass::languages (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -16121,6 +16510,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.languages",
                 "x-graphql-field": "Query.servicesExpclassLanguages",
                 "x-exponential-scope": "read"
@@ -16133,7 +16523,7 @@
                     "services"
                 ],
                 "summary": "Content classes, optionally of one group.",
-                "description": "The ezjscore server function expclass::list (expClassServices).",
+                "description": "The ezjscore server function expclass::list (expClassServices). Deprecated: Use the operation contentclasses.list instead.",
                 "parameters": [
                     {
                         "name": "groupId",
@@ -16207,6 +16597,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.list",
                 "x-graphql-field": "Query.servicesExpclassList",
                 "x-exponential-scope": "read"
@@ -16219,7 +16610,7 @@
                     "services"
                 ],
                 "summary": "The name of a class in every language.",
-                "description": "The ezjscore server function expclass::names (expClassServices).",
+                "description": "The ezjscore server function expclass::names (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -16277,6 +16668,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.names",
                 "x-graphql-field": "Query.servicesExpclassNames",
                 "x-exponential-scope": "read"
@@ -16289,7 +16681,7 @@
                     "services"
                 ],
                 "summary": "Number of objects of a class.",
-                "description": "The ezjscore server function expclass::objectCount (expClassServices).",
+                "description": "The ezjscore server function expclass::objectCount (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -16347,6 +16739,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.objectCount",
                 "x-graphql-field": "Query.servicesExpclassObjectCount",
                 "x-exponential-scope": "read"
@@ -16359,7 +16752,7 @@
                     "services"
                 ],
                 "summary": "Object name and URL alias patterns of a class.",
-                "description": "The ezjscore server function expclass::patterns (expClassServices).",
+                "description": "The ezjscore server function expclass::patterns (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -16417,6 +16810,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.patterns",
                 "x-graphql-field": "Query.servicesExpclassPatterns",
                 "x-exponential-scope": "read"
@@ -16499,7 +16893,7 @@
                     "services"
                 ],
                 "summary": "The required attributes of a class.",
-                "description": "The ezjscore server function expclass::requiredAttributes (expClassServices).",
+                "description": "The ezjscore server function expclass::requiredAttributes (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -16557,6 +16951,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.requiredAttributes",
                 "x-graphql-field": "Query.servicesExpclassRequiredAttributes",
                 "x-exponential-scope": "read"
@@ -16569,7 +16964,7 @@
                     "services"
                 ],
                 "summary": "Classes whose name or identifier contains a text.",
-                "description": "The ezjscore server function expclass::search (expClassServices).",
+                "description": "The ezjscore server function expclass::search (expClassServices). Deprecated: Use the operation contentclasses.list instead.",
                 "parameters": [
                     {
                         "name": "text",
@@ -16643,6 +17038,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.search",
                 "x-graphql-field": "Query.servicesExpclassSearch",
                 "x-exponential-scope": "read"
@@ -16655,7 +17051,7 @@
                     "services"
                 ],
                 "summary": "The searchable attributes of a class.",
-                "description": "The ezjscore server function expclass::searchableAttributes (expClassServices).",
+                "description": "The ezjscore server function expclass::searchableAttributes (expClassServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -16713,6 +17109,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.searchableAttributes",
                 "x-graphql-field": "Query.servicesExpclassSearchableAttributes",
                 "x-exponential-scope": "read"
@@ -16785,7 +17182,7 @@
                     "services"
                 ],
                 "summary": "Classes with their object counts, most used first.",
-                "description": "The ezjscore server function expclass::usage (expClassServices).",
+                "description": "The ezjscore server function expclass::usage (expClassServices). Deprecated: Use the operation contentclasses.list instead.",
                 "parameters": [
                     {
                         "name": "limit",
@@ -16851,6 +17248,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclass.usage",
                 "x-graphql-field": "Query.servicesExpclassUsage",
                 "x-exponential-scope": "read"
@@ -16863,7 +17261,7 @@
                     "services"
                 ],
                 "summary": "Number of classes in a group.",
-                "description": "The ezjscore server function expclassgroup::classCount (expClassGroupServices).",
+                "description": "The ezjscore server function expclassgroup::classCount (expClassGroupServices). Deprecated: Use the operation contentclasses.groups instead.",
                 "parameters": [
                     {
                         "name": "groupId",
@@ -16921,6 +17319,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclassgroup.classCount",
                 "x-graphql-field": "Query.servicesExpclassgroupClassCount",
                 "x-exponential-scope": "read"
@@ -16933,7 +17332,7 @@
                     "services"
                 ],
                 "summary": "The classes in a group.",
-                "description": "The ezjscore server function expclassgroup::classes (expClassGroupServices).",
+                "description": "The ezjscore server function expclassgroup::classes (expClassGroupServices). Deprecated: Use the operation contentclasses.list instead.",
                 "parameters": [
                     {
                         "name": "groupId",
@@ -17007,6 +17406,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclassgroup.classes",
                 "x-graphql-field": "Query.servicesExpclassgroupClasses",
                 "x-exponential-scope": "read"
@@ -17019,7 +17419,7 @@
                     "services"
                 ],
                 "summary": "Number of class groups.",
-                "description": "The ezjscore server function expclassgroup::count (expClassGroupServices).",
+                "description": "The ezjscore server function expclassgroup::count (expClassGroupServices). Deprecated: Use the operation contentclasses.groups instead.",
                 "responses": {
                     "200": {
                         "description": "Number of class groups.",
@@ -17067,6 +17467,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclassgroup.count",
                 "x-graphql-field": "Query.servicesExpclassgroupCount",
                 "x-exponential-scope": "read"
@@ -17079,7 +17480,7 @@
                     "services"
                 ],
                 "summary": "A class group.",
-                "description": "The ezjscore server function expclassgroup::get (expClassGroupServices).",
+                "description": "The ezjscore server function expclassgroup::get (expClassGroupServices). Deprecated: Use the operation contentclasses.groups instead.",
                 "parameters": [
                     {
                         "name": "groupId",
@@ -17137,6 +17538,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclassgroup.get",
                 "x-graphql-field": "Query.servicesExpclassgroupGet",
                 "x-exponential-scope": "read"
@@ -17149,7 +17551,7 @@
                     "services"
                 ],
                 "summary": "A class group by name.",
-                "description": "The ezjscore server function expclassgroup::getByName (expClassGroupServices).",
+                "description": "The ezjscore server function expclassgroup::getByName (expClassGroupServices). Deprecated: Use the operation contentclasses.groups instead.",
                 "parameters": [
                     {
                         "name": "name",
@@ -17207,6 +17609,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclassgroup.getByName",
                 "x-graphql-field": "Query.servicesExpclassgroupGetByName",
                 "x-exponential-scope": "read"
@@ -17289,7 +17692,7 @@
                     "services"
                 ],
                 "summary": "All class groups with their class counts.",
-                "description": "The ezjscore server function expclassgroup::list (expClassGroupServices).",
+                "description": "The ezjscore server function expclassgroup::list (expClassGroupServices). Deprecated: Use the operation contentclasses.groups instead.",
                 "parameters": [
                     {
                         "name": "limit",
@@ -17355,6 +17758,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclassgroup.list",
                 "x-graphql-field": "Query.servicesExpclassgroupList",
                 "x-exponential-scope": "read"
@@ -17367,7 +17771,7 @@
                     "services"
                 ],
                 "summary": "The groups a class is in.",
-                "description": "The ezjscore server function expclassgroup::ofClass (expClassGroupServices).",
+                "description": "The ezjscore server function expclassgroup::ofClass (expClassGroupServices). Deprecated: Use the operation contentclasses.get instead.",
                 "parameters": [
                     {
                         "name": "class",
@@ -17425,6 +17829,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 },
+                "deprecated": true,
                 "x-exponential-operation": "services.expclassgroup.ofClass",
                 "x-graphql-field": "Query.servicesExpclassgroupOfClass",
                 "x-exponential-scope": "read"
@@ -65662,6 +66067,452 @@
                     }
                 }
             },
+            "ContentclassesAttribute": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "identifier",
+                    "datatype",
+                    "name",
+                    "names",
+                    "description",
+                    "descriptions",
+                    "placement",
+                    "category",
+                    "required",
+                    "searchable",
+                    "translatable",
+                    "informationCollector",
+                    "inApi"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "datatype": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "names": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Language code => text; only the languages that have one."
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "descriptions": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Language code => text; only the languages that have one."
+                    },
+                    "placement": {
+                        "type": "integer",
+                        "description": "The order in the edit form."
+                    },
+                    "category": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The edit form tab (content.ini [ClassAttributeSettings]); null: the default."
+                    },
+                    "required": {
+                        "type": "boolean"
+                    },
+                    "searchable": {
+                        "type": "boolean"
+                    },
+                    "translatable": {
+                        "type": "boolean"
+                    },
+                    "informationCollector": {
+                        "type": "boolean"
+                    },
+                    "inApi": {
+                        "type": "boolean",
+                        "description": "The content API serves the field (not in HiddenFieldList[] or HiddenDatatypeList[], the class in the API)."
+                    }
+                }
+            },
+            "ContentclassesClass": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "identifier",
+                    "remoteId",
+                    "name",
+                    "names",
+                    "description",
+                    "descriptions",
+                    "groups",
+                    "container",
+                    "alwaysAvailable",
+                    "initialLanguage",
+                    "objectNamePattern",
+                    "urlAliasPattern",
+                    "sortField",
+                    "sortOrder",
+                    "objectCount",
+                    "inApi",
+                    "creatorId",
+                    "modifierId",
+                    "created",
+                    "modified",
+                    "draft",
+                    "attributes"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "remoteId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "names": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Language code => text; only the languages that have one."
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "descriptions": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Language code => text; only the languages that have one."
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContentclassesGroupRef"
+                        }
+                    },
+                    "container": {
+                        "type": "boolean"
+                    },
+                    "alwaysAvailable": {
+                        "type": "boolean"
+                    },
+                    "initialLanguage": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "objectNamePattern": {
+                        "type": "string",
+                        "description": "As stored, e.g. <short_title|title>."
+                    },
+                    "urlAliasPattern": {
+                        "type": "string",
+                        "description": "As stored; empty: the object name pattern."
+                    },
+                    "sortField": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "path",
+                            "published",
+                            "modified",
+                            "section",
+                            "depth",
+                            "class_identifier",
+                            "class_name",
+                            "priority",
+                            "name",
+                            "modified_subnode",
+                            "node_id",
+                            "contentobject_id",
+                            "is_invisible",
+                            null
+                        ],
+                        "description": "The default sort of the children of a new node; null: a number this installation does not know."
+                    },
+                    "sortOrder": {
+                        "type": "string",
+                        "enum": [
+                            "asc",
+                            "desc"
+                        ]
+                    },
+                    "objectCount": {
+                        "type": "integer"
+                    },
+                    "inApi": {
+                        "type": "boolean"
+                    },
+                    "creatorId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "modifierId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "modified": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "draft": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ContentclassesDraft"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "attributes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContentclassesAttribute"
+                        }
+                    }
+                }
+            },
+            "ContentclassesDatatype": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "name",
+                    "translatable",
+                    "searchable",
+                    "informationCollector",
+                    "inUse"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "translatable": {
+                        "type": "boolean"
+                    },
+                    "searchable": {
+                        "type": "boolean",
+                        "description": "The datatype can be indexed by the search engine."
+                    },
+                    "informationCollector": {
+                        "type": "boolean"
+                    },
+                    "inUse": {
+                        "type": "integer",
+                        "description": "Attributes of defined classes that have the datatype."
+                    }
+                }
+            },
+            "ContentclassesDatatypes": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContentclassesDatatype"
+                        }
+                    }
+                }
+            },
+            "ContentclassesDraft": {
+                "type": "object",
+                "required": [
+                    "modifierId",
+                    "modified"
+                ],
+                "description": "A class draft someone is editing in the class editor.",
+                "properties": {
+                    "modifierId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "modified": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "ContentclassesGroup": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "classCount",
+                    "created",
+                    "modified"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classCount": {
+                        "type": "integer"
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "modified": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "ContentclassesGroupRef": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ContentclassesGroups": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContentclassesGroup"
+                        }
+                    }
+                }
+            },
+            "ContentclassesList": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContentclassesSummary"
+                        }
+                    }
+                }
+            },
+            "ContentclassesSummary": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "identifier",
+                    "remoteId",
+                    "name",
+                    "groups",
+                    "container",
+                    "alwaysAvailable",
+                    "attributeCount",
+                    "objectCount",
+                    "inApi",
+                    "modified"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "remoteId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "groups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContentclassesGroupRef"
+                        }
+                    },
+                    "container": {
+                        "type": "boolean"
+                    },
+                    "alwaysAvailable": {
+                        "type": "boolean"
+                    },
+                    "attributeCount": {
+                        "type": "integer"
+                    },
+                    "objectCount": {
+                        "type": "integer",
+                        "description": "Published objects of the class."
+                    },
+                    "inApi": {
+                        "type": "boolean",
+                        "description": "The content API (/api/content/v1/classes, GraphQL) serves the class."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
             "Country": {
                 "type": "object",
                 "description": "A country.",
@@ -74122,5 +74973,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "05636c2b5880"
+    "x-exponential-operations-hash": "4f164599264c"
 }
