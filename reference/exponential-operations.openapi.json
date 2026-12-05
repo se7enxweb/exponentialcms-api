@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+2417a64517df",
+        "version": "1.0.0+cc6082d4d670",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "2417a64517df"
+        "x-exponential-schema-hash": "cc6082d4d670"
     },
     "security": [
         {},
@@ -148,6 +148,10 @@
         {
             "name": "ratings",
             "description": "The star ratings of eZ Star Rating: the ratings of an object and rating it."
+        },
+        {
+            "name": "roles",
+            "description": "The roles of the installation, read only: policies with their limitations, and to whom each role is assigned."
         },
         {
             "name": "search",
@@ -11142,6 +11146,311 @@
                         "$ref": "#/components/responses/NotFound"
                     }
                 }
+            }
+        },
+        "/roles": {
+            "get": {
+                "operationId": "rolesList",
+                "tags": [
+                    "roles"
+                ],
+                "summary": "The roles, by name, with how many policies and assignments each has.",
+                "responses": {
+                    "200": {
+                        "description": "The roles, by name, with how many policies and assignments each has.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RolesList"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "roles.list",
+                "x-graphql-field": "Query.rolesList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/roles/{id}": {
+            "get": {
+                "operationId": "rolesGet",
+                "tags": [
+                    "roles"
+                ],
+                "summary": "One role with its policies and their limitations.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One role with its policies and their limitations.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RolesDetail"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "roles.get",
+                "x-graphql-field": "Query.rolesGet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/roles/{id}/assignments": {
+            "get": {
+                "operationId": "rolesAssignments",
+                "tags": [
+                    "roles"
+                ],
+                "summary": "The users and user groups a role is assigned to, with the limitation of each assignment, by name.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "description": "Text the name of the user or group contains."
+                        },
+                        "description": "Text the name of the user or group contains."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The users and user groups a role is assigned to, with the limitation of each assignment, by name.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RolesAssignments"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "roles.assignments",
+                "x-graphql-field": "Query.rolesAssignments",
+                "x-exponential-scope": "read"
             }
         },
         "/search": {
@@ -68855,6 +69164,188 @@
                     }
                 }
             },
+            "RolesAssignment": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "contentId",
+                    "name",
+                    "limitation",
+                    "limitationValue"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "contentId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The user or user group; null when it is gone."
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "limitation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Subtree or Section; null: the whole site."
+                    },
+                    "limitationValue": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "RolesAssignments": {
+                "type": "object",
+                "required": [
+                    "roleId",
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "roleId": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RolesAssignment"
+                        }
+                    }
+                }
+            },
+            "RolesDetail": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "policies",
+                    "assignmentCount"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "assignmentCount": {
+                        "type": "integer"
+                    },
+                    "policies": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RolesPolicy"
+                        }
+                    }
+                }
+            },
+            "RolesLimitation": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "values"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string",
+                        "description": "Class, Section, Subtree, Node, Owner, Language ..."
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "RolesList": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RolesRole"
+                        }
+                    }
+                }
+            },
+            "RolesPolicy": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "module",
+                    "function",
+                    "limitations"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "module": {
+                        "type": "string",
+                        "description": "* for every module."
+                    },
+                    "function": {
+                        "type": "string",
+                        "description": "* for every function."
+                    },
+                    "limitations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RolesLimitation"
+                        },
+                        "description": "Empty: no limitation."
+                    }
+                }
+            },
+            "RolesRole": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "policyCount",
+                    "assignmentCount"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "policyCount": {
+                        "type": "integer"
+                    },
+                    "assignmentCount": {
+                        "type": "integer"
+                    }
+                }
+            },
             "SearchFacet": {
                 "type": "object",
                 "required": [
@@ -71612,5 +72103,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "474807ccd1c2"
+    "x-exponential-operations-hash": "57c553d08b1b"
 }
