@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+f695e687b592",
+        "version": "1.0.0+163ebdc337a1",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "f695e687b592"
+        "x-exponential-schema-hash": "163ebdc337a1"
     },
     "security": [
         {},
@@ -12087,6 +12087,309 @@
                 },
                 "x-exponential-operation": "notifications.markRead",
                 "x-graphql-field": "Mutation.notificationsMarkRead",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/notifications/preferences": {
+            "get": {
+                "operationId": "notificationsPreferences",
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "The requester's own channels per notification type: which channels the site sends each type to and which are on.",
+                "responses": {
+                    "200": {
+                        "description": "The requester's own channels per notification type: which channels the site sends each type to and which are on.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationsPreferences"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "description": "A problem: unauthorized.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "unauthorized"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "notifications.preferences",
+                "x-graphql-field": "Query.notificationsPreferences",
+                "x-exponential-scope": "read"
+            },
+            "put": {
+                "operationId": "notificationsPreferencesSet",
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Switches a channel of a notification type on or off for the requester's own account; never the system channel, never a channel the site does not send the type to.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "type",
+                                    "channel",
+                                    "enabled"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_.]{0,99}$"
+                                    },
+                                    "channel": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,49}$"
+                                    },
+                                    "enabled": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Switches a channel of a notification type on or off for the requester's own account; never the system channel, never a channel the site does not send the type to.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationsTypePreference"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "description": "A problem: unauthorized.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "unauthorized"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: unknown_type.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "unknown_type"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: required_channel.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "required_channel"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: not_a_channel.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_a_channel"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "500": {
+                        "description": "A problem: not_stored.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_stored"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-exponential-operation": "notifications.preferences.set",
+                "x-graphql-field": "Mutation.notificationsPreferencesSet",
                 "x-exponential-scope": "read"
             }
         },
@@ -74246,6 +74549,32 @@
                     }
                 }
             },
+            "NotificationsChannelPreference": {
+                "type": "object",
+                "required": [
+                    "channel",
+                    "enabled",
+                    "required",
+                    "available"
+                ],
+                "properties": {
+                    "channel": {
+                        "type": "string"
+                    },
+                    "enabled": {
+                        "type": "boolean",
+                        "description": "The requester gets notifications of the type on this channel."
+                    },
+                    "required": {
+                        "type": "boolean",
+                        "description": "Cannot be switched off (the system channel: the list and the bell)."
+                    },
+                    "available": {
+                        "type": "boolean",
+                        "description": "The channel works on this installation now (an e-mail transport is set up ...)."
+                    }
+                }
+            },
             "NotificationsCount": {
                 "type": "object",
                 "required": [
@@ -74337,6 +74666,20 @@
                     }
                 }
             },
+            "NotificationsPreferences": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NotificationsTypePreference"
+                        }
+                    }
+                }
+            },
             "NotificationsType": {
                 "type": "object",
                 "required": [
@@ -74357,6 +74700,29 @@
                             "type": "string"
                         },
                         "description": "Where a notification of the type goes here (usernotification.ini [Subscriptions])."
+                    }
+                }
+            },
+            "NotificationsTypePreference": {
+                "type": "object",
+                "required": [
+                    "type",
+                    "label",
+                    "channels"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "channels": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NotificationsChannelPreference"
+                        },
+                        "description": "The channels the site sends the type to; only these can be switched."
                     }
                 }
             },
@@ -75062,17 +75428,20 @@
                             "main_group",
                             "no_handler",
                             "no_messages",
+                            "not_a_channel",
                             "not_a_draft",
                             "not_acceptable",
                             "not_api_submittable",
                             "not_cancelled",
                             "not_found",
+                            "not_stored",
                             "not_written",
                             "original_location_gone",
                             "parent_not_found",
                             "rate_limited",
                             "recipient_only",
                             "refused",
+                            "required_channel",
                             "secret_not_stored",
                             "too_deep",
                             "too_long",
@@ -75080,6 +75449,7 @@
                             "unauthorized",
                             "unavailable",
                             "unknown_field",
+                            "unknown_type",
                             "use_content_job",
                             "wildcard_exists"
                         ]
@@ -79467,5 +79837,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "e014c02959fe"
+    "x-exponential-operations-hash": "fc9c50007c1d"
 }
