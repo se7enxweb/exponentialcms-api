@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+409045018259",
+        "version": "1.0.0+505ccc2ef9c3",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "409045018259"
+        "x-exponential-schema-hash": "505ccc2ef9c3"
     },
     "security": [
         {},
@@ -6803,6 +6803,117 @@
                 "x-exponential-operation": "media.image",
                 "x-graphql-field": "Query.mediaImage",
                 "x-exponential-scope": "read"
+            }
+        },
+        "/media/images/{contentId}/{attribute}/focal-point": {
+            "post": {
+                "operationId": "mediaFocalPointSet",
+                "tags": [
+                    "media"
+                ],
+                "summary": "Sets (or removes, with null) the focal point and the crop rectangle of an image field in a draft of the requester.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "version",
+                                    "focalPoint"
+                                ],
+                                "properties": {
+                                    "version": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "description": "A draft (editorialDraftsCreate); publishing it publishes the focal point."
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "pattern": "^[a-z]{3}-[A-Z]{2}$",
+                                        "description": "Default: the draft's initial language."
+                                    },
+                                    "focalPoint": {
+                                        "oneOf": [
+                                            {
+                                                "$ref": "#/components/schemas/MediaFocalPoint"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    },
+                                    "crop": {
+                                        "oneOf": [
+                                            {
+                                                "$ref": "#/components/schemas/MediaCrop"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "contentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "attribute",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_]{1,50}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sets (or removes, with null) the focal point and the crop rectangle of an image field in a draft of the requester.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MediaFocalPointResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "media.focalPoint.set",
+                "x-graphql-field": "Mutation.mediaFocalPointSet",
+                "x-exponential-scope": "edit"
             }
         },
         "/migration": {
@@ -67952,6 +68063,47 @@
                     }
                 }
             },
+            "MediaFocalPointResult": {
+                "type": "object",
+                "required": [
+                    "contentId",
+                    "attribute",
+                    "version",
+                    "focalPoint",
+                    "crop"
+                ],
+                "properties": {
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "attribute": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "focalPoint": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MediaFocalPoint"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "crop": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MediaCrop"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            },
             "MediaImage": {
                 "type": "object",
                 "required": [
@@ -71885,5 +72037,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "bb1ea2036372"
+    "x-exponential-operations-hash": "0c7f81058e51"
 }
