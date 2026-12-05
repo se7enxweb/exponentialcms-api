@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+703843c15d9d",
+        "version": "1.0.0+474703941cf9",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "703843c15d9d"
+        "x-exponential-schema-hash": "474703941cf9"
     },
     "security": [
         {},
@@ -92,6 +92,10 @@
         {
             "name": "newsletter",
             "description": "Newsletter sign-up: the lists a site offers, double opt-in subscribe, confirm and unsubscribe."
+        },
+        {
+            "name": "objects",
+            "description": "Around a content object: relations both ways, states, sections and the trash."
         },
         {
             "name": "operations",
@@ -5080,6 +5084,274 @@
                 "x-exponential-operation": "newsletter.unsubscribe",
                 "x-graphql-field": "Mutation.newsletterUnsubscribe",
                 "x-exponential-scope": "graphql:write"
+            }
+        },
+        "/objects/relations/{objectId}": {
+            "get": {
+                "operationId": "objectsRelations",
+                "tags": [
+                    "objects"
+                ],
+                "summary": "The objects related to an object, outgoing and reverse, with the kind of relation (common, embed, link, attribute).",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "out",
+                                "in",
+                                "both"
+                            ],
+                            "default": "both"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The objects related to an object, outgoing and reverse, with the kind of relation (common, embed, link, attribute).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ObjectsRelations"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "objects.relations",
+                "x-graphql-field": "Query.objectsRelations",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/objects/sections": {
+            "get": {
+                "operationId": "objectsSections",
+                "tags": [
+                    "objects"
+                ],
+                "summary": "The sections of the installation.",
+                "responses": {
+                    "200": {
+                        "description": "The sections of the installation.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ObjectsSections"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "objects.sections",
+                "x-graphql-field": "Query.objectsSections",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/objects/states/{objectId}": {
+            "get": {
+                "operationId": "objectsStates",
+                "tags": [
+                    "objects"
+                ],
+                "summary": "The object's state in each state group.",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The object's state in each state group.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ObjectsStates"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "objects.states",
+                "x-graphql-field": "Query.objectsStates",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/objects/trash": {
+            "get": {
+                "operationId": "objectsTrash",
+                "tags": [
+                    "objects"
+                ],
+                "summary": "The trash, newest first, by words in the name.",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 25
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The trash, newest first, by words in the name.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ObjectsTrash"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "objects.trash",
+                "x-graphql-field": "Query.objectsTrash",
+                "x-exponential-scope": "read"
             }
         },
         "/openapi.json": {
@@ -63656,6 +63928,225 @@
                     }
                 }
             },
+            "ObjectsRelation": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "mainNodeId",
+                    "name",
+                    "classIdentifier",
+                    "direction",
+                    "kinds",
+                    "attribute"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "mainNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "direction": {
+                        "type": "string",
+                        "enum": [
+                            "out",
+                            "in"
+                        ],
+                        "description": "out: this object relates to it; in: it relates to this object."
+                    },
+                    "kinds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "common",
+                                "embed",
+                                "link",
+                                "attribute"
+                            ]
+                        }
+                    },
+                    "attribute": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The attribute of an attribute relation (on the relating object)."
+                    }
+                }
+            },
+            "ObjectsRelations": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "items"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectsRelation"
+                        }
+                    }
+                }
+            },
+            "ObjectsSection": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "identifier"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ObjectsSections": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectsSection"
+                        }
+                    }
+                }
+            },
+            "ObjectsState": {
+                "type": "object",
+                "required": [
+                    "group",
+                    "state",
+                    "name"
+                ],
+                "properties": {
+                    "group": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ObjectsStates": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "items"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectsState"
+                        }
+                    }
+                }
+            },
+            "ObjectsTrash": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectsTrashItem"
+                        }
+                    }
+                }
+            },
+            "ObjectsTrashItem": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "mainNodeId",
+                    "name",
+                    "classIdentifier",
+                    "nodeId",
+                    "trashed",
+                    "originalParentNodeId",
+                    "originalPath"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "mainNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "trashed": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "originalParentNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "originalPath": {
+                        "type": "string",
+                        "description": "Where it was: the path of its parent then."
+                    }
+                }
+            },
             "OperationsDetail": {
                 "type": "object",
                 "required": [
@@ -66276,5 +66767,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "920542f46219"
+    "x-exponential-operations-hash": "782b7e6b4ce1"
 }
