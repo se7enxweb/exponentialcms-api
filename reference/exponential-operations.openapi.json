@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+ddae1c12e5ff",
+        "version": "1.0.0+ff91481bd718",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "ddae1c12e5ff"
+        "x-exponential-schema-hash": "ff91481bd718"
     },
     "security": [
         {},
@@ -52,6 +52,10 @@
         {
             "name": "audit",
             "description": "The audit log: events filtered as in the console, one event, and the state of the hash chains."
+        },
+        {
+            "name": "bookmarks",
+            "description": "The signed-in user's bookmarks of content, with their folders."
         },
         {
             "name": "bulk",
@@ -1668,6 +1672,254 @@
                 },
                 "x-exponential-operation": "audit.event",
                 "x-graphql-field": "Query.auditEvent",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/bookmarks/bookmarks": {
+            "post": {
+                "operationId": "bookmarksAdd",
+                "tags": [
+                    "bookmarks"
+                ],
+                "summary": "Bookmarks a node the user may read, optionally in one of their folders.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "nodeId"
+                                ],
+                                "properties": {
+                                    "nodeId": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "folderId": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "default": 0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Bookmarks a node the user may read, optionally in one of their folders.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarksBookmark"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bookmarks.add",
+                "x-graphql-field": "Mutation.bookmarksAdd",
+                "x-exponential-scope": "read"
+            },
+            "get": {
+                "operationId": "bookmarksList",
+                "tags": [
+                    "bookmarks"
+                ],
+                "summary": "The user's bookmarks: all of them, or those of one folder (0: the top level).",
+                "parameters": [
+                    {
+                        "name": "folderId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The user's bookmarks: all of them, or those of one folder (0: the top level).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarksBookmarks"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bookmarks.list",
+                "x-graphql-field": "Query.bookmarksList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/bookmarks/bookmarks/{id}": {
+            "delete": {
+                "operationId": "bookmarksRemove",
+                "tags": [
+                    "bookmarks"
+                ],
+                "summary": "Removes one of the user's bookmarks.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removes one of the user's bookmarks.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarksBookmarks"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bookmarks.remove",
+                "x-graphql-field": "Mutation.bookmarksRemove",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/bookmarks/folders": {
+            "get": {
+                "operationId": "bookmarksFolders",
+                "tags": [
+                    "bookmarks"
+                ],
+                "summary": "The user's bookmark folders.",
+                "responses": {
+                    "200": {
+                        "description": "The user's bookmark folders.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookmarksFolders"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "bookmarks.folders",
+                "x-graphql-field": "Query.bookmarksFolders",
                 "x-exponential-scope": "read"
             }
         },
@@ -60752,6 +61004,114 @@
                     }
                 }
             },
+            "BookmarksBookmark": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "kind",
+                    "nodeId",
+                    "name",
+                    "folderId",
+                    "readable",
+                    "url"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "node",
+                            "view"
+                        ],
+                        "description": "view: a system page of the administration."
+                    },
+                    "nodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "folderId": {
+                        "type": "integer",
+                        "description": "0: the top level."
+                    },
+                    "readable": {
+                        "type": "boolean",
+                        "description": "The user may read the node now."
+                    },
+                    "url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The node's address from the root of the siteaccess."
+                    }
+                }
+            },
+            "BookmarksBookmarks": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BookmarksBookmark"
+                        }
+                    }
+                }
+            },
+            "BookmarksFolder": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "parentId"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "parentId": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "BookmarksFolders": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BookmarksFolder"
+                        }
+                    }
+                }
+            },
             "BulkContentJob": {
                 "type": "object",
                 "required": [
@@ -67376,5 +67736,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "273beeabc1d2"
+    "x-exponential-operations-hash": "50527c8e4267"
 }
