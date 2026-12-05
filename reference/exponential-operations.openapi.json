@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+7bed22e46019",
+        "version": "1.0.0+ddae1c12e5ff",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "7bed22e46019"
+        "x-exponential-schema-hash": "ddae1c12e5ff"
     },
     "security": [
         {},
@@ -84,6 +84,10 @@
         {
             "name": "jobs",
             "description": "The jobs of the job queue: own jobs or all of them, progress, cancel and retry."
+        },
+        {
+            "name": "mailpreferences",
+            "description": "A person's e-mail preferences and consent: categories, frequencies, unsubscribe, a link by mail."
         },
         {
             "name": "media",
@@ -4518,6 +4522,268 @@
                         "$ref": "#/components/responses/NotFound"
                     }
                 }
+            }
+        },
+        "/mailpreferences/link": {
+            "post": {
+                "operationId": "mailpreferencesRequestLink",
+                "tags": [
+                    "mailpreferences"
+                ],
+                "summary": "Sends a link to the preferences to an address; the answer is the same for every address.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 254
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sends a link to the preferences to an address; the answer is the same for every address.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MailpreferencesLink"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "mailpreferences.requestLink",
+                "x-graphql-field": "Mutation.mailpreferencesRequestLink",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/mailpreferences/preferences": {
+            "get": {
+                "operationId": "mailpreferencesGet",
+                "tags": [
+                    "mailpreferences"
+                ],
+                "summary": "The person's mail categories with their state and frequency.",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 10,
+                            "maxLength": 2000,
+                            "description": "The token of a link from a mail, for a person who is not signed in."
+                        },
+                        "description": "The token of a link from a mail, for a person who is not signed in."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The person's mail categories with their state and frequency.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MailpreferencesPreferences"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "mailpreferences.get",
+                "x-graphql-field": "Query.mailpreferencesGet",
+                "x-exponential-scope": "read"
+            },
+            "post": {
+                "operationId": "mailpreferencesSet",
+                "tags": [
+                    "mailpreferences"
+                ],
+                "summary": "Switches categories on or off (double opt-in: pending until confirmed), sets frequencies, or switches all optional mail.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 2000,
+                                        "description": "The token of a link from a mail, for a person who is not signed in."
+                                    },
+                                    "master": {
+                                        "type": "boolean",
+                                        "description": "Optional mail at all (the categories keep their state)."
+                                    },
+                                    "categories": {
+                                        "type": "object",
+                                        "description": "Category identifier => true (on) or false (off)."
+                                    },
+                                    "frequencies": {
+                                        "type": "object",
+                                        "description": "Category identifier => immediate, daily or weekly."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Switches categories on or off (double opt-in: pending until confirmed), sets frequencies, or switches all optional mail.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MailpreferencesPreferences"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "mailpreferences.set",
+                "x-graphql-field": "Mutation.mailpreferencesSet",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/mailpreferences/unsubscribe": {
+            "post": {
+                "operationId": "mailpreferencesUnsubscribeAll",
+                "tags": [
+                    "mailpreferences"
+                ],
+                "summary": "No optional mail any more: the master switch off and the address on the suppression list.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 2000,
+                                        "description": "The token of a link from a mail, for a person who is not signed in."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "No optional mail any more: the master switch off and the address on the suppression list.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MailpreferencesPreferences"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "mailpreferences.unsubscribeAll",
+                "x-graphql-field": "Mutation.mailpreferencesUnsubscribeAll",
+                "x-exponential-scope": "read"
             }
         },
         "/media/aliases": {
@@ -63507,6 +63773,111 @@
                     }
                 }
             },
+            "MailpreferencesCategory": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "name",
+                    "description",
+                    "essential",
+                    "state",
+                    "frequency",
+                    "frequencies",
+                    "doubleOptIn"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "essential": {
+                        "type": "boolean",
+                        "description": "Always on (security, orders ...)."
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "on",
+                            "off",
+                            "pending"
+                        ],
+                        "description": "pending: a double opt-in waits for its confirmation mail."
+                    },
+                    "frequency": {
+                        "type": "string"
+                    },
+                    "frequencies": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "immediate",
+                                "daily",
+                                "weekly"
+                            ]
+                        }
+                    },
+                    "doubleOptIn": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "MailpreferencesLink": {
+                "type": "object",
+                "required": [
+                    "message"
+                ],
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "The same for every address: nobody learns whether one is known."
+                    }
+                }
+            },
+            "MailpreferencesPreferences": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "account",
+                    "master",
+                    "suppressed",
+                    "categories",
+                    "changes"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "description": "The address, masked."
+                    },
+                    "account": {
+                        "type": "boolean",
+                        "description": "The address belongs to a user account."
+                    },
+                    "master": {
+                        "type": "boolean",
+                        "description": "Optional mail at all."
+                    },
+                    "suppressed": {
+                        "type": "boolean",
+                        "description": "The address is on the suppression list: no optional mail."
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MailpreferencesCategory"
+                        }
+                    },
+                    "changes": {
+                        "type": "object",
+                        "description": "After a change: category => on, off or pending_confirmation."
+                    }
+                }
+            },
             "Matrix": {
                 "type": "object",
                 "description": "A matrix field: its column names and its rows.",
@@ -67005,5 +67376,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "2fc919b61edd"
+    "x-exponential-operations-hash": "273beeabc1d2"
 }
