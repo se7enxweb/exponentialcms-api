@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+163ebdc337a1",
+        "version": "1.0.0+fa86fa242246",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "163ebdc337a1"
+        "x-exponential-schema-hash": "fa86fa242246"
     },
     "security": [
         {},
@@ -11797,8 +11797,11 @@
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "pattern": "^[a-z][a-z0-9_]{0,49}$"
-                        }
+                            "maxLength": 100,
+                            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
+                            "description": "A notification type, <source>.<event> (search.saved_matched ...)."
+                        },
+                        "description": "A notification type, <source>.<event> (search.saved_matched ...)."
                     },
                     {
                         "name": "source",
@@ -12201,7 +12204,8 @@
                                 "properties": {
                                     "type": {
                                         "type": "string",
-                                        "pattern": "^[a-z][a-z0-9_.]{0,99}$"
+                                        "maxLength": 100,
+                                        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
                                     },
                                     "channel": {
                                         "type": "string",
@@ -12410,7 +12414,9 @@
                                 "properties": {
                                     "type": {
                                         "type": "string",
-                                        "pattern": "^[a-z][a-z0-9_]{0,49}$"
+                                        "maxLength": 100,
+                                        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
+                                        "description": "A notification type, <source>.<event> (search.saved_matched ...)."
                                     },
                                     "source": {
                                         "type": "string",
@@ -79837,5 +79843,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "fc9c50007c1d"
+    "x-exponential-operations-hash": "e54f8bbf044b"
 }
