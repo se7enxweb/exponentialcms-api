@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+31ed06eded6e",
+        "version": "1.0.0+0feb985426b0",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "31ed06eded6e"
+        "x-exponential-schema-hash": "0feb985426b0"
     },
     "security": [
         {},
@@ -63105,7 +63105,7 @@
                     },
                     "canonicalUrl": {
                         "type": "string",
-                        "description": "The canonical address (the field's, else the node's)."
+                        "description": "The canonical address as the head's link rel=canonical shows it: the field's, else https://<SiteURL>/<url alias>; never from the request host."
                     },
                     "share": {
                         "$ref": "#/components/schemas/MetaShare"
@@ -63157,7 +63157,8 @@
                         "description": "og:type: article or website."
                     },
                     "url": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "og:url, as the head's share card shows it."
                     },
                     "siteName": {
                         "type": "string"
@@ -66925,5 +66926,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "c1ebc2738c91"
+    "x-exponential-operations-hash": "81f6b3eed18e"
 }
