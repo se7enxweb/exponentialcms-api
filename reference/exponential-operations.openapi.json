@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+2e8072b28569",
+        "version": "1.0.0+2417a64517df",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "2e8072b28569"
+        "x-exponential-schema-hash": "2417a64517df"
     },
     "security": [
         {},
@@ -104,6 +104,10 @@
         {
             "name": "jobs",
             "description": "The jobs of the job queue: own jobs or all of them, progress, cancel and retry."
+        },
+        {
+            "name": "links",
+            "description": "The external links of the content: broken, never checked or fine, and the content that uses each."
         },
         {
             "name": "mailpreferences",
@@ -7510,6 +7514,388 @@
                 },
                 "x-exponential-operation": "jobs.retry",
                 "x-graphql-field": "Mutation.jobsRetry",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/links": {
+            "get": {
+                "operationId": "linksList",
+                "tags": [
+                    "links"
+                ],
+                "summary": "The external links of published content, by state and text.",
+                "parameters": [
+                    {
+                        "name": "valid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "description": "true: only valid links; false: only broken ones."
+                        },
+                        "description": "true: only valid links; false: only broken ones."
+                    },
+                    {
+                        "name": "checked",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "never",
+                                "checked"
+                            ],
+                            "description": "never: links the link check has not seen yet."
+                        },
+                        "description": "never: links the link check has not seen yet."
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "description": "Text the address contains (any case)."
+                        },
+                        "description": "Text the address contains (any case)."
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "address",
+                                "checked",
+                                "modified",
+                                "id"
+                            ],
+                            "default": "address"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The external links of published content, by state and text.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LinksList"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "description": "A problem: bad_request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bad_request"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "links.list",
+                "x-graphql-field": "Query.linksList",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/links/{id}": {
+            "get": {
+                "operationId": "linksGet",
+                "tags": [
+                    "links"
+                ],
+                "summary": "One link and the content that uses it.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One link and the content that uses it.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LinksDetail"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "links.get",
+                "x-graphql-field": "Query.linksGet",
+                "x-exponential-scope": "read"
+            },
+            "patch": {
+                "operationId": "linksSetValid",
+                "tags": [
+                    "links"
+                ],
+                "summary": "Marks a link valid or invalid, as \"Set valid\" and \"Set invalid\" of the URL management do.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "valid"
+                                ],
+                                "properties": {
+                                    "valid": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Marks a link valid or invalid, as \"Set valid\" and \"Set invalid\" of the URL management do.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LinksLink"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "links.setValid",
+                "x-graphql-field": "Mutation.linksSetValid",
                 "x-exponential-scope": "edit"
             }
         },
@@ -65656,6 +66042,150 @@
                     }
                 }
             },
+            "LinksDetail": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "url",
+                    "valid",
+                    "lastChecked",
+                    "modified",
+                    "usages",
+                    "hiddenUsages"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "valid": {
+                        "type": "boolean",
+                        "description": "false: the link check (or an editor) found it broken."
+                    },
+                    "lastChecked": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601; null: never checked."
+                    },
+                    "modified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601: the last change of the address or its state."
+                    },
+                    "usages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LinksUsage"
+                        },
+                        "description": "Published versions that link to it, of content the requester may read."
+                    },
+                    "hiddenUsages": {
+                        "type": "integer",
+                        "description": "Uses in content the requester may not read."
+                    }
+                }
+            },
+            "LinksLink": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "url",
+                    "valid",
+                    "lastChecked",
+                    "modified"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "valid": {
+                        "type": "boolean",
+                        "description": "false: the link check (or an editor) found it broken."
+                    },
+                    "lastChecked": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601; null: never checked."
+                    },
+                    "modified": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601: the last change of the address or its state."
+                    }
+                }
+            },
+            "LinksList": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LinksLink"
+                        }
+                    }
+                }
+            },
+            "LinksUsage": {
+                "type": "object",
+                "required": [
+                    "contentId",
+                    "version",
+                    "name",
+                    "nodeId",
+                    "urlAlias"
+                ],
+                "properties": {
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "nodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "urlAlias": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
             "Location": {
                 "type": "object",
                 "description": "A location of the content tree (a node).",
@@ -71082,5 +71612,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "bc579f75bb55"
+    "x-exponential-operations-hash": "474807ccd1c2"
 }
