@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+434eab855797",
+        "version": "1.0.0+2c47339241bf",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "434eab855797"
+        "x-exponential-schema-hash": "2c47339241bf"
     },
     "security": [
         {},
@@ -11054,6 +11054,160 @@
                 "x-exponential-scope": "read"
             }
         },
+        "/objects/sections/{sectionId}/assign": {
+            "post": {
+                "operationId": "objectsSectionsAssign",
+                "tags": [
+                    "objects"
+                ],
+                "summary": "Gives a section to the object of a node and, by scope, the objects below it, as the page section/assign does.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "nodeId"
+                                ],
+                                "properties": {
+                                    "nodeId": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "scope": {
+                                        "type": "string",
+                                        "enum": [
+                                            "subtree",
+                                            "inherited",
+                                            "object"
+                                        ],
+                                        "default": "subtree",
+                                        "description": "subtree: everything below; inherited: below, where it has the section of the node; object: the node's object only."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "sectionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Gives a section to the object of a node and, by scope, the objects below it, as the page section/assign does.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ObjectsSectionAssigned"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: use_content_job.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "use_content_job"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "objects.sections.assign",
+                "x-graphql-field": "Mutation.objectsSectionsAssign",
+                "x-exponential-scope": "edit"
+            }
+        },
         "/objects/states/{objectId}": {
             "get": {
                 "operationId": "objectsStates",
@@ -11110,6 +11264,155 @@
                 "x-exponential-operation": "objects.states",
                 "x-graphql-field": "Query.objectsStates",
                 "x-exponential-scope": "read"
+            },
+            "put": {
+                "operationId": "objectsStatesSet",
+                "tags": [
+                    "objects"
+                ],
+                "summary": "Sets states of an object as the page state/assign does: group/state identifiers, one per group, each one the requester may assign.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "states"
+                                ],
+                                "properties": {
+                                    "states": {
+                                        "type": "array",
+                                        "minItems": 1,
+                                        "maxItems": 20,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+$"
+                                        },
+                                        "description": "group/state, as objects.states answers them."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sets states of an object as the page state/assign does: group/state identifiers, one per group, each one the requester may assign.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ObjectsStatesSet"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: invalid.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "objects.states.set",
+                "x-graphql-field": "Mutation.objectsStatesSet",
+                "x-exponential-scope": "edit"
             }
         },
         "/objects/trash": {
@@ -11190,6 +11493,240 @@
                 "x-exponential-operation": "objects.trash",
                 "x-graphql-field": "Query.objectsTrash",
                 "x-exponential-scope": "read"
+            }
+        },
+        "/objects/trash/purge": {
+            "post": {
+                "operationId": "objectsTrashPurge",
+                "tags": [
+                    "objects"
+                ],
+                "summary": "Purges objects of the trash for good, as Remove on the trash page does; an id not in the trash is skipped, never touched.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "objectIds"
+                                ],
+                                "properties": {
+                                    "objectIds": {
+                                        "type": "array",
+                                        "minItems": 1,
+                                        "maxItems": 100,
+                                        "uniqueItems": true,
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Purges objects of the trash for good, as Remove on the trash page does; an id not in the trash is skipped, never touched.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ObjectsPurged"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "objects.trash.purge",
+                "x-graphql-field": "Mutation.objectsTrashPurge",
+                "x-exponential-scope": "remove"
+            }
+        },
+        "/objects/trash/{objectId}/restore": {
+            "post": {
+                "operationId": "objectsTrashRestore",
+                "tags": [
+                    "objects"
+                ],
+                "summary": "Restores an object of the trash below its original parent, or below parentNodeId, as the page content/restore does.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "parentNodeId": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "description": "Below this node instead of the original parent (needed when that is gone)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Restores an object of the trash below its original parent, or below parentNodeId, as the page content/restore does.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ObjectsRestored"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: original_location_gone.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "original_location_gone"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "objects.trash.restore",
+                "x-graphql-field": "Mutation.objectsTrashRestore",
+                "x-exponential-scope": "publish"
             }
         },
         "/openapi.json": {
@@ -71084,6 +71621,26 @@
                     }
                 }
             },
+            "ObjectsPurged": {
+                "type": "object",
+                "required": [
+                    "purged",
+                    "skipped"
+                ],
+                "properties": {
+                    "purged": {
+                        "type": "integer",
+                        "description": "Objects purged for good."
+                    },
+                    "skipped": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "Ids that are not in the trash: untouched."
+                    }
+                }
+            },
             "ObjectsRelation": {
                 "type": "object",
                 "required": [
@@ -71158,6 +71715,34 @@
                     }
                 }
             },
+            "ObjectsRestored": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "status",
+                    "mainNodeId"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "done",
+                            "waiting",
+                            "cancelled"
+                        ],
+                        "description": "done; waiting: a workflow of the operation holds it (approval, a later time); cancelled: a workflow refused it."
+                    },
+                    "mainNodeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
             "ObjectsSection": {
                 "type": "object",
                 "required": [
@@ -71174,6 +71759,34 @@
                     },
                     "identifier": {
                         "type": "string"
+                    }
+                }
+            },
+            "ObjectsSectionAssigned": {
+                "type": "object",
+                "required": [
+                    "sectionId",
+                    "nodeId",
+                    "objectId",
+                    "scope"
+                ],
+                "properties": {
+                    "sectionId": {
+                        "type": "integer"
+                    },
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "scope": {
+                        "type": "string",
+                        "enum": [
+                            "subtree",
+                            "inherited",
+                            "object"
+                        ]
                     }
                 }
             },
@@ -71225,6 +71838,35 @@
                         "items": {
                             "$ref": "#/components/schemas/ObjectsState"
                         }
+                    }
+                }
+            },
+            "ObjectsStatesSet": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "status",
+                    "items"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "done",
+                            "waiting",
+                            "cancelled"
+                        ],
+                        "description": "done; waiting: a workflow of the operation holds it (approval, a later time); cancelled: a workflow refused it."
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ObjectsState"
+                        },
+                        "description": "The states after the change."
                     }
                 }
             },
@@ -71623,11 +72265,13 @@
                             "not_api_submittable",
                             "not_cancelled",
                             "not_found",
+                            "original_location_gone",
                             "rate_limited",
                             "refused",
                             "unauthorized",
                             "unavailable",
                             "unknown_field",
+                            "use_content_job",
                             "wildcard_exists"
                         ]
                     },
@@ -75964,5 +76608,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "6a2fd74595e0"
+    "x-exponential-operations-hash": "2c354f4fce6e"
 }
