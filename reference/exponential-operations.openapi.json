@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+b97822d34ece",
+        "version": "1.0.0+f3189d144509",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "b97822d34ece"
+        "x-exponential-schema-hash": "f3189d144509"
     },
     "security": [
         {},
@@ -72,6 +72,10 @@
         {
             "name": "community",
             "description": "Comments, reviews with stars, and poll results."
+        },
+        {
+            "name": "editorial",
+            "description": "Versions, drafts, differences, the schedule, the collaboration inbox and approvals."
         },
         {
             "name": "events",
@@ -4092,6 +4096,791 @@
                         "$ref": "#/components/responses/NotFound"
                     }
                 }
+            }
+        },
+        "/editorial/approvals/{itemId}/approve": {
+            "post": {
+                "operationId": "editorialApprovalApprove",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "Approves a waiting approval as one of its approvers; the approval workflow then publishes the version (workflow cronjob).",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "comment": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "A comment kept as a message of the item."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Approves a waiting approval as one of its approvers; the approval workflow then publishes the version (workflow cronjob).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialInboxItem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.approval.approve",
+                "x-graphql-field": "Mutation.editorialApprovalApprove",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/editorial/approvals/{itemId}/comments": {
+            "post": {
+                "operationId": "editorialApprovalComment",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "Adds a comment to a collaboration item the requester takes part in.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "text"
+                                ],
+                                "properties": {
+                                    "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Adds a comment to a collaboration item the requester takes part in.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialInboxItem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.approval.comment",
+                "x-graphql-field": "Mutation.editorialApprovalComment",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/editorial/approvals/{itemId}/reject": {
+            "post": {
+                "operationId": "editorialApprovalReject",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "Rejects a waiting approval as one of its approvers.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "comment": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "A comment kept as a message of the item."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rejects a waiting approval as one of its approvers.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialInboxItem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.approval.reject",
+                "x-graphql-field": "Mutation.editorialApprovalReject",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/editorial/inbox": {
+            "get": {
+                "operationId": "editorialInbox",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "The collaboration inbox of the requester: approvals and other items, newest first.",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "waiting",
+                                "approved",
+                                "denied",
+                                "open",
+                                "closed"
+                            ],
+                            "default": "all"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "approver",
+                                "author"
+                            ],
+                            "default": "all"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_]{1,40}$",
+                            "description": "A collaboration type (ezapprove ...)."
+                        },
+                        "description": "A collaboration type (ezapprove ...)."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The collaboration inbox of the requester: approvals and other items, newest first.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialInbox"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.inbox",
+                "x-graphql-field": "Query.editorialInbox",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/editorial/objects/{objectId}/diff": {
+            "get": {
+                "operationId": "editorialDiff",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "The field-wise difference of two versions of an object.",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Default: the current version."
+                        },
+                        "description": "Default: the current version."
+                    },
+                    {
+                        "name": "language",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z]{3}-[A-Z]{2}$",
+                            "description": "Default: the object's main language."
+                        },
+                        "description": "Default: the object's main language."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The field-wise difference of two versions of an object.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialDiff"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.diff",
+                "x-graphql-field": "Query.editorialDiff",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/editorial/objects/{objectId}/drafts": {
+            "post": {
+                "operationId": "editorialDraftsCreate",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "Creates a draft of an object, from the current or a given version, in a language.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "fromVersion": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "pattern": "^[a-z]{3}-[A-Z]{2}$"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Creates a draft of an object, from the current or a given version, in a language.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialVersion"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.drafts.create",
+                "x-graphql-field": "Mutation.editorialDraftsCreate",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/editorial/objects/{objectId}/schedule": {
+            "get": {
+                "operationId": "editorialSchedule",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "When an object is to be published and taken down, and whether its class can be scheduled.",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "When an object is to be published and taken down, and whether its class can be scheduled.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialSchedule"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.schedule",
+                "x-graphql-field": "Query.editorialSchedule",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/editorial/objects/{objectId}/versions": {
+            "get": {
+                "operationId": "editorialVersions",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "The versions of an object the requester may read, newest first.",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "draft",
+                                "published",
+                                "pending",
+                                "archived",
+                                "rejected",
+                                "internal_draft"
+                            ],
+                            "default": "all"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The versions of an object the requester may read, newest first.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialVersionPage"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.versions",
+                "x-graphql-field": "Query.editorialVersions",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/editorial/objects/{objectId}/versions/{version}": {
+            "get": {
+                "operationId": "editorialVersion",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "One version of an object.",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One version of an object.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialVersion"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.version",
+                "x-graphql-field": "Query.editorialVersion",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/editorial/objects/{objectId}/versions/{version}/discard": {
+            "post": {
+                "operationId": "editorialDraftsDiscard",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "Discards a draft the requester may remove.",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Discards a draft the requester may remove.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialVersion"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.drafts.discard",
+                "x-graphql-field": "Mutation.editorialDraftsDiscard",
+                "x-exponential-scope": "edit"
             }
         },
         "/events/feed": {
@@ -64188,6 +64977,374 @@
                     }
                 }
             },
+            "EditorialDiff": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "from",
+                    "to",
+                    "language",
+                    "changed",
+                    "fields"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "from": {
+                        "type": "integer"
+                    },
+                    "to": {
+                        "type": "integer"
+                    },
+                    "language": {
+                        "type": "string"
+                    },
+                    "changed": {
+                        "type": "integer",
+                        "description": "How many fields differ."
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EditorialDiffField"
+                        }
+                    }
+                }
+            },
+            "EditorialDiffField": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "datatype",
+                    "from",
+                    "to",
+                    "changed"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "datatype": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The field in the datatype's string form (null: not in that version)."
+                    },
+                    "to": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changed": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "EditorialInbox": {
+                "type": "object",
+                "required": [
+                    "items",
+                    "total",
+                    "offset",
+                    "limit",
+                    "waiting",
+                    "waitingForMe",
+                    "unreadItems"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EditorialInboxItem"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "waiting": {
+                        "type": "integer"
+                    },
+                    "waitingForMe": {
+                        "type": "integer"
+                    },
+                    "unreadItems": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "EditorialInboxItem": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "type",
+                    "typeName",
+                    "state",
+                    "title",
+                    "objectId",
+                    "version",
+                    "authorId",
+                    "isCreator",
+                    "isApprover",
+                    "unread",
+                    "unreadMessages",
+                    "messageCount",
+                    "groupId",
+                    "created",
+                    "modified"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "typeName": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "waiting",
+                            "approved",
+                            "denied",
+                            "open",
+                            "closed"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "authorId": {
+                        "type": "integer"
+                    },
+                    "isCreator": {
+                        "type": "boolean"
+                    },
+                    "isApprover": {
+                        "type": "boolean"
+                    },
+                    "unread": {
+                        "type": "boolean"
+                    },
+                    "unreadMessages": {
+                        "type": "integer"
+                    },
+                    "messageCount": {
+                        "type": "integer"
+                    },
+                    "groupId": {
+                        "type": "integer"
+                    },
+                    "created": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    }
+                }
+            },
+            "EditorialSchedule": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "publish",
+                    "takeDown"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "publish": {
+                        "type": "object",
+                        "required": [
+                            "available",
+                            "field",
+                            "precision",
+                            "why",
+                            "at"
+                        ],
+                        "properties": {
+                            "available": {
+                                "type": "boolean"
+                            },
+                            "field": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "precision": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "date or datetime."
+                            },
+                            "why": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Why not: no_wait_event, no_hide_setting."
+                            },
+                            "at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The date the field carries (ISO 8601)."
+                            }
+                        },
+                        "description": "Publish at: the date of the newest draft, which a wait-until-date event waits for."
+                    },
+                    "takeDown": {
+                        "type": "object",
+                        "required": [
+                            "available",
+                            "field",
+                            "precision",
+                            "why",
+                            "at"
+                        ],
+                        "properties": {
+                            "available": {
+                                "type": "boolean"
+                            },
+                            "field": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "precision": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "date or datetime."
+                            },
+                            "why": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Why not: no_wait_event, no_hide_setting."
+                            },
+                            "at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The date the field carries (ISO 8601)."
+                            }
+                        },
+                        "description": "Take down at: the date of the published version, which the hide cronjob reads."
+                    }
+                }
+            },
+            "EditorialVersion": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "version",
+                    "status",
+                    "creatorId",
+                    "mine",
+                    "created",
+                    "modified",
+                    "initialLanguage",
+                    "languages"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "published",
+                            "pending",
+                            "archived",
+                            "rejected",
+                            "internal_draft"
+                        ]
+                    },
+                    "creatorId": {
+                        "type": "integer"
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "created": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "initialLanguage": {
+                        "type": "string"
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "EditorialVersionPage": {
+                "type": "object",
+                "required": [
+                    "items",
+                    "total",
+                    "offset",
+                    "limit"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EditorialVersion"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    }
+                }
+            },
             "EnhancedLink": {
                 "type": "object",
                 "description": "An enhanced link field (ngenhancedlink): a link to content of the site or to an address outside it.",
@@ -69788,5 +70945,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "745382e266e6"
+    "x-exponential-operations-hash": "5e919d708154"
 }
