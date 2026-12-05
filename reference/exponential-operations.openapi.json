@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+474703941cf9",
+        "version": "1.0.0+7bed22e46019",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "474703941cf9"
+        "x-exponential-schema-hash": "7bed22e46019"
     },
     "security": [
         {},
@@ -56,6 +56,10 @@
         {
             "name": "bulk",
             "description": "Bulk content operations as background jobs: plan, start, follow and cancel."
+        },
+        {
+            "name": "cache",
+            "description": "Exponential's own HTTP caches: their state, and purging them by cache tag."
         },
         {
             "name": "commerce",
@@ -2048,6 +2052,126 @@
                 },
                 "x-exponential-operation": "bulk.contentJobs.download",
                 "x-graphql-field": "Query.bulkContentJobsDownload",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/cache/purge": {
+            "post": {
+                "operationId": "cachePurge",
+                "tags": [
+                    "cache"
+                ],
+                "summary": "Purges Exponential's HTTP caches by cache tags (or all); dryRun only reports what would be purged.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "tags": {
+                                        "type": "array",
+                                        "maxItems": 500,
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_:-]{0,63}$"
+                                        }
+                                    },
+                                    "all": {
+                                        "type": "boolean",
+                                        "default": false
+                                    },
+                                    "dryRun": {
+                                        "type": "boolean",
+                                        "default": false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Purges Exponential's HTTP caches by cache tags (or all); dryRun only reports what would be purged.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CachePurge"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "cache.purge",
+                "x-graphql-field": "Mutation.cachePurge",
+                "x-exponential-scope": "cache"
+            }
+        },
+        "/cache/status": {
+            "get": {
+                "operationId": "cacheStatus",
+                "tags": [
+                    "cache"
+                ],
+                "summary": "The role-aware HTTP cache (hits, misses, stores) and the API's response cache.",
+                "responses": {
+                    "200": {
+                        "description": "The role-aware HTTP cache (hits, misses, stores) and the API's response cache.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CacheStatus"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "cache.status",
+                "x-graphql-field": "Query.cacheStatus",
                 "x-exponential-scope": "read"
             }
         },
@@ -60671,6 +60795,120 @@
                     }
                 }
             },
+            "CacheHttp": {
+                "type": "object",
+                "required": [
+                    "enabled",
+                    "hits",
+                    "misses",
+                    "stores",
+                    "servers",
+                    "since"
+                ],
+                "properties": {
+                    "enabled": {
+                        "type": "boolean",
+                        "description": "httpcache.ini [HttpCacheSettings] Enabled."
+                    },
+                    "hits": {
+                        "type": "integer"
+                    },
+                    "misses": {
+                        "type": "integer"
+                    },
+                    "stores": {
+                        "type": "integer"
+                    },
+                    "servers": {
+                        "type": "integer"
+                    },
+                    "since": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CachePurge": {
+                "type": "object",
+                "required": [
+                    "dryRun",
+                    "all",
+                    "tags",
+                    "http",
+                    "responses"
+                ],
+                "properties": {
+                    "dryRun": {
+                        "type": "boolean"
+                    },
+                    "all": {
+                        "type": "boolean"
+                    },
+                    "tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "http": {
+                        "type": "string",
+                        "enum": [
+                            "tags",
+                            "all",
+                            "none",
+                            "off"
+                        ],
+                        "description": "What the HTTP cache purged (off: it is switched off)."
+                    },
+                    "responses": {
+                        "type": "string",
+                        "enum": [
+                            "expired",
+                            "none"
+                        ],
+                        "description": "The response cache is expired as a whole when a purge names any tag."
+                    }
+                }
+            },
+            "CacheResponses": {
+                "type": "object",
+                "required": [
+                    "entries",
+                    "bytes",
+                    "expiredAt"
+                ],
+                "properties": {
+                    "entries": {
+                        "type": "integer"
+                    },
+                    "bytes": {
+                        "type": "integer"
+                    },
+                    "expiredAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "CacheStatus": {
+                "type": "object",
+                "required": [
+                    "http",
+                    "responses"
+                ],
+                "properties": {
+                    "http": {
+                        "$ref": "#/components/schemas/CacheHttp"
+                    },
+                    "responses": {
+                        "$ref": "#/components/schemas/CacheResponses"
+                    }
+                }
+            },
             "CommerceAccount": {
                 "type": "object",
                 "required": [
@@ -66767,5 +67005,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "782b7e6b4ce1"
+    "x-exponential-operations-hash": "2fc919b61edd"
 }
