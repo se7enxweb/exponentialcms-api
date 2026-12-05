@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+068e3fa133c1",
+        "version": "1.0.0+f695e687b592",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "068e3fa133c1"
+        "x-exponential-schema-hash": "f695e687b592"
     },
     "security": [
         {},
@@ -64,6 +64,10 @@
         {
             "name": "cache",
             "description": "Exponential's own HTTP caches: their state, and purging them by cache tag."
+        },
+        {
+            "name": "collaboration",
+            "description": "The requester's collaboration groups and items with participants and messages: file, read, comment."
         },
         {
             "name": "commerce",
@@ -3604,6 +3608,1253 @@
                 }
             }
         },
+        "/collaboration/groups": {
+            "get": {
+                "operationId": "collaborationGroups",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "The requester's collaboration groups, with their item and unread counts.",
+                "responses": {
+                    "200": {
+                        "description": "The requester's collaboration groups, with their item and unread counts.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationGroups"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.groups",
+                "x-graphql-field": "Query.collaborationGroups",
+                "x-exponential-scope": "read"
+            },
+            "post": {
+                "operationId": "collaborationGroupsCreate",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "Creates a group of the requester, as the collaboration page does.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "title"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 255
+                                    },
+                                    "parentId": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "default": 0,
+                                        "description": "0: at the top."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Creates a group of the requester, as the collaboration page does.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationGroup"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: parent_not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "parent_not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: duplicate_title, too_deep, too_many_groups.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "duplicate_title",
+                                                        "too_deep",
+                                                        "too_many_groups"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: empty_title.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "empty_title"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.groups.create",
+                "x-graphql-field": "Mutation.collaborationGroupsCreate",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/collaboration/groups/{id}": {
+            "delete": {
+                "operationId": "collaborationGroupsDelete",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "Deletes a group of the requester and its subgroups; their items go to the main group, never away.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deletes a group of the requester and its subgroups; their items go to the main group, never away.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationGroupDeleted"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: group_not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "group_not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: main_group.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "main_group"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.groups.delete",
+                "x-graphql-field": "Mutation.collaborationGroupsDelete",
+                "x-exponential-scope": "edit"
+            },
+            "patch": {
+                "operationId": "collaborationGroupsRename",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "Renames a group of the requester; never the main group.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "title"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 255
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Renames a group of the requester; never the main group.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationGroup"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: group_not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "group_not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: main_group.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "main_group"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: empty_title.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "empty_title"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.groups.rename",
+                "x-graphql-field": "Mutation.collaborationGroupsRename",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/collaboration/items": {
+            "get": {
+                "operationId": "collaborationItems",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "The requester's collaboration items by group, state, role, type and read state, newest first.",
+                "parameters": [
+                    {
+                        "name": "groupId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0,
+                            "description": "0: every group."
+                        },
+                        "description": "0: every group."
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "waiting",
+                                "approved",
+                                "denied",
+                                "open",
+                                "closed"
+                            ],
+                            "default": "all"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "approver",
+                                "author"
+                            ],
+                            "default": "all"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_]{1,40}$",
+                            "description": "A collaboration type (ezapprove ...)."
+                        },
+                        "description": "A collaboration type (ezapprove ...)."
+                    },
+                    {
+                        "name": "read",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "unread",
+                                "read"
+                            ],
+                            "default": "all"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The requester's collaboration items by group, state, role, type and read state, newest first.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationItems"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: group_not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "group_not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.items",
+                "x-graphql-field": "Query.collaborationItems",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/collaboration/items/{id}": {
+            "get": {
+                "operationId": "collaborationItem",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "One item with its participants and messages (by user id and name only). Reading it does not mark it read.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "messageLimit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        }
+                    },
+                    {
+                        "name": "messageOffset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One item with its participants and messages (by user id and name only). Reading it does not mark it read.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationItemDetail"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.item",
+                "x-graphql-field": "Query.collaborationItem",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/collaboration/items/{id}/group": {
+            "post": {
+                "operationId": "collaborationItemsMove",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "Files an item the requester takes part in into one of the requester's groups.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "groupId"
+                                ],
+                                "properties": {
+                                    "groupId": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Files an item the requester takes part in into one of the requester's groups.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationItem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: group_not_found, not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "group_not_found",
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.items.move",
+                "x-graphql-field": "Mutation.collaborationItemsMove",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/collaboration/items/{id}/messages": {
+            "post": {
+                "operationId": "collaborationMessagesAdd",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "Adds a message to an item, as the comment of the approval page does: only while the item is open or waiting.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "text"
+                                ],
+                                "properties": {
+                                    "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Adds a message to an item, as the comment of the approval page does: only while the item is open or waiting.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationMessage"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: closed, no_messages.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "closed",
+                                                        "no_messages"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: empty, too_long.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "empty",
+                                                        "too_long"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.messages.add",
+                "x-graphql-field": "Mutation.collaborationMessagesAdd",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/collaboration/items/{id}/read": {
+            "post": {
+                "operationId": "collaborationItemsMarkRead",
+                "tags": [
+                    "collaboration"
+                ],
+                "summary": "Marks an item and its messages read for the requester, as opening it on the collaboration page does.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Marks an item and its messages read for the requester, as opening it on the collaboration page does.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CollaborationItem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: no_handler.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "no_handler"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "collaboration.items.markRead",
+                "x-graphql-field": "Mutation.collaborationItemsMarkRead",
+                "x-exponential-scope": "edit"
+            }
+        },
         "/commerce/basket": {
             "post": {
                 "operationId": "commerceBasketCreate",
@@ -5594,7 +6845,7 @@
                 "tags": [
                     "editorial"
                 ],
-                "summary": "Adds a comment to a collaboration item the requester takes part in.",
+                "summary": "Adds a comment to a collaboration item the requester takes part in, while it is open or waiting (as the approval page).",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -5629,7 +6880,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Adds a comment to a collaboration item the requester takes part in.",
+                        "description": "Adds a comment to a collaboration item the requester takes part in, while it is open or waiting (as the approval page).",
                         "headers": {
                             "X-Exponential-Schema": {
                                 "$ref": "#/components/headers/X-Exponential-Schema"
@@ -5653,7 +6904,81 @@
                         "$ref": "#/components/responses/Forbidden"
                     },
                     "404": {
-                        "$ref": "#/components/responses/NotFound"
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: closed, no_messages.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "closed",
+                                                        "no_messages"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: invalid, too_long.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid",
+                                                        "too_long"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -66653,6 +67978,404 @@
                     }
                 }
             },
+            "CollaborationGroup": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "parentId",
+                    "title",
+                    "depth",
+                    "isMain",
+                    "items",
+                    "unreadItems"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "parentId": {
+                        "type": "integer",
+                        "description": "0: a group at the top."
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "depth": {
+                        "type": "integer"
+                    },
+                    "isMain": {
+                        "type": "boolean",
+                        "description": "The main group: where new items land; never renamed or deleted."
+                    },
+                    "items": {
+                        "type": "integer"
+                    },
+                    "unreadItems": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "CollaborationGroupDeleted": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "mainGroupId"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "mainGroupId": {
+                        "type": "integer",
+                        "description": "The items of the group and its subgroups are here now."
+                    }
+                }
+            },
+            "CollaborationGroups": {
+                "type": "object",
+                "required": [
+                    "mainGroupId",
+                    "items"
+                ],
+                "properties": {
+                    "mainGroupId": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CollaborationGroup"
+                        }
+                    }
+                }
+            },
+            "CollaborationItem": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "type",
+                    "typeName",
+                    "state",
+                    "title",
+                    "objectId",
+                    "version",
+                    "authorId",
+                    "authorName",
+                    "isCreator",
+                    "isApprover",
+                    "unread",
+                    "unreadMessages",
+                    "messageCount",
+                    "groupId",
+                    "groupTitle",
+                    "created",
+                    "modified"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "typeName": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "waiting",
+                            "approved",
+                            "denied",
+                            "open",
+                            "closed"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "authorId": {
+                        "type": "integer"
+                    },
+                    "authorName": {
+                        "type": "string",
+                        "description": "The name of the user who started the item."
+                    },
+                    "isCreator": {
+                        "type": "boolean"
+                    },
+                    "isApprover": {
+                        "type": "boolean"
+                    },
+                    "unread": {
+                        "type": "boolean",
+                        "description": "Not opened since it changed, or messages of others not read."
+                    },
+                    "unreadMessages": {
+                        "type": "integer"
+                    },
+                    "messageCount": {
+                        "type": "integer"
+                    },
+                    "groupId": {
+                        "type": "integer",
+                        "description": "The requester's group the item is filed in (0: none)."
+                    },
+                    "groupTitle": {
+                        "type": "string"
+                    },
+                    "created": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    }
+                }
+            },
+            "CollaborationItemDetail": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "type",
+                    "typeName",
+                    "state",
+                    "title",
+                    "objectId",
+                    "version",
+                    "authorId",
+                    "authorName",
+                    "isCreator",
+                    "isApprover",
+                    "unread",
+                    "unreadMessages",
+                    "messageCount",
+                    "groupId",
+                    "groupTitle",
+                    "created",
+                    "modified",
+                    "isParticipant",
+                    "participants",
+                    "messages",
+                    "messageTotal",
+                    "messageOffset"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "typeName": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "waiting",
+                            "approved",
+                            "denied",
+                            "open",
+                            "closed"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "authorId": {
+                        "type": "integer"
+                    },
+                    "authorName": {
+                        "type": "string",
+                        "description": "The name of the user who started the item."
+                    },
+                    "isCreator": {
+                        "type": "boolean"
+                    },
+                    "isApprover": {
+                        "type": "boolean"
+                    },
+                    "unread": {
+                        "type": "boolean",
+                        "description": "Not opened since it changed, or messages of others not read."
+                    },
+                    "unreadMessages": {
+                        "type": "integer"
+                    },
+                    "messageCount": {
+                        "type": "integer"
+                    },
+                    "groupId": {
+                        "type": "integer",
+                        "description": "The requester's group the item is filed in (0: none)."
+                    },
+                    "groupTitle": {
+                        "type": "string"
+                    },
+                    "created": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "isParticipant": {
+                        "type": "boolean",
+                        "description": "false: a filter of collaboration/item/access let the requester in."
+                    },
+                    "participants": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CollaborationParticipant"
+                        }
+                    },
+                    "messages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CollaborationMessage"
+                        },
+                        "description": "Oldest first."
+                    },
+                    "messageTotal": {
+                        "type": "integer"
+                    },
+                    "messageOffset": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "CollaborationItems": {
+                "type": "object",
+                "required": [
+                    "items",
+                    "total",
+                    "offset",
+                    "limit",
+                    "unreadItems"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CollaborationItem"
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "unreadItems": {
+                        "type": "integer",
+                        "description": "Every unread item of the requester, whatever the filters."
+                    }
+                }
+            },
+            "CollaborationMessage": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "authorId",
+                    "authorName",
+                    "text",
+                    "created",
+                    "isMine",
+                    "unread"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "authorId": {
+                        "type": "integer"
+                    },
+                    "authorName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "null when the author is gone."
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "created": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "isMine": {
+                        "type": "boolean"
+                    },
+                    "unread": {
+                        "type": "boolean",
+                        "description": "Written by someone else after the requester last read the item."
+                    }
+                }
+            },
+            "CollaborationParticipant": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "type",
+                    "role",
+                    "name",
+                    "isMe"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "The user id, or the user group's object id."
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "user",
+                            "group",
+                            "custom"
+                        ]
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "standard",
+                            "observer",
+                            "owner",
+                            "approver",
+                            "author",
+                            "custom"
+                        ]
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The user's or group's name; null when it is gone."
+                    },
+                    "isMe": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "CommerceAccount": {
                 "type": "object",
                 "required": [
@@ -73321,16 +75044,24 @@
                             "alias_taken",
                             "already_submitted",
                             "bad_request",
+                            "closed",
                             "conflict",
                             "contract_violation",
                             "disabled",
+                            "duplicate_title",
+                            "empty",
+                            "empty_title",
                             "exists",
                             "forbidden",
+                            "group_not_found",
                             "insufficient_scope",
                             "internal",
                             "invalid",
                             "invalid_language",
                             "invalid_placeholder",
+                            "main_group",
+                            "no_handler",
+                            "no_messages",
                             "not_a_draft",
                             "not_acceptable",
                             "not_api_submittable",
@@ -73338,10 +75069,14 @@
                             "not_found",
                             "not_written",
                             "original_location_gone",
+                            "parent_not_found",
                             "rate_limited",
                             "recipient_only",
                             "refused",
                             "secret_not_stored",
+                            "too_deep",
+                            "too_long",
+                            "too_many_groups",
                             "unauthorized",
                             "unavailable",
                             "unknown_field",
@@ -77732,5 +79467,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "77b1ff5e820a"
+    "x-exponential-operations-hash": "e014c02959fe"
 }
