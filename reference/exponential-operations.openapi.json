@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+fa86fa242246",
+        "version": "1.0.0+3be50b1534b6",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "fa86fa242246"
+        "x-exponential-schema-hash": "3be50b1534b6"
     },
     "security": [
         {},
@@ -64172,6 +64172,162 @@
                 "x-exponential-scope": "read"
             }
         },
+        "/webhooks/deliveries/replay": {
+            "post": {
+                "operationId": "webhooksReplay",
+                "tags": [
+                    "webhooks"
+                ],
+                "summary": "Sends a delivery again with its own delivery id (receivers de-duplicate by it), or the deliveries of an end point in a time range; never an event for one recipient.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "delivery": {
+                                        "type": "string",
+                                        "pattern": "^\\d{10,20}-[0-9a-f]{8}$",
+                                        "description": "One delivery (X-Exponential-Delivery)."
+                                    },
+                                    "endpoint": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "description": "With from and to: the deliveries of this end point."
+                                    },
+                                    "from": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "description": "ISO 8601, inclusive."
+                                    },
+                                    "to": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "description": "ISO 8601, inclusive; at most 7 days after from."
+                                    },
+                                    "result": {
+                                        "type": "string",
+                                        "enum": [
+                                            "gave-up",
+                                            "sent",
+                                            "any"
+                                        ],
+                                        "default": "gave-up",
+                                        "description": "Which deliveries of the range, by their last attempt."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sends a delivery again with its own delivery id (receivers de-duplicate by it), or the deliveries of an end point in a time range; never an event for one recipient.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebhooksReplay"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: invalid.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "webhooks.replay",
+                "x-graphql-field": "Mutation.webhooksReplay",
+                "x-exponential-scope": "webhooks"
+            }
+        },
         "/webhooks/endpoints": {
             "post": {
                 "operationId": "webhooksCreate",
@@ -64843,6 +64999,26 @@
                     "webhooks"
                 ],
                 "summary": "Replaces the signing secret of an end point with a new one, answered this once; every delivery from now on is signed with it.",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "graceSeconds": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 604800,
+                                        "default": 0,
+                                        "description": "Seconds the old secret keeps signing beside the new one (at most 7 days); 0: it is gone at once."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "parameters": [
                     {
                         "name": "name",
@@ -79116,6 +79292,55 @@
                     }
                 }
             },
+            "WebhooksReplay": {
+                "type": "object",
+                "required": [
+                    "items",
+                    "more"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WebhooksReplayed"
+                        }
+                    },
+                    "more": {
+                        "type": "boolean",
+                        "description": "The time range held more than 100 deliveries: replay the rest with a later from."
+                    }
+                }
+            },
+            "WebhooksReplayed": {
+                "type": "object",
+                "required": [
+                    "delivery",
+                    "endpoint",
+                    "queued",
+                    "reason"
+                ],
+                "properties": {
+                    "delivery": {
+                        "type": "string"
+                    },
+                    "endpoint": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "queued": {
+                        "type": "boolean"
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why it was not queued, null when it was: pending (still waiting in the outbox), not_found, endpoint_gone, event_gone (no longer in the event journal, or a test ping), recipient_only, not_wanted (the end point no longer asks for it), not_written."
+                    }
+                }
+            },
             "WebhooksSaved": {
                 "type": "object",
                 "required": [
@@ -79139,7 +79364,8 @@
                 "type": "object",
                 "required": [
                     "name",
-                    "secret"
+                    "secret",
+                    "graceUntil"
                 ],
                 "properties": {
                     "name": {
@@ -79148,6 +79374,13 @@
                     "secret": {
                         "type": "string",
                         "description": "The new signing secret, shown this once and never again."
+                    },
+                    "graceUntil": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ISO 8601: until then every delivery is signed with the old secret too (two sha256= values); null: the old secret is gone now."
                     }
                 }
             },
@@ -79843,5 +80076,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "e54f8bbf044b"
+    "x-exponential-operations-hash": "2b109d1eeafe"
 }
