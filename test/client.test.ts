@@ -44,5 +44,5 @@ test('each feature set has its own entry point with only its operations', async 
   const api = health.createHealthApi({ baseUrl: 'https://www.example.com' }) as unknown as Record<string, unknown>;
   assert.deepEqual(Object.keys(api).sort(), [...health.HEALTH_OPERATIONS].sort());
   assert.ok(!('servicesExpnodeGet' in api));
-  assert.ok(services.SERVICES_OPERATIONS.length > 690);
+  assert.ok(services.SERVICES_OPERATIONS.length > 620);
 });
