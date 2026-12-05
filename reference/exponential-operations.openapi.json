@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+435735847c5b",
+        "version": "1.0.0+0858ce77cc6e",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "435735847c5b"
+        "x-exponential-schema-hash": "0858ce77cc6e"
     },
     "security": [
         {},
@@ -35,7 +35,7 @@
         },
         {
             "name": "account",
-            "description": "Self-service of the signed-in user: who am I, preferences the site opens, the own API keys."
+            "description": "Self-service of the signed-in user: who am I, profile and picture, e-mail address, password, sessions, preferences, own API keys, data export and deletion."
         },
         {
             "name": "ai",
@@ -506,6 +506,401 @@
                 "x-exponential-scope": "edit"
             }
         },
+        "/account/avatar": {
+            "delete": {
+                "operationId": "accountAvatarDelete",
+                "tags": [
+                    "account"
+                ],
+                "summary": "Remove the picture; published as a new version.",
+                "responses": {
+                    "200": {
+                        "description": "Remove the picture; published as a new version.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountProfile"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.avatar.delete",
+                "x-graphql-field": "Mutation.accountAvatarDelete",
+                "x-exponential-scope": "edit"
+            },
+            "put": {
+                "operationId": "accountAvatarSet",
+                "tags": [
+                    "account"
+                ],
+                "summary": "A new picture (JPEG, PNG, GIF or WebP, base64) in the image field AvatarField; published as a new version.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "name",
+                                    "data"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9 ._\\-]{1,100}\\.(jpe?g|png|gif|webp)$",
+                                        "description": "The file name."
+                                    },
+                                    "data": {
+                                        "type": "string",
+                                        "minLength": 4,
+                                        "maxLength": 22369624,
+                                        "description": "The file, base64; at most [AccountApiSettings] AvatarMaxBytes."
+                                    },
+                                    "alternativeText": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "A new picture (JPEG, PNG, GIF or WebP, base64) in the image field AvatarField; published as a new version.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountProfile"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.avatar.set",
+                "x-graphql-field": "Mutation.accountAvatarSet",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/account/email": {
+            "post": {
+                "operationId": "accountEmailChange",
+                "tags": [
+                    "account"
+                ],
+                "summary": "A new e-mail address with the current password; it takes effect once confirmed from the new mailbox. Not with an API key, not for two-step accounts.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "currentPassword",
+                                    "newEmail"
+                                ],
+                                "properties": {
+                                    "currentPassword": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                    },
+                                    "newEmail": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 254
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "A new e-mail address with the current password; it takes effect once confirmed from the new mailbox. Not with an API key, not for two-step accounts.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountEmailChange"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.email.change",
+                "x-graphql-field": "Mutation.accountEmailChange",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/account/gdpr/deletion": {
+            "delete": {
+                "operationId": "accountGdprDeletionCancel",
+                "tags": [
+                    "account"
+                ],
+                "summary": "Cancel the deletion request before it is due.",
+                "responses": {
+                    "200": {
+                        "description": "Cancel the deletion request before it is due.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountDeletion"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.gdpr.deletion.cancel",
+                "x-graphql-field": "Mutation.accountGdprDeletionCancel",
+                "x-exponential-scope": "edit"
+            },
+            "post": {
+                "operationId": "accountGdprDeletionRequest",
+                "tags": [
+                    "account"
+                ],
+                "summary": "Ask to delete the account, with the current password and the login typed again; carried out after the cooling-off period. Not with an API key, not for two-step accounts.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "currentPassword",
+                                    "confirmLogin"
+                                ],
+                                "properties": {
+                                    "currentPassword": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                    },
+                                    "confirmLogin": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 150,
+                                        "description": "The login of the account, typed again."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ask to delete the account, with the current password and the login typed again; carried out after the cooling-off period. Not with an API key, not for two-step accounts.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountDeletion"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.gdpr.deletion.request",
+                "x-graphql-field": "Mutation.accountGdprDeletionRequest",
+                "x-exponential-scope": "edit"
+            },
+            "get": {
+                "operationId": "accountGdprDeletionStatus",
+                "tags": [
+                    "account"
+                ],
+                "summary": "Whether the user asked to delete the account, and when it is due.",
+                "responses": {
+                    "200": {
+                        "description": "Whether the user asked to delete the account, and when it is due.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountDeletion"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.gdpr.deletion.status",
+                "x-graphql-field": "Query.accountGdprDeletionStatus",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/account/gdpr/export": {
+            "get": {
+                "operationId": "accountGdprExport",
+                "tags": [
+                    "account"
+                ],
+                "summary": "The account as exp:user:export writes it (login, e-mail, names, state, groups, last visit; never a password).",
+                "responses": {
+                    "200": {
+                        "description": "The account as exp:user:export writes it (login, e-mail, names, state, groups, last visit; never a password).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountExport"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.gdpr.export",
+                "x-graphql-field": "Query.accountGdprExport",
+                "x-exponential-scope": "read"
+            }
+        },
         "/account/me": {
             "get": {
                 "operationId": "accountMe",
@@ -735,6 +1130,134 @@
                 },
                 "x-exponential-operation": "account.preferencesSet",
                 "x-graphql-field": "Mutation.accountPreferencesSet",
+                "x-exponential-scope": "edit"
+            }
+        },
+        "/account/profile": {
+            "get": {
+                "operationId": "accountProfileGet",
+                "tags": [
+                    "account"
+                ],
+                "summary": "The fields of the user's own object that the API may answer, which of them may be changed, the picture.",
+                "responses": {
+                    "200": {
+                        "description": "The fields of the user's own object that the API may answer, which of them may be changed, the picture.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountProfile"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.profile.get",
+                "x-graphql-field": "Query.accountProfileGet",
+                "x-exponential-scope": "read"
+            },
+            "patch": {
+                "operationId": "accountProfileUpdate",
+                "tags": [
+                    "account"
+                ],
+                "summary": "Change fields of the user's own object that the site opens (ProfileFieldList[]); published as a new version.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "fields"
+                                ],
+                                "properties": {
+                                    "fields": {
+                                        "type": "array",
+                                        "minItems": 1,
+                                        "maxItems": 50,
+                                        "items": {
+                                            "type": "object",
+                                            "additionalProperties": false,
+                                            "required": [
+                                                "identifier",
+                                                "value"
+                                            ],
+                                            "properties": {
+                                                "identifier": {
+                                                    "type": "string",
+                                                    "pattern": "^[a-z0-9_]{1,50}$"
+                                                },
+                                                "value": {
+                                                    "type": "string",
+                                                    "maxLength": 10000
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Change fields of the user's own object that the site opens (ProfileFieldList[]); published as a new version.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountProfile"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "account.profile.update",
+                "x-graphql-field": "Mutation.accountProfileUpdate",
                 "x-exponential-scope": "edit"
             }
         },
@@ -58218,6 +58741,184 @@
                     }
                 }
             },
+            "AccountAvatar": {
+                "type": "object",
+                "required": [
+                    "url",
+                    "width",
+                    "height",
+                    "mimeType",
+                    "alternativeText"
+                ],
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "width": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "height": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "mimeType": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "alternativeText": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AccountDeletion": {
+                "type": "object",
+                "required": [
+                    "pending",
+                    "mode",
+                    "requested",
+                    "due",
+                    "coolingOffDays"
+                ],
+                "properties": {
+                    "pending": {
+                        "type": "boolean"
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "deactivate",
+                            "remove"
+                        ],
+                        "description": "What happens when it is due: deactivate (an administrator can undo it) or remove (for good)."
+                    },
+                    "requested": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "due": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "coolingOffDays": {
+                        "type": "integer",
+                        "description": "Days between a request and its execution."
+                    }
+                }
+            },
+            "AccountEmailChange": {
+                "type": "object",
+                "required": [
+                    "status",
+                    "email"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "changed",
+                            "pending_confirmation",
+                            "unchanged"
+                        ],
+                        "description": "pending_confirmation: the link went to the new address; the account keeps its address until it is followed."
+                    },
+                    "email": {
+                        "type": "string",
+                        "description": "The new address, masked."
+                    }
+                }
+            },
+            "AccountExport": {
+                "type": "object",
+                "required": [
+                    "format",
+                    "exported",
+                    "account"
+                ],
+                "properties": {
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "exp-user-export"
+                        ]
+                    },
+                    "exported": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "account": {
+                        "$ref": "#/components/schemas/AccountExportRow"
+                    }
+                }
+            },
+            "AccountExportRow": {
+                "type": "object",
+                "description": "The columns of exp:user:export; never a password or its hash.",
+                "required": [
+                    "id",
+                    "login",
+                    "email",
+                    "first_name",
+                    "last_name",
+                    "name",
+                    "enabled",
+                    "states",
+                    "groups",
+                    "main_group",
+                    "last_visit",
+                    "login_count"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "states": {
+                        "type": "string",
+                        "description": "Separated by |."
+                    },
+                    "groups": {
+                        "type": "string",
+                        "description": "Node ids separated by |."
+                    },
+                    "main_group": {
+                        "type": "integer"
+                    },
+                    "last_visit": {
+                        "type": "string"
+                    },
+                    "login_count": {
+                        "type": "integer"
+                    }
+                }
+            },
             "AccountGroup": {
                 "type": "object",
                 "required": [
@@ -58329,6 +59030,79 @@
                         "items": {
                             "$ref": "#/components/schemas/AccountPreference"
                         }
+                    }
+                }
+            },
+            "AccountProfile": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "class",
+                    "fields",
+                    "avatarField",
+                    "avatar"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "class": {
+                        "type": "string"
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountProfileField"
+                        }
+                    },
+                    "avatarField": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The image field of the picture; null when the site has none."
+                    },
+                    "avatar": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AccountAvatar"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            },
+            "AccountProfileField": {
+                "type": "object",
+                "required": [
+                    "identifier",
+                    "name",
+                    "datatype",
+                    "value",
+                    "editable"
+                ],
+                "properties": {
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "datatype": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The field as text; an image as the address of its original; null when empty."
+                    },
+                    "editable": {
+                        "type": "boolean",
+                        "description": "accountProfileUpdate may change it ([AccountApiSettings] ProfileFieldList[])."
                     }
                 }
             },
@@ -68802,5 +69576,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "6cf3b1ff0747"
+    "x-exponential-operations-hash": "ffd296832edb"
 }
