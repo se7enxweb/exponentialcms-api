@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+fe8acd29192a",
+        "version": "1.0.0+703843c15d9d",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "fe8acd29192a"
+        "x-exponential-schema-hash": "703843c15d9d"
     },
     "security": [
         {},
@@ -84,6 +84,10 @@
         {
             "name": "media",
             "description": "Images and files for front ends: the alias catalogue, srcset and focal point of an image, file metadata."
+        },
+        {
+            "name": "navigation",
+            "description": "Menus and the breadcrumb, as the requester may read them."
         },
         {
             "name": "newsletter",
@@ -4600,6 +4604,179 @@
                 },
                 "x-exponential-operation": "media.image",
                 "x-graphql-field": "Query.mediaImage",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/navigation/breadcrumb": {
+            "get": {
+                "operationId": "navigationBreadcrumb",
+                "tags": [
+                    "navigation"
+                ],
+                "summary": "The path from the site's root to a node, as the requester may read it.",
+                "parameters": [
+                    {
+                        "name": "nodeId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The path from the site's root to a node, as the requester may read it.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NavigationBreadcrumb"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "navigation.breadcrumb",
+                "x-graphql-field": "Query.navigationBreadcrumb",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/navigation/menu": {
+            "get": {
+                "operationId": "navigationMenu",
+                "tags": [
+                    "navigation"
+                ],
+                "summary": "The menu below a node (the site's root by default), up to four levels, as the parent sorts its children.",
+                "parameters": [
+                    {
+                        "name": "rootNodeId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "top",
+                                "left",
+                                "all"
+                            ],
+                            "default": "top",
+                            "description": "top or left: the classes of menu.ini [MenuContentSettings]; all: every class."
+                        },
+                        "description": "top or left: the classes of menu.ini [MenuContentSettings]; all: every class."
+                    },
+                    {
+                        "name": "classes",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "maxItems": 50,
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_]{1,100}$"
+                            },
+                            "description": "These classes instead of the kind's."
+                        },
+                        "style": "form",
+                        "explode": false,
+                        "description": "These classes instead of the kind's."
+                    },
+                    {
+                        "name": "depth",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 50,
+                            "description": "Children per level at most."
+                        },
+                        "description": "Children per level at most."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The menu below a node (the site's root by default), up to four levels, as the parent sorts its children.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NavigationMenu"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "navigation.menu",
+                "x-graphql-field": "Query.navigationMenu",
                 "x-exponential-scope": "read"
             }
         },
@@ -63222,6 +63399,99 @@
                     }
                 }
             },
+            "NavigationBreadcrumb": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "description": "From the root to the node.",
+                        "items": {
+                            "$ref": "#/components/schemas/NavigationCrumb"
+                        }
+                    }
+                }
+            },
+            "NavigationCrumb": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "name",
+                    "url",
+                    "classIdentifier"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "The address of the node in this siteaccess, from the root (\"/\" for the root)."
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    }
+                }
+            },
+            "NavigationMenu": {
+                "type": "object",
+                "required": [
+                    "rootNodeId",
+                    "items"
+                ],
+                "properties": {
+                    "rootNodeId": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NavigationMenuItem"
+                        }
+                    }
+                }
+            },
+            "NavigationMenuItem": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "name",
+                    "url",
+                    "classIdentifier",
+                    "hasChildren",
+                    "children"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "The address of the node in this siteaccess, from the root (\"/\" for the root)."
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "hasChildren": {
+                        "type": "boolean",
+                        "description": "It has menu children, also below the depth asked for."
+                    },
+                    "children": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NavigationMenuItem"
+                        }
+                    }
+                }
+            },
             "NewsletterConfirmPayload": {
                 "type": "object",
                 "required": [
@@ -66006,5 +66276,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "e450e8d2eb81"
+    "x-exponential-operations-hash": "920542f46219"
 }
