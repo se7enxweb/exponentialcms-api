@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+bd6b03665f0f",
+        "version": "1.0.0+0f5bce08c8a3",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "bd6b03665f0f"
+        "x-exponential-schema-hash": "0f5bce08c8a3"
     },
     "security": [
         {},
@@ -40,6 +40,10 @@
         {
             "name": "analytics",
             "description": "View counts of locations, the most viewed content of a subtree, and publishing activity per day and class."
+        },
+        {
+            "name": "appstore",
+            "description": "The App Store: catalogue, app detail, the purchases and license keys of the buyer, install runs."
         },
         {
             "name": "audit",
@@ -816,6 +820,407 @@
                 },
                 "x-exponential-operation": "analytics.views",
                 "x-graphql-field": "Query.analyticsViews",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/appstore/apps": {
+            "get": {
+                "operationId": "appstoreCatalogue",
+                "tags": [
+                    "appstore"
+                ],
+                "summary": "The catalogue as the App Store shows it: Supported before Approved, then the most downloaded; by words, category, official status and price.",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "description": "Words in the name, title, description or keywords."
+                        },
+                        "description": "Words in the name, title, description or keywords."
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_\\-]{1,64}$"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "supported",
+                                "approved",
+                                "community"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "paid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "description": "true: only paid apps; false: only free ones."
+                        },
+                        "description": "true: only paid apps; false: only free ones."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 24
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The catalogue as the App Store shows it: Supported before Approved, then the most downloaded; by words, category, official status and price.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppstoreApps"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "appstore.catalogue",
+                "x-graphql-field": "Query.appstoreCatalogue",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/appstore/apps/{vendor}/{package}": {
+            "get": {
+                "operationId": "appstoreApp",
+                "tags": [
+                    "appstore"
+                ],
+                "summary": "One app: its stable releases with their PHP compatibility here, its license and the stores that sell it.",
+                "parameters": [
+                    {
+                        "name": "vendor",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]([_.\\-]?[a-z0-9]+)*$"
+                        }
+                    },
+                    {
+                        "name": "package",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]([_.\\-]?[a-z0-9]+)*$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "One app: its stable releases with their PHP compatibility here, its license and the stores that sell it.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppstoreAppDetail"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "appstore.app",
+                "x-graphql-field": "Query.appstoreApp",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/appstore/categories": {
+            "get": {
+                "operationId": "appstoreCategories",
+                "tags": [
+                    "appstore"
+                ],
+                "summary": "The App Store's categories with the number of apps the display rules show.",
+                "responses": {
+                    "200": {
+                        "description": "The App Store's categories with the number of apps the display rules show.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppstoreCategories"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "appstore.categories",
+                "x-graphql-field": "Query.appstoreCategories",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/appstore/licenses": {
+            "get": {
+                "operationId": "appstoreLicenses",
+                "tags": [
+                    "appstore"
+                ],
+                "summary": "The license keys of the requester's purchases, masked (every one with appstore/install); a key is never answered in full.",
+                "responses": {
+                    "200": {
+                        "description": "The license keys of the requester's purchases, masked (every one with appstore/install); a key is never answered in full.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppstoreLicenses"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "appstore.licenses",
+                "x-graphql-field": "Query.appstoreLicenses",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/appstore/purchases": {
+            "get": {
+                "operationId": "appstorePurchases",
+                "tags": [
+                    "appstore"
+                ],
+                "summary": "The apps the requester bought for this site (every purchase with appstore/install).",
+                "responses": {
+                    "200": {
+                        "description": "The apps the requester bought for this site (every purchase with appstore/install).",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppstorePurchases"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "appstore.purchases",
+                "x-graphql-field": "Query.appstorePurchases",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/appstore/runs": {
+            "get": {
+                "operationId": "appstoreInstallStatus",
+                "tags": [
+                    "appstore"
+                ],
+                "summary": "The install, update, remove and rollback runs of this site, newest first, with their progress.",
+                "parameters": [
+                    {
+                        "name": "package",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]([_.\\-]?[a-z0-9]+)*/[a-z0-9]([_.\\-]{0,2}[a-z0-9]+)*$"
+                        }
+                    },
+                    {
+                        "name": "run",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]{8}-[0-9]{6}-[a-f0-9]{8}$",
+                            "description": "One run by its id."
+                        },
+                        "description": "One run by its id."
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The install, update, remove and rollback runs of this site, newest first, with their progress.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppstoreRuns"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "appstore.installStatus",
+                "x-graphql-field": "Query.appstoreInstallStatus",
                 "x-exponential-scope": "read"
             }
         },
@@ -57046,6 +57451,576 @@
                     }
                 }
             },
+            "AppstoreApp": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "title",
+                    "description",
+                    "type",
+                    "category",
+                    "subcategory",
+                    "status",
+                    "statusLabel",
+                    "replacedBy",
+                    "latest",
+                    "latestTime",
+                    "downloads",
+                    "monthly",
+                    "favers",
+                    "abandoned",
+                    "repository",
+                    "url",
+                    "source",
+                    "paid",
+                    "priceText",
+                    "installed",
+                    "hasUpdate"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "vendor/package"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "The Composer type."
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "subcategory": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "The official status: supported, approved, community, deprecated or empty."
+                    },
+                    "statusLabel": {
+                        "type": "string"
+                    },
+                    "replacedBy": {
+                        "type": "string"
+                    },
+                    "latest": {
+                        "type": "string",
+                        "description": "The newest stable release, empty when unknown."
+                    },
+                    "latestTime": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "downloads": {
+                        "type": "integer"
+                    },
+                    "monthly": {
+                        "type": "integer"
+                    },
+                    "favers": {
+                        "type": "integer"
+                    },
+                    "abandoned": {
+                        "type": "boolean"
+                    },
+                    "repository": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "paid": {
+                        "type": "boolean"
+                    },
+                    "priceText": {
+                        "type": "string"
+                    },
+                    "installed": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The version this site has; null when not installed or not answered (appstore/read only)."
+                    },
+                    "hasUpdate": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "AppstoreAppDetail": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "title",
+                    "description",
+                    "type",
+                    "category",
+                    "subcategory",
+                    "status",
+                    "statusLabel",
+                    "replacedBy",
+                    "latest",
+                    "latestTime",
+                    "downloads",
+                    "monthly",
+                    "favers",
+                    "abandoned",
+                    "repository",
+                    "url",
+                    "source",
+                    "paid",
+                    "priceText",
+                    "installed",
+                    "hasUpdate",
+                    "homepage",
+                    "license",
+                    "php",
+                    "versions",
+                    "offers",
+                    "licensed"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "vendor/package"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "The Composer type."
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "subcategory": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "The official status: supported, approved, community, deprecated or empty."
+                    },
+                    "statusLabel": {
+                        "type": "string"
+                    },
+                    "replacedBy": {
+                        "type": "string"
+                    },
+                    "latest": {
+                        "type": "string",
+                        "description": "The newest stable release, empty when unknown."
+                    },
+                    "latestTime": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "downloads": {
+                        "type": "integer"
+                    },
+                    "monthly": {
+                        "type": "integer"
+                    },
+                    "favers": {
+                        "type": "integer"
+                    },
+                    "abandoned": {
+                        "type": "boolean"
+                    },
+                    "repository": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "paid": {
+                        "type": "boolean"
+                    },
+                    "priceText": {
+                        "type": "string"
+                    },
+                    "installed": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The version this site has; null when not installed or not answered (appstore/read only)."
+                    },
+                    "hasUpdate": {
+                        "type": "boolean"
+                    },
+                    "homepage": {
+                        "type": "string"
+                    },
+                    "license": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "php": {
+                        "type": "string"
+                    },
+                    "versions": {
+                        "type": "array",
+                        "description": "Stable releases, newest first (at most 20).",
+                        "items": {
+                            "$ref": "#/components/schemas/AppstoreVersion"
+                        }
+                    },
+                    "offers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AppstoreOffer"
+                        }
+                    },
+                    "licensed": {
+                        "type": "boolean",
+                        "description": "This site holds a license key for it."
+                    }
+                }
+            },
+            "AppstoreApps": {
+                "type": "object",
+                "required": [
+                    "total",
+                    "offset",
+                    "limit",
+                    "items"
+                ],
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AppstoreApp"
+                        }
+                    }
+                }
+            },
+            "AppstoreCategories": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AppstoreCategory"
+                        }
+                    }
+                }
+            },
+            "AppstoreCategory": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "label",
+                    "count"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "AppstoreLicense": {
+                "type": "object",
+                "required": [
+                    "package",
+                    "store",
+                    "registry",
+                    "key",
+                    "present"
+                ],
+                "properties": {
+                    "package": {
+                        "type": "string"
+                    },
+                    "store": {
+                        "type": "string"
+                    },
+                    "registry": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string",
+                        "description": "The key, masked: only its last four characters."
+                    },
+                    "present": {
+                        "type": "boolean",
+                        "description": "The key is in the secret store."
+                    }
+                }
+            },
+            "AppstoreLicenses": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AppstoreLicense"
+                        }
+                    }
+                }
+            },
+            "AppstoreOffer": {
+                "type": "object",
+                "required": [
+                    "store",
+                    "title",
+                    "priceText",
+                    "paid",
+                    "recurring",
+                    "onSale",
+                    "pageUrl"
+                ],
+                "properties": {
+                    "store": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "priceText": {
+                        "type": "string"
+                    },
+                    "paid": {
+                        "type": "boolean"
+                    },
+                    "recurring": {
+                        "type": "boolean"
+                    },
+                    "onSale": {
+                        "type": "boolean"
+                    },
+                    "pageUrl": {
+                        "type": "string"
+                    }
+                }
+            },
+            "AppstorePurchase": {
+                "type": "object",
+                "required": [
+                    "package",
+                    "title",
+                    "store",
+                    "registry",
+                    "claimed",
+                    "mine",
+                    "installed"
+                ],
+                "properties": {
+                    "package": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "store": {
+                        "type": "string"
+                    },
+                    "registry": {
+                        "type": "string"
+                    },
+                    "claimed": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "mine": {
+                        "type": "boolean",
+                        "description": "The requester claimed it."
+                    },
+                    "installed": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The version this site has."
+                    }
+                }
+            },
+            "AppstorePurchases": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AppstorePurchase"
+                        }
+                    }
+                }
+            },
+            "AppstoreRun": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "action",
+                    "package",
+                    "version",
+                    "method",
+                    "status",
+                    "user",
+                    "created",
+                    "started",
+                    "finished",
+                    "progress"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "package": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "user": {
+                        "type": "string",
+                        "description": "The login of who started it."
+                    },
+                    "created": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "started": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "finished": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "progress": {
+                        "type": "object",
+                        "required": [
+                            "done",
+                            "total",
+                            "message"
+                        ],
+                        "properties": {
+                            "done": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "AppstoreRuns": {
+                "type": "object",
+                "required": [
+                    "items"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AppstoreRun"
+                        }
+                    }
+                }
+            },
+            "AppstoreVersion": {
+                "type": "object",
+                "required": [
+                    "version",
+                    "time",
+                    "php",
+                    "phpCompatible",
+                    "license"
+                ],
+                "properties": {
+                    "version": {
+                        "type": "string"
+                    },
+                    "time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "php": {
+                        "type": "string",
+                        "description": "The PHP constraint of the release."
+                    },
+                    "phpCompatible": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "This site's PHP satisfies it; null when it cannot be read."
+                    },
+                    "license": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
             "AuditChain": {
                 "type": "object",
                 "required": [
@@ -61916,5 +62891,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "7540ae3c5d38"
+    "x-exponential-operations-hash": "82e76a3a2420"
 }
