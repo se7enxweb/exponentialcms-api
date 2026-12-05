@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+300a9fd1346d",
+        "version": "1.0.0+550a36f5fd9a",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "300a9fd1346d"
+        "x-exponential-schema-hash": "550a36f5fd9a"
     },
     "security": [
         {},
@@ -156,6 +156,10 @@
         {
             "name": "services",
             "description": "The ezjscore server functions this site opted in to (expservices and others), typed."
+        },
+        {
+            "name": "shield",
+            "description": "The request shield: its state and what it did (refused, checked, watched requests)."
         },
         {
             "name": "sites",
@@ -55171,6 +55175,144 @@
                 "x-exponential-scope": "read"
             }
         },
+        "/shield/events": {
+            "get": {
+                "operationId": "shieldEvents",
+                "tags": [
+                    "shield"
+                ],
+                "summary": "What the shield did in the last hours: counts by group, action and rule, and the newest entries.",
+                "parameters": [
+                    {
+                        "name": "hours",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 168,
+                            "default": 24
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 500,
+                            "default": 50,
+                            "description": "How many of the newest entries."
+                        },
+                        "description": "How many of the newest entries."
+                    },
+                    {
+                        "name": "group",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "refused",
+                                "checked",
+                                "watched",
+                                "other"
+                            ],
+                            "default": "all",
+                            "description": "Only the entries of this group."
+                        },
+                        "description": "Only the entries of this group."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "What the shield did in the last hours: counts by group, action and rule, and the newest entries.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShieldEvents"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "shield.events",
+                "x-graphql-field": "Query.shieldEvents",
+                "x-exponential-scope": "read"
+            }
+        },
+        "/shield/status": {
+            "get": {
+                "operationId": "shieldStatus",
+                "tags": [
+                    "shield"
+                ],
+                "summary": "The state of the request shield: mode, paused, hooked, versions, store and tier, and the rule error.",
+                "responses": {
+                    "200": {
+                        "description": "The state of the request shield: mode, paused, hooked, versions, store and tier, and the rule error.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShieldStatus"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "shield.status",
+                "x-graphql-field": "Query.shieldStatus",
+                "x-exponential-scope": "read"
+            }
+        },
         "/sites/sites": {
             "get": {
                 "operationId": "sitesList",
@@ -65647,6 +65789,237 @@
                     }
                 }
             },
+            "ShieldCount": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "count"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "ShieldEvent": {
+                "type": "object",
+                "required": [
+                    "time",
+                    "action",
+                    "group",
+                    "status",
+                    "reason",
+                    "rule",
+                    "method",
+                    "url",
+                    "client"
+                ],
+                "properties": {
+                    "time": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "group": {
+                        "type": "string",
+                        "enum": [
+                            "refused",
+                            "checked",
+                            "watched",
+                            "other"
+                        ]
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "rule": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "client": {
+                        "type": "string",
+                        "description": "The client address, shortened to its network unless [ApiSettings] FullClientAddress=enabled."
+                    }
+                }
+            },
+            "ShieldEvents": {
+                "type": "object",
+                "required": [
+                    "hours",
+                    "since",
+                    "readable",
+                    "lines",
+                    "groups",
+                    "checksSent",
+                    "checksPassed",
+                    "actions",
+                    "rules",
+                    "items"
+                ],
+                "properties": {
+                    "hours": {
+                        "type": "integer"
+                    },
+                    "since": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "readable": {
+                        "type": "boolean",
+                        "description": "The log file could be read."
+                    },
+                    "lines": {
+                        "type": "integer",
+                        "description": "Log entries in the period."
+                    },
+                    "groups": {
+                        "type": "object",
+                        "required": [
+                            "refused",
+                            "checked",
+                            "watched",
+                            "other"
+                        ],
+                        "properties": {
+                            "refused": {
+                                "type": "integer"
+                            },
+                            "checked": {
+                                "type": "integer"
+                            },
+                            "watched": {
+                                "type": "integer"
+                            },
+                            "other": {
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    "checksSent": {
+                        "type": "integer"
+                    },
+                    "checksPassed": {
+                        "type": "integer"
+                    },
+                    "actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShieldCount"
+                        }
+                    },
+                    "rules": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShieldCount"
+                        },
+                        "description": "The 25 rules that matched most."
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShieldEvent"
+                        },
+                        "description": "The newest entries first."
+                    }
+                }
+            },
+            "ShieldStatus": {
+                "type": "object",
+                "required": [
+                    "mode",
+                    "paused",
+                    "hooked",
+                    "extensionVersion",
+                    "libraryVersion",
+                    "ruleSource",
+                    "store",
+                    "logLevel",
+                    "tier",
+                    "plugins",
+                    "stats",
+                    "error"
+                ],
+                "properties": {
+                    "mode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "enforce, monitor or off, as the rule file says (null: the rules could not be read)."
+                    },
+                    "paused": {
+                        "type": "boolean",
+                        "description": "Switched off in the admin for the moment."
+                    },
+                    "hooked": {
+                        "type": "boolean",
+                        "description": "config.php loads the shield for this kind of request."
+                    },
+                    "extensionVersion": {
+                        "type": "string"
+                    },
+                    "libraryVersion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "ruleSource": {
+                        "type": "string",
+                        "description": "Where the main rule file comes from: site, extension or constant."
+                    },
+                    "store": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "logLevel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "plugins": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "stats": {
+                        "type": "boolean"
+                    },
+                    "error": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why the rules cannot be used (as the shield would meet it)."
+                    }
+                }
+            },
             "SitesConfig": {
                 "type": "object",
                 "required": [
@@ -67309,5 +67682,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "880c6c3e364f"
+    "x-exponential-operations-hash": "f4decc5a446a"
 }

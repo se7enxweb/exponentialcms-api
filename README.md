@@ -107,6 +107,7 @@ reference document holds reads only today, because a site opts in to writes itse
 - [The newsletter API (cjw_newsletter)](https://github.com/se7enxweb/cjw_newsletter/blob/master/doc/newsletter-api.md)
 - [The AI API (expai)](https://github.com/se7enxweb/expai/blob/main/doc/ai-api.md)
 - [The translation API (expai)](https://github.com/se7enxweb/expai/blob/main/doc/translation-api.md)
+- [The request shield API (exp_request_shield)](https://github.com/se7enxweb/exp_request_shield/blob/main/doc/api.md)
 
 ## License
 
