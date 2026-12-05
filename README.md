@@ -103,6 +103,7 @@ reference document holds reads only today, because a site opts in to writes itse
 - [The tickets API (ticketsystem)](https://github.com/se7enxweb/ticketsystem/blob/main/doc/tickets-api.md)
 - [The App Store API (exp_app_store)](https://github.com/se7enxweb/exp_app_store/blob/main/doc/app-store-api.md)
 - [The ratings API (ezstarrating)](https://github.com/se7enxweb/ezstarrating/blob/master/doc/ratings-api.md)
+- [Page meta data (xrowmetadata)](https://github.com/se7enxweb/xrowmetadata/blob/master/doc/meta-api.md)
 - [The newsletter API (cjw_newsletter)](https://github.com/se7enxweb/cjw_newsletter/blob/master/doc/newsletter-api.md)
 - [The AI API (expai)](https://github.com/se7enxweb/expai/blob/main/doc/ai-api.md)
 
