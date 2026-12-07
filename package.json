@@ -78,7 +78,7 @@
     "provenance": true
   },
   "devDependencies": {
-    "@exponentialcms/codegen": "github:se7enxweb/exponentialcms-codegen#574095be330302442a982642c575ac8805f1a7b5",
+    "@exponentialcms/codegen": "github:se7enxweb/exponentialcms-codegen#5718f8060f4e6a1a38a2742c7e335276daaeafb6",
     "@types/node": "20.19.43",
     "typescript": "5.9.3"
   }
