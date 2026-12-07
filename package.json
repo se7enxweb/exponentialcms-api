@@ -16,7 +16,7 @@
     "type": "git",
     "url": "git+https://github.com/se7enxweb/exponentialcms-api.git"
   },
-  "license": "(GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT)",
+  "license": "MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later",
   "author": "Exponential Foundation and 7x <info@se7enx.com>",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -51,7 +51,8 @@
     "src",
     "reference",
     "README.md",
-    "LICENSE",
+    "CHANGELOG.md",
+    "LICENSING.md",
     "LICENSE-*"
   ],
   "sideEffects": false,
@@ -69,7 +70,8 @@
     "prepack": "npm run build"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "devDependencies": {
     "@exponentialcms/codegen": "github:se7enxweb/exponentialcms-codegen#574095be330302442a982642c575ac8805f1a7b5",

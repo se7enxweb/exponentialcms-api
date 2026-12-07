@@ -1,6 +1,6 @@
 # @exponentialcms/api
 
-[![CI](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE) ![npm: not published yet](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)
+[![CI](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml) [![License: MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later](https://img.shields.io/badge/license-MIT%20OR%20LGPL--2.1--or--later%20OR%20GPL--2.0--or--later-blue)](LICENSING.md) ![npm: not published yet](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)
 
 The typed TypeScript client of every **feature set** of the Exponential API contract: health, search, media, languages, SEO and routing, taxonomy (eZ Tags), webhooks, accounts, multi-site, analytics, audit, bulk content jobs, jobs, newsletter sign-up, help desk tickets, the App Store, the event feed, forms, commerce, access (what may I do), navigation, relations and the trash, cache purge, e-mail preferences, bookmarks, comments and reviews, JSON feeds, the state of the migrations, content as PDF, star ratings, versions and approvals, notifications, Exponential Intelligence, the tron tool catalogue, the services bridge
 (about 700 ezjscore server functions a site may opt in to), the operation list, and every set that follows. It is
@@ -111,7 +111,9 @@ reference document holds reads only today, because a site opts in to writes itse
 
 ## License
 
-Available under the GNU General Public License v2.0 or later, the GNU Lesser General Public License v2.1
-or later, or the MIT License, at your choice: `(GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT)`.
-Copyright (c) 2026 7x (se7enx.com); Copyright (C) Exponential Foundation and 7x. See [LICENSE](LICENSE), [LICENSE-GPL-2.0-or-later](LICENSE-GPL-2.0-or-later),
-[LICENSE-LGPL-2.1-or-later](LICENSE-LGPL-2.1-or-later) and [LICENSE-MIT](LICENSE-MIT).
+Available under the MIT License, the GNU Lesser General Public License v2.1 or later, or the GNU General Public
+License v2.0 or later, at your choice: `MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later`.
+
+Copyright (c) 2026 7x (se7enx.com); Copyright (C) Exponential Foundation and 7x. See [LICENSING.md](LICENSING.md)
+and the license texts [LICENSE-MIT](LICENSE-MIT), [LICENSE-LGPL-2.1-or-later](LICENSE-LGPL-2.1-or-later) and
+[LICENSE-GPL-2.0-or-later](LICENSE-GPL-2.0-or-later).
