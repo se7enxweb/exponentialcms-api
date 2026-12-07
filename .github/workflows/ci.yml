@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # every day: is the committed reference document still what Exponential main exports?
+    - cron: '41 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -12,3 +15,33 @@ permissions:
 jobs:
   check:
     uses: se7enxweb/exponentialcms-ci/.github/workflows/package-ci.yml@main
+    with:
+      gates-blocking: true
+
+  runtimes:
+    uses: se7enxweb/exponentialcms-ci/.github/workflows/runtimes.yml@main
+
+  reference:
+    name: the reference document is what Exponential main exports
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Export the reference document in the nightly image of Exponential main, compare it with the committed one
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if ! npm run --silent reference:check; then
+            echo "::error title=The reference document drifted from Exponential main::Run 'npm run reference:fetch && npm run generate && npm run build && npm test && npm run docs:api' and commit reference/, src/generated/, docs/api-reference.md and README.md with a CHANGELOG line."
+            exit 1
+          fi
+      - name: The generated client matches the fetched document
+        run: |
+          npm run reference:fetch
+          npm run generate:check || { echo "::error title=The generated client drifted::Run 'npm run generate' and commit src/generated/."; exit 1; }

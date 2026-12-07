@@ -60,6 +60,8 @@
     "node": ">=20"
   },
   "scripts": {
+    "reference:fetch": "node scripts/fetch-reference.mjs",
+    "reference:check": "node scripts/fetch-reference.mjs --check",
     "generate": "node scripts/generate.mjs",
     "generate:check": "node scripts/generate.mjs --check",
     "build": "node scripts/clean.mjs dist && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/cjs-package.mjs",
@@ -67,7 +69,9 @@
     "pretest": "node scripts/clean.mjs build-test && tsc -p tsconfig.test.json",
     "test": "node scripts/run-tests.mjs build-test/test",
     "prepare": "npm run build",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "docs:api": "node scripts/api-docs.mjs",
+    "docs:check": "node scripts/api-docs.mjs --check && node scripts/clean.mjs build-docs && node scripts/check-doc-blocks.mjs"
   },
   "publishConfig": {
     "access": "public",
