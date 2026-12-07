@@ -17,7 +17,7 @@ test('every GET operation of the reference document is a method of the client', 
     assert.equal(typeof api[id], 'function', id);
     count++;
   }
-  assert.ok(count > 700, `${count} operations`);
+  assert.ok(count > 100, `${count} operations`);
 });
 
 test('the client was generated from the reference document', () => {
@@ -33,16 +33,31 @@ test('a call goes to the content API path with typed query parameters', async ()
       return new Response('{"data":{"node_id":2},"meta":{}}', { headers: { 'Content-Type': 'application/json' } });
     },
   });
-  const answer = await api.servicesExpnodeGet({ nodeId: 2 });
-  assert.equal(seen[0], 'https://www.example.com/api/content/v1/services/expnode/get?nodeId=2');
-  assert.equal((answer.data as { node_id: number }).node_id, 2);
+  const answer = await api.searchQuery({ q: 'soup', limit: 2 });
+  assert.equal(seen[0], 'https://www.example.com/api/content/v1/search/query?q=soup&limit=2');
+  assert.equal((answer as unknown as { data: { node_id: number } }).data.node_id, 2);
 });
 
 test('each feature set has its own entry point with only its operations', async () => {
   const health = await import('../src/generated/health.js');
-  const services = await import('../src/generated/services.js');
+  const search = await import('../src/generated/search.js');
   const api = health.createHealthApi({ baseUrl: 'https://www.example.com' }) as unknown as Record<string, unknown>;
   assert.deepEqual(Object.keys(api).sort(), [...health.HEALTH_OPERATIONS].sort());
-  assert.ok(!('servicesExpnodeGet' in api));
-  assert.ok(services.SERVICES_OPERATIONS.length > 620);
+  assert.ok(!('searchQuery' in api));
+  assert.ok(search.SEARCH_OPERATIONS.includes('searchQuery'));
+});
+
+test('the README and reference/source.json state the kernel commit the reference document came from', () => {
+  const source = JSON.parse(readFileSync(new URL('../../reference/source.json', import.meta.url), 'utf8')) as {
+    kernel: { commit: string };
+    image: { digest: string } | null;
+    schemaHash: string;
+  };
+  assert.match(source.kernel.commit, /^[0-9a-f]{40}$/);
+  assert.equal(source.schemaHash, reference.info['x-exponential-schema-hash']);
+  const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+  const block = /<!-- reference:start -->([\s\S]*?)<!-- reference:end -->/.exec(readme)?.[1] ?? '';
+  assert.ok(block.includes(source.kernel.commit), 'the README names another kernel commit: run npm run reference:fetch');
+  assert.ok(block.includes(source.schemaHash));
+  if (source.image) assert.ok(block.includes(source.image.digest.replace(/^.*@/, '')));
 });

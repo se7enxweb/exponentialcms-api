@@ -6,7 +6,7 @@
  * import { createContentApi } from '@exponentialcms/api';
  * const api = createContentApi({ baseUrl: 'https://www.example.com' });
  * const ready = await api.healthReady();
- * const node = await api.servicesExpnodeGet({ nodeId: 2 });
+ * const found = await api.searchQuery({ q: 'soup', limit: 5 });
  * ```
  *
  * Nothing in src/generated is written by hand; `npm run generate` writes it again.
