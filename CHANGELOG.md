@@ -15,13 +15,15 @@ to npm; everything since the start of the package is listed here.
   operation, and an entry point per feature set (`@exponentialcms/api/<set>`) with a client of only its operations.
 - Added: `npm run reference:fetch` (scripts/fetch-reference.mjs): the reference document is obtained the same way every
   time, by running `./console exp:api:operations:export` inside the nightly image of Exponential main
-  (`ghcr.io/se7enxweb/exponential:edge`) with its own settings, or in a kernel checkout with `--kernel`;
-  `reference/source.json` records the kernel commit, the image digest and the feature sets, and the README states them.
+  (`ghcr.io/se7enxweb/exponential:edge`) with the extensions that bring operations switched on, or in a kernel checkout
+  with `--kernel`; `reference/source.json` records the kernel commit, the image digest, the extensions and the feature
+  sets, and the README states them.
 - Updated: The reference document and the generated client follow Exponential main after the headless API contract
-  and its feature sets were merged into it, and hold what a default installation exposes: 36 feature sets. The sets
-  of extensions a default installation does not switch on are no longer part of this package (services, taxonomy,
-  jobs, tickets, appstore, ratings, newsletter, ai, translation, shield; their entry points are gone): generate a
-  client from a site that switches them on (`npx exponential-codegen --openapi <site>/api/openapi.json`).
+  and its feature sets were merged into it: the kernel's sets and those of the extensions shipped with it (services,
+  tron, meta, taxonomy, jobs, ai, translation, appstore, ratings, shield), 45 sets in all (kernel 52ae7ffa64, with
+  the new `view` set and the newest kernel operations), each with its entry point
+  `@exponentialcms/api/<set>`. `tickets` and `newsletter` are not in it (their extensions do not bring operations in
+  the Exponential image); generate a client from a site that has them.
 - Added: A CI job that fetches the reference document from Exponential main every day, on every push and by hand, and
   fails with the commands to update it when the committed document or the generated client drifts from it.
 - Added: docs/api-reference.md, generated from `src/generated/` (`npm run docs:api`): every operation by feature set

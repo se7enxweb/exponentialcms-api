@@ -2,20 +2,17 @@
 
 [![CI](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-api/actions/workflows/ci.yml) [![License: MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later](https://img.shields.io/badge/license-MIT%20OR%20LGPL--2.1--or--later%20OR%20GPL--2.0--or--later-blue)](LICENSING.md)
 
-The typed TypeScript client of the **feature sets** of the Exponential API contract that a default installation
-exposes, for applications and servers that call an Exponential site over REST: health, search, media, languages, SEO,
-URL aliases, webhooks, accounts, users, roles, multi-site, analytics, audit, bulk content jobs, the event feed, forms,
-commerce, access (what may I do), navigation, relations and the trash, links, cache purge, e-mail preferences,
-bookmarks, comments and reviews, JSON feeds, migrations, content as PDF, versions and editorial work, workflows,
-collaboration, notifications, content classes, page meta data, the tron tool catalogue and the operation list. It is
+The typed TypeScript client of the **feature sets** of the Exponential API contract, for applications and servers
+that call an Exponential site over REST: the sets of the kernel (health, search, media, languages, SEO, URL aliases,
+webhooks, accounts, users, roles, multi-site, analytics, audit, bulk content jobs, the event feed, forms, commerce,
+access, navigation, relations and the trash, links, cache purge, e-mail preferences, bookmarks, comments and reviews,
+JSON feeds, migrations, content as PDF, versions and editorial work, workflows, collaboration, notifications, content
+classes, view resolution, the operation list) and the sets of the extensions shipped with it (see [Feature sets](#feature-sets)). It is
 **generated**: `src/generated/` is written by `@exponentialcms/codegen` from the reference OpenAPI document of
-Exponential main, and nothing in it is written by hand. One `fetch`, no runtime dependency. The sets of extensions a
-default installation does not switch on (the services bridge, taxonomy, jobs, tickets, the App Store, ratings, the
-newsletter, Exponential Intelligence, translation, the request shield) are not in it: generate a client of your own
-site's document for those (see below).
+Exponential main, and nothing in it is written by hand. One `fetch`, no runtime dependency.
 
 <!-- reference:start -->
-The types are generated from Exponential main at kernel commit [`1d3b3accb9`](https://github.com/se7enxweb/exponential/commit/1d3b3accb9b1fc71d54b07dc253dadefd5b84798), exported in the image `ghcr.io/se7enxweb/exponential@sha256:5b5aecea9869b6c8d21c46a66e87e1084a42d6bd9d50348eafa8e7e8d61960c7`: 191 operations, schema `2418302f1656` ([reference/source.json](reference/source.json)). They cover what a default installation exposes, 36 feature sets: `access`, `account`, `analytics`, `audit`, `bookmarks`, `bulk`, `cache`, `collaboration`, `commerce`, `community`, `contentclasses`, `editorial`, `events`, `export`, `feeds`, `forms`, `health`, `i18n`, `links`, `mailpreferences`, `media`, `meta`, `migration`, `navigation`, `notifications`, `objects`, `operations`, `roles`, `search`, `seo`, `sites`, `tron`, `urlaliases`, `users`, `webhooks`, `workflows`.
+The types are generated from Exponential main at kernel commit [`52ae7ffa64`](https://github.com/se7enxweb/exponential/commit/52ae7ffa6489fd8e7fd0928346ade0588e07ee44), exported in the image `ghcr.io/se7enxweb/exponential@sha256:e063e5c2027fdc002b509c8cb80d69cb491dfac7292a96277309b13a25eeabfc`: 847 operations, schema `391b29077fb3` ([reference/source.json](reference/source.json)). They cover the kernel and the extensions that bring operations (`exp_app_store`, `exp_request_shield`, `expai`, `expqueue`, `expservices`, `ezjscore`, `ezstarrating`, `eztags`, `tron`, `xrowmetadata`), 45 feature sets: `access`, `account`, `ai`, `analytics`, `appstore`, `audit`, `bookmarks`, `bulk`, `cache`, `collaboration`, `commerce`, `community`, `contentclasses`, `editorial`, `events`, `export`, `feeds`, `forms`, `health`, `i18n`, `jobs`, `links`, `mailpreferences`, `media`, `meta`, `migration`, `navigation`, `notifications`, `objects`, `operations`, `ratings`, `roles`, `search`, `seo`, `services`, `shield`, `sites`, `taxonomy`, `translation`, `tron`, `urlaliases`, `users`, `view`, `webhooks`, `workflows`.
 <!-- reference:end -->
 
 > New here? The [5-minute Hello World](https://github.com/se7enxweb/create-exponentialcms/blob/main/docs/getting-started.md) runs Exponential 6 in a container and puts a typed query on a page.
@@ -70,6 +67,29 @@ A site answers only the sets it switched on and only the operations the request 
 ```bash
 npx exponential-codegen --openapi https://www.example.com/api/openapi.json --out src/exponential.ts
 ```
+
+## Feature sets
+
+Every set has its entry point `@exponentialcms/api/<set>` with `create<Set>Api()`; the full list with every
+operation is in [docs/api-reference.md](docs/api-reference.md). A site answers a set only when it switches it on
+(`rest.ini [ApiOperationSettings] EnabledSetList[]=<set>`), and the sets of an extension only where that extension
+is installed and active:
+
+| Set | Comes from |
+|---|---|
+| `services` | the kernel's services bridge over the ezjscore server functions (`ezjscore`, `expservices`) |
+| `tron` | the kernel, for the `tron` extension's tool catalogue |
+| `meta` | `xrowmetadata` |
+| `taxonomy` | `eztags` |
+| `jobs` | `expqueue` |
+| `ai`, `translation` | `expai` |
+| `appstore` | `exp_app_store` |
+| `ratings` | `ezstarrating` |
+| `shield` | `exp_request_shield` |
+| every other set | the kernel |
+
+Not in this package: `tickets` (the `ticketsystem` extension is not part of the Exponential image) and `newsletter`;
+generate a client from a site that has them (`npx exponential-codegen --openapi <site>/api/openapi.json`).
 
 ## API reference
 
@@ -149,7 +169,7 @@ runtime.
 
 | Step | What |
 |---|---|
-| 1 | `npm run reference:fetch` (scripts/fetch-reference.mjs) runs `./console exp:api:operations:export` in a throwaway container of the nightly image of Exponential main, `ghcr.io/se7enxweb/exponential:edge` (no database, no network) with the image's own settings, so the document holds what a default installation exposes, and writes `reference/exponential-operations.openapi.json` and `reference/source.json` with the kernel commit, the image digest and the feature sets it holds. `--kernel <dir>` uses a kernel checkout with PHP instead |
+| 1 | `npm run reference:fetch` (scripts/fetch-reference.mjs) runs `./console exp:api:operations:export` in a throwaway container of the nightly image of Exponential main, `ghcr.io/se7enxweb/exponential:edge` (no database, no network), after switching on the extensions that bring operations (`ezjscore`, `expservices`, `tron`, and every extension whose `settings/rest.ini.append.php` adds to `ProviderList[]`), and writes `reference/exponential-operations.openapi.json` and `reference/source.json` with the kernel commit, the image digest, the extensions and the feature sets. `--kernel <dir>` uses a kernel checkout with PHP instead |
 | 2 | `npm run generate` writes `src/generated/` with `@exponentialcms/codegen --openapi --split-by-set`: `index.ts` (everything) and a module per feature set; `npm run docs:api` writes the API reference |
 | 3 | CI, on every push: `npm run generate:check` fails when the committed client differs from the committed document |
 | 4 | CI, every day, on every push and by hand: the reference job fetches the document from Exponential main the same way and fails when it differs from the committed one, with the commands that update it |
@@ -206,15 +226,15 @@ The feature sets, in the Exponential documentation:
 - [Notifications](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/notifications.md)
 - [Page meta data (xrowmetadata)](https://github.com/se7enxweb/xrowmetadata/blob/master/doc/meta-api.md)
 
-The sets of extensions, not in this package (generate a client from a site that switches them on):
+The sets of the extensions:
 
 - [The services bridge](https://github.com/se7enxweb/exponential/blob/main/doc/eng-us/headless/services-bridge.md)
 - [Taxonomy (eZ Tags)](https://github.com/se7enxweb/eztags/blob/master/doc/taxonomy-api.md)
 - [The jobs API (expqueue)](https://github.com/se7enxweb/expqueue/blob/main/doc/jobs-api.md)
-- [The tickets API (ticketsystem)](https://github.com/se7enxweb/ticketsystem/blob/main/doc/tickets-api.md)
+- [The tickets API (ticketsystem)](https://github.com/se7enxweb/ticketsystem/blob/main/doc/tickets-api.md) (not in this package)
 - [The App Store API (exp_app_store)](https://github.com/se7enxweb/exp_app_store/blob/main/doc/app-store-api.md)
 - [The ratings API (ezstarrating)](https://github.com/se7enxweb/ezstarrating/blob/master/doc/ratings-api.md)
-- [The newsletter API (cjw_newsletter)](https://github.com/se7enxweb/cjw_newsletter/blob/master/doc/newsletter-api.md)
+- [The newsletter API (cjw_newsletter)](https://github.com/se7enxweb/cjw_newsletter/blob/master/doc/newsletter-api.md) (not in this package)
 - [The AI API (expai)](https://github.com/se7enxweb/expai/blob/main/doc/ai-api.md)
 - [The translation API (expai)](https://github.com/se7enxweb/expai/blob/main/doc/translation-api.md)
 - [The request shield API (exp_request_shield)](https://github.com/se7enxweb/exp_request_shield/blob/main/doc/api.md)
