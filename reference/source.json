@@ -3,20 +3,34 @@
   "command": "./console exp:api:operations:export",
   "kernel": {
     "repository": "https://github.com/se7enxweb/exponential",
-    "commit": "1d3b3accb9b1fc71d54b07dc253dadefd5b84798"
+    "commit": "52ae7ffa6489fd8e7fd0928346ade0588e07ee44"
   },
   "image": {
     "name": "ghcr.io/se7enxweb/exponential:edge",
-    "digest": "ghcr.io/se7enxweb/exponential@sha256:5b5aecea9869b6c8d21c46a66e87e1084a42d6bd9d50348eafa8e7e8d61960c7",
-    "created": "2026-12-07T04:45:49.255799086Z",
-    "build": "https://github.com/se7enxweb/exponential/actions/runs/47749655613"
+    "digest": "ghcr.io/se7enxweb/exponential@sha256:e063e5c2027fdc002b509c8cb80d69cb491dfac7292a96277309b13a25eeabfc",
+    "created": "2026-12-08T04:30:58.197834464Z",
+    "build": "https://github.com/se7enxweb/exponential/actions/runs/47986687155"
   },
-  "schemaHash": "2418302f1656",
-  "operations": 191,
+  "extensions": [
+    "exp_app_store",
+    "exp_request_shield",
+    "expai",
+    "expqueue",
+    "expservices",
+    "ezjscore",
+    "ezstarrating",
+    "eztags",
+    "tron",
+    "xrowmetadata"
+  ],
+  "schemaHash": "391b29077fb3",
+  "operations": 847,
   "sets": {
     "access": 2,
     "account": 13,
+    "ai": 6,
     "analytics": 3,
+    "appstore": 6,
     "audit": 3,
     "bookmarks": 4,
     "bulk": 6,
@@ -32,6 +46,7 @@
     "forms": 3,
     "health": 3,
     "i18n": 3,
+    "jobs": 4,
     "links": 3,
     "mailpreferences": 4,
     "media": 7,
@@ -41,13 +56,19 @@
     "notifications": 9,
     "objects": 10,
     "operations": 2,
+    "ratings": 2,
     "roles": 3,
     "search": 5,
     "seo": 4,
+    "services": 627,
+    "shield": 2,
     "sites": 3,
+    "taxonomy": 5,
+    "translation": 3,
     "tron": 3,
     "urlaliases": 6,
     "users": 3,
+    "view": 1,
     "webhooks": 10,
     "workflows": 6
   }
