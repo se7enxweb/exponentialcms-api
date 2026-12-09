@@ -3,13 +3,13 @@
   "command": "./console exp:api:operations:export",
   "kernel": {
     "repository": "https://github.com/se7enxweb/exponential",
-    "commit": "52ae7ffa6489fd8e7fd0928346ade0588e07ee44"
+    "commit": "ed86f5046ecf5ef5a052c98789fb5fb5e1108778"
   },
   "image": {
     "name": "ghcr.io/se7enxweb/exponential:edge",
-    "digest": "ghcr.io/se7enxweb/exponential@sha256:e063e5c2027fdc002b509c8cb80d69cb491dfac7292a96277309b13a25eeabfc",
-    "created": "2026-12-08T04:30:58.197834464Z",
-    "build": "https://github.com/se7enxweb/exponential/actions/runs/47986687155"
+    "digest": "ghcr.io/se7enxweb/exponential@sha256:869b1af943990f377dc53f7e781868bbe1a11a93b11f4c287a75121619d243c4",
+    "created": "2026-12-09T04:36:02.789310632Z",
+    "build": "https://github.com/se7enxweb/exponential/actions/runs/48229199574"
   },
   "extensions": [
     "exp_app_store",
@@ -23,8 +23,8 @@
     "tron",
     "xrowmetadata"
   ],
-  "schemaHash": "391b29077fb3",
-  "operations": 847,
+  "schemaHash": "f8c27314538c",
+  "operations": 849,
   "sets": {
     "access": 2,
     "account": 13,
@@ -39,7 +39,7 @@
     "commerce": 15,
     "community": 6,
     "contentclasses": 4,
-    "editorial": 13,
+    "editorial": 14,
     "events": 2,
     "export": 3,
     "feeds": 2,
@@ -58,7 +58,7 @@
     "operations": 2,
     "ratings": 2,
     "roles": 3,
-    "search": 5,
+    "search": 6,
     "seo": 4,
     "services": 627,
     "shield": 2,

@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+391b29077fb3",
+        "version": "1.0.0+f8c27314538c",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "391b29077fb3"
+        "x-exponential-schema-hash": "f8c27314538c"
     },
     "security": [
         {},
@@ -4889,7 +4889,29 @@
                         }
                     },
                     "403": {
-                        "$ref": "#/components/responses/Forbidden"
+                        "description": "A problem: form_token.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "form_token"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "A problem: basket_gone, not_found.",
@@ -5091,7 +5113,29 @@
                         }
                     },
                     "403": {
-                        "$ref": "#/components/responses/Forbidden"
+                        "description": "A problem: form_token.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "form_token"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "A problem: basket_gone, not_found.",
@@ -5288,7 +5332,29 @@
                         }
                     },
                     "403": {
-                        "$ref": "#/components/responses/Forbidden"
+                        "description": "A problem: form_token.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "form_token"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "A problem: basket_gone, not_found.",
@@ -5544,7 +5610,29 @@
                         }
                     },
                     "403": {
-                        "$ref": "#/components/responses/Forbidden"
+                        "description": "A problem: form_token.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "form_token"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "A problem: basket_gone, not_found.",
@@ -5710,7 +5798,29 @@
                         }
                     },
                     "403": {
-                        "$ref": "#/components/responses/Forbidden"
+                        "description": "A problem: form_token.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "form_token"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "A problem: basket_gone, not_found.",
@@ -5876,7 +5986,29 @@
                         }
                     },
                     "403": {
-                        "$ref": "#/components/responses/Forbidden"
+                        "description": "A problem: form_token.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "form_token"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "A problem: basket_gone, not_found.",
@@ -8745,6 +8877,178 @@
                 "x-exponential-operation": "editorial.drafts.discard",
                 "x-graphql-field": "Mutation.editorialDraftsDiscard",
                 "x-exponential-scope": "edit"
+            }
+        },
+        "/editorial/objects/{objectId}/versions/{version}/form": {
+            "get": {
+                "operationId": "editorialDraftsForm",
+                "tags": [
+                    "editorial"
+                ],
+                "summary": "What the edit form of a draft of the requester shows (content/edit/edit.tpl): the object, its class, the language, the fields with their datatype and stored value, and the session's form token. The form posts to content/edit.",
+                "parameters": [
+                    {
+                        "name": "objectId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "language",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z]{3}-[A-Z]{2}$",
+                            "description": "Default: the draft's initial language."
+                        },
+                        "description": "Default: the draft's initial language."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "What the edit form of a draft of the requester shows (content/edit/edit.tpl): the object, its class, the language, the fields with their datatype and stored value, and the session's form token. The form posts to content/edit.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EditorialForm"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "description": "A problem: forbidden.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "forbidden"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "A problem: not_found.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_found"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A problem: not_a_draft.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "not_a_draft"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A problem: invalid.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "invalid"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "editorial.drafts.form",
+                "x-graphql-field": "Query.editorialDraftsForm",
+                "x-exponential-scope": "read"
             }
         },
         "/editorial/objects/{objectId}/versions/{version}/publish": {
@@ -14807,6 +15111,89 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     }
                 }
+            }
+        },
+        "/search/page": {
+            "get": {
+                "operationId": "searchPage",
+                "tags": [
+                    "search"
+                ],
+                "summary": "The site's search page (content/search) as its template sees it: the search of view parameters, the filter bar (content types, sort orders), the active filters, \"Did you mean\", the page of hits and the pager's numbers, from the same engine and settings.",
+                "parameters": [
+                    {
+                        "name": "path",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "default": "",
+                            "description": "The view parameters of the address after content/search, e.g. /(text)/easter/(class)/2,16/(offset)/10; empty: the empty search page."
+                        },
+                        "description": "The view parameters of the address after content/search, e.g. /(text)/easter/(class)/2,16/(offset)/10; empty: the empty search page."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The site's search page (content/search) as its template sees it: the search of view parameters, the filter bar (content types, sort orders), the active filters, \"Did you mean\", the page of hits and the pager's numbers, from the same engine and settings.",
+                        "headers": {
+                            "X-Exponential-Schema": {
+                                "$ref": "#/components/headers/X-Exponential-Schema"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SearchPage"
+                                }
+                            }
+                        }
+                    },
+                    "304": {
+                        "$ref": "#/components/responses/NotModified"
+                    },
+                    "400": {
+                        "description": "A problem: bad_request.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "bad_request"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-exponential-operation": "search.page",
+                "x-graphql-field": "Query.searchPage",
+                "x-exponential-scope": "read"
             }
         },
         "/search/query": {
@@ -67175,7 +67562,9 @@
                     "fileName",
                     "mimeType",
                     "size",
-                    "url"
+                    "url",
+                    "storedName",
+                    "path"
                 ],
                 "properties": {
                     "fileName": {
@@ -67201,6 +67590,20 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "storedName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The name of the file in the storage."
+                    },
+                    "path": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The file in the storage, as a design links it (/var/site/storage/original/image/<name>)."
                     }
                 }
             },
@@ -69060,6 +69463,7 @@
                     "objectId",
                     "nodeId",
                     "name",
+                    "count",
                     "options",
                     "price"
                 ],
@@ -69078,6 +69482,10 @@
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "description": "How many the list keeps of it (the wish list page's count field)."
                     },
                     "options": {
                         "type": "array",
@@ -70181,6 +70589,332 @@
                     }
                 }
             },
+            "EditorialForm": {
+                "type": "object",
+                "required": [
+                    "objectId",
+                    "version",
+                    "language",
+                    "languageName",
+                    "initialLanguage",
+                    "objectName",
+                    "classIdentifier",
+                    "className",
+                    "classDescription",
+                    "categories",
+                    "additionalTemplates",
+                    "formToken",
+                    "redirectAfter",
+                    "fields",
+                    "page"
+                ],
+                "properties": {
+                    "objectId": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "language": {
+                        "type": "string"
+                    },
+                    "languageName": {
+                        "type": "string",
+                        "description": "The language's international name, as the form's language line shows it."
+                    },
+                    "initialLanguage": {
+                        "type": "string"
+                    },
+                    "objectName": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "className": {
+                        "type": "string"
+                    },
+                    "classDescription": {
+                        "type": "string"
+                    },
+                    "categories": {
+                        "type": "object",
+                        "description": "content.ini [ClassAttributeSettings]: the default category and the name of each category.",
+                        "required": [
+                            "default",
+                            "names"
+                        ],
+                        "properties": {
+                            "default": {
+                                "type": "string"
+                            },
+                            "names": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "identifier",
+                                        "name"
+                                    ],
+                                    "properties": {
+                                        "identifier": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "additionalTemplates": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "content.ini [EditSettings] AdditionalTemplates: the templates the form includes before its fields."
+                    },
+                    "formToken": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The session's form token (ezxform_token), null without the form token extension."
+                    },
+                    "redirectAfter": {
+                        "type": "string",
+                        "description": "The session's LastAccessesURI: where the kernel goes after publish or discard."
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EditorialFormField"
+                        }
+                    },
+                    "page": {
+                        "$ref": "#/components/schemas/EditorialFormPage"
+                    }
+                }
+            },
+            "EditorialFormField": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "classAttributeId",
+                    "identifier",
+                    "name",
+                    "description",
+                    "datatype",
+                    "category",
+                    "required",
+                    "informationCollector",
+                    "canTranslate",
+                    "groupedInput",
+                    "hidden",
+                    "dataText",
+                    "dataInt",
+                    "dataFloat",
+                    "account",
+                    "settings",
+                    "state"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "classAttributeId": {
+                        "type": "integer"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "The class attribute's name in the site's locale."
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "datatype": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string",
+                        "description": "The class attribute's category (empty: the default one)."
+                    },
+                    "required": {
+                        "type": "boolean"
+                    },
+                    "informationCollector": {
+                        "type": "boolean"
+                    },
+                    "canTranslate": {
+                        "type": "boolean"
+                    },
+                    "groupedInput": {
+                        "type": "boolean",
+                        "description": "The datatype's edit template has several inputs (a fieldset with a legend)."
+                    },
+                    "hidden": {
+                        "type": "boolean",
+                        "description": "graphql.ini hides the field: no value is answered, and a client leaves the form to the PHP design."
+                    },
+                    "dataText": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "dataInt": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "dataFloat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "account": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "ezuser: the login, the e-mail and whether the login is stored; never a password.",
+                        "properties": {
+                            "login": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": "string"
+                            },
+                            "hasStoredLogin": {
+                                "type": "boolean"
+                            }
+                        }
+                    },
+                    "settings": {
+                        "type": "object",
+                        "description": "The class attribute's settings: dataInt1-4, dataFloat1-4, dataText1-5 (eztext: dataInt1 rows; ezimage: dataInt1 the largest file in MB).",
+                        "properties": {
+                            "dataInt1": {
+                                "type": "integer"
+                            },
+                            "dataInt2": {
+                                "type": "integer"
+                            },
+                            "dataInt3": {
+                                "type": "integer"
+                            },
+                            "dataInt4": {
+                                "type": "integer"
+                            },
+                            "dataFloat1": {
+                                "type": "number"
+                            },
+                            "dataFloat2": {
+                                "type": "number"
+                            },
+                            "dataFloat3": {
+                                "type": "number"
+                            },
+                            "dataFloat4": {
+                                "type": "number"
+                            },
+                            "dataText1": {
+                                "type": "string"
+                            },
+                            "dataText2": {
+                                "type": "string"
+                            },
+                            "dataText3": {
+                                "type": "string"
+                            },
+                            "dataText4": {
+                                "type": "string"
+                            },
+                            "dataText5": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "state": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What the datatype's edit template reads beyond the stored columns (expApiFormFieldState); null: the datatype answers none."
+                    }
+                }
+            },
+            "EditorialFormPage": {
+                "type": "object",
+                "description": "What the edit page adds around the fields in the siteaccess's design: the AdditionalTemplates rendered for the draft, and the stylesheets and scripts they asked for (ezcss_require, ezscript_require), packed as ezjscore packs them.",
+                "required": [
+                    "locked",
+                    "blocks",
+                    "stylesheetFiles",
+                    "scriptFiles",
+                    "stylesheets",
+                    "scripts"
+                ],
+                "properties": {
+                    "locked": {
+                        "type": "boolean",
+                        "description": "Another user holds the edit lock (content.ini [EditLockSettings]): the page shows the lock instead of the form, so a client leaves it to the PHP design."
+                    },
+                    "blocks": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "template",
+                                "html"
+                            ],
+                            "properties": {
+                                "template": {
+                                    "type": "string"
+                                },
+                                "html": {
+                                    "type": "string",
+                                    "description": "The template's output for this draft, as the form includes it."
+                                }
+                            }
+                        }
+                    },
+                    "stylesheetFiles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The design stylesheets the blocks require, in order."
+                    },
+                    "scriptFiles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The design scripts the blocks require, in order."
+                    },
+                    "stylesheets": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "stylesheetFiles packed: the addresses to link."
+                    },
+                    "scripts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "scriptFiles packed: the addresses to load."
+                    }
+                }
+            },
             "EditorialInbox": {
                 "type": "object",
                 "required": [
@@ -70592,6 +71326,7 @@
                     "target",
                     "suffix",
                     "rel",
+                    "reference",
                     "content"
                 ],
                 "properties": {
@@ -70637,6 +71372,13 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The reference as stored: the content id of an internal link (content imported from another installation may keep that installation's id), the address of an external one."
                     },
                     "content": {
                         "oneOf": [
@@ -71884,6 +72626,7 @@
                     "width",
                     "height",
                     "mimeType",
+                    "focalPoint",
                     "variations"
                 ],
                 "properties": {
@@ -71917,11 +72660,38 @@
                             "null"
                         ]
                     },
+                    "focalPoint": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageFocalPoint"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The focal point the editor set, in whole percent of the original; null without one."
+                    },
                     "variations": {
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/ImageVariation"
                         }
+                    }
+                }
+            },
+            "ImageFocalPoint": {
+                "type": "object",
+                "description": "A focal point in whole percent from the left and from the top.",
+                "required": [
+                    "x",
+                    "y"
+                ],
+                "properties": {
+                    "x": {
+                        "type": "integer"
+                    },
+                    "y": {
+                        "type": "integer"
                     }
                 }
             },
@@ -74362,7 +75132,11 @@
                     "price",
                     "incVat",
                     "exVat",
-                    "vatPercent"
+                    "vatPercent",
+                    "hasDiscount",
+                    "discountPercent",
+                    "discountIncVat",
+                    "discountExVat"
                 ],
                 "properties": {
                     "price": {
@@ -74388,6 +75162,34 @@
                             "number",
                             "null"
                         ]
+                    },
+                    "hasDiscount": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Whether a discount of the reader applies (eZDiscount rules)."
+                    },
+                    "discountPercent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "The reader's discount in percent; 0 without one."
+                    },
+                    "discountIncVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "The price with VAT after the reader's discount."
+                    },
+                    "discountExVat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "The price without VAT after the reader's discount."
                     }
                 }
             },
@@ -74436,6 +75238,7 @@
                             "empty_title",
                             "exists",
                             "forbidden",
+                            "form_token",
                             "group_not_found",
                             "ini_endpoint",
                             "insufficient_scope",
@@ -75045,6 +75848,230 @@
                     }
                 }
             },
+            "SearchPage": {
+                "type": "object",
+                "required": [
+                    "requested",
+                    "engine",
+                    "text",
+                    "textShortened",
+                    "failed",
+                    "total",
+                    "offset",
+                    "limit",
+                    "sort",
+                    "sorts",
+                    "hasFilters",
+                    "query",
+                    "chips",
+                    "spellcheck",
+                    "subtrees",
+                    "classGroups",
+                    "hits"
+                ],
+                "properties": {
+                    "requested": {
+                        "type": "boolean",
+                        "description": "A search was asked for (false: the empty page)."
+                    },
+                    "engine": {
+                        "type": "string",
+                        "description": "kernel (the built-in engine) or ezfind."
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "textShortened": {
+                        "type": "boolean"
+                    },
+                    "failed": {
+                        "type": "boolean",
+                        "description": "The engine could not run the search."
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "offset": {
+                        "type": "integer"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "Hits per page."
+                    },
+                    "sort": {
+                        "type": "string",
+                        "description": "The sort order in effect (name_asc, modified_desc, ...)."
+                    },
+                    "sorts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The sort orders the engine offers, in the order of the filter bar."
+                    },
+                    "hasFilters": {
+                        "type": "boolean"
+                    },
+                    "query": {
+                        "type": "string",
+                        "description": "This search as view parameters without the page: the suffix of the pager's addresses."
+                    },
+                    "chips": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchPageLink"
+                        },
+                        "description": "The active filters, each linking to the search without it."
+                    },
+                    "spellcheck": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/SearchPageLink"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "\"Did you mean\": the search with the corrected text (ezfind)."
+                    },
+                    "subtrees": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "The node ids the search is limited to by the request."
+                    },
+                    "classGroups": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchPageClassGroup"
+                        },
+                        "description": "The content type filter as the site's search page offers it ([SiteSearchSuggestSettings] ExcludeClasses, IncludeClasses; classes without hits left out where the engine counts them)."
+                    },
+                    "hits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchPageHit"
+                        }
+                    }
+                }
+            },
+            "SearchPageClass": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "identifier",
+                    "name",
+                    "count",
+                    "selected"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "identifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Hits of the class; null when the engine does not count them."
+                    },
+                    "selected": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "SearchPageClassGroup": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "classes"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SearchPageClass"
+                        }
+                    }
+                }
+            },
+            "SearchPageHit": {
+                "type": "object",
+                "required": [
+                    "nodeId",
+                    "contentId",
+                    "name",
+                    "classIdentifier",
+                    "className",
+                    "urlAlias",
+                    "published",
+                    "exposed"
+                ],
+                "properties": {
+                    "nodeId": {
+                        "type": "integer"
+                    },
+                    "contentId": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "classIdentifier": {
+                        "type": "string"
+                    },
+                    "className": {
+                        "type": "string"
+                    },
+                    "urlAlias": {
+                        "type": "string",
+                        "description": "The URL alias of the location, without a leading slash."
+                    },
+                    "published": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "exposed": {
+                        "type": "boolean",
+                        "description": "The content API serves the class to the requester (its fields can be read there)."
+                    }
+                }
+            },
+            "SearchPageLink": {
+                "type": "object",
+                "required": [
+                    "type",
+                    "label",
+                    "query"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "class, section, subtree, language, mode, ... (a chip), or spellcheck."
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "query": {
+                        "type": "string",
+                        "description": "The view parameters of the search it links to, e.g. /(text)/easter."
+                    }
+                }
+            },
             "SearchResults": {
                 "type": "object",
                 "required": [
@@ -75475,12 +76502,13 @@
                             "content",
                             "redirect",
                             "module",
+                            "forbidden",
                             "notFound"
                         ]
                     },
                     "status": {
                         "type": "integer",
-                        "description": "The HTTP status the site answers: 200, 301, 302, 303, 307, 308 or 404."
+                        "description": "The HTTP status the site answers: 200, 301, 302, 303, 307, 308, 403 or 404."
                     },
                     "location": {
                         "type": [
@@ -75513,6 +76541,13 @@
                             "null"
                         ],
                         "description": "content: the main address of the location (leading slash)."
+                    },
+                    "kernelError": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The kernel error the site shows for the address (eZError kernel numbers): 1 access denied (forbidden), 3 not available (no such location), 20 module not found (nothing at the address); null for every other answer."
                     }
                 }
             },
@@ -77673,12 +78708,13 @@
                             "content",
                             "redirect",
                             "module",
+                            "forbidden",
                             "notFound"
                         ]
                     },
                     "status": {
                         "type": "integer",
-                        "description": "The HTTP status the site answers: 200, 301, 302, 303, 307, 308 or 404."
+                        "description": "The HTTP status the site answers: 200, 301, 302, 303, 307, 308, 403 or 404."
                     },
                     "location": {
                         "type": [
@@ -77735,6 +78771,13 @@
                             ]
                         },
                         "description": "The view parameters of the address, /(offset)/10 as {\"offset\":10}."
+                    },
+                    "kernelError": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The kernel error the site shows for the address (eZError kernel numbers), so a front end can draw the same error page: 1 access denied (forbidden), 3 not available (no such location), 20 module not found (nothing at the address; the site names the first part of the address). Null for content, redirects, modules, and the notFound answers the site does not show as one of these (a hidden location, a class the contract does not show)."
                     }
                 }
             },
@@ -78819,5 +79862,5 @@
         }
     },
     "x-exponential-api-version": 1,
-    "x-exponential-operations-hash": "d16f4d7666e3"
+    "x-exponential-operations-hash": "90443b16727e"
 }

@@ -5,6 +5,8 @@
 The first release on npm. The GitHub tag v1.0.0 marks an earlier state of this work and was never published
 to npm; everything since the start of the package is listed here.
 
+- Updated: The reference document and the generated client follow Exponential main at kernel commit `ed86f5046e`
+  (849 operations, schema `f8c27314538c`): `editorialDraftsForm` and `searchPage` are new.
 - Updated: The license expression is `MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later`, in that order everywhere.
   LICENSING.md explains the choice, the texts are in the root (LICENSE-*) and in LICENSES/ with REUSE.toml, so
   GitHub and npm both detect the licenses.
