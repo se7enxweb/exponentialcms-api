@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/api",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "The typed client of every Exponential feature set (health, search, media, i18n, seo, taxonomy, webhooks, account, sites, analytics, audit, bulk, jobs, newsletter, tickets, appstore, events, forms, commerce, access, navigation, objects, cache, mailpreferences, bookmarks, community, feeds, migration, export, ratings, editorial, notifications, meta, ai, translation, shield, tron, services, operations ...), generated from the kernel's reference OpenAPI document: nothing here is written by hand.",
   "keywords": [
     "exponential",
@@ -78,7 +78,7 @@
     "provenance": true
   },
   "devDependencies": {
-    "@exponentialcms/codegen": "github:se7enxweb/exponentialcms-codegen#574095be330302442a982642c575ac8805f1a7b5",
+    "@exponentialcms/codegen": "^1.0.2",
     "@types/node": "20.19.43",
     "typescript": "5.9.3"
   }

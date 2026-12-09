@@ -19,8 +19,6 @@ The types are generated from Exponential main at kernel commit [`ed86f5046e`](ht
 
 ## Install
 
-> Not on npm yet: until the first release, install it from GitHub: `npm i github:se7enxweb/exponentialcms-api`.
-
 ```bash
 npm i @exponentialcms/api
 ```
