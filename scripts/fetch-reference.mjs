@@ -6,6 +6,7 @@
 //   node scripts/fetch-reference.mjs                 the nightly image of main, ghcr.io/se7enxweb/exponential:edge
 //   node scripts/fetch-reference.mjs --image <ref>   another image (a tag or name@sha256:...)
 //   node scripts/fetch-reference.mjs --kernel <dir>  a checkout of the kernel with its Composer dependencies and PHP
+//   ... --kernel <dir> --activate                    a throwaway checkout: switch on the extensions as in the image
 //   node scripts/fetch-reference.mjs --check         fetch, compare with the committed document, write nothing
 //   node scripts/fetch-reference.mjs --record        write source.json and the README line even when the document is unchanged
 //
@@ -15,7 +16,9 @@
 // switching on the extensions that bring operations: ezjscore, expservices and tron (the services bridge and the tron
 // set) and every extension of the image whose settings/rest.ini.append.php adds to [ApiOperationSettings]
 // ProviderList[] (a fresh image ships them installed but not active). source.json records the extensions and the sets.
-// With --kernel, the checkout's own settings decide which extensions are active. The image does not carry its
+// With --kernel, the checkout's own settings decide which extensions are active; with --activate as well, the same
+// steps as in the image switch them on (they overwrite the checkout's settings/override/site.ini.append.php, so use
+// a throwaway checkout, `composer install --no-dev` as the image's) and source.json records them. The image does not carry its
 // commit, so the kernel commit is the head of the image workflow's run on main that built it (GitHub API; set
 // GITHUB_TOKEN for a higher rate limit). With --check the exit code is 1 when the document differs (CI drift check).
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -48,6 +51,7 @@ const args = process.argv.slice(2);
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const check = args.includes('--check');
 const kernelDir = option('--kernel');
+const activate = args.includes('--activate');
 const image = option('--image') ?? DEFAULT_IMAGE;
 
 const fail = (message) => {
@@ -106,10 +110,19 @@ async function fromImage() {
 function fromKernel() {
   const dir = resolve(kernelDir);
   if (!existsSync(join(dir, EXPORT[0]))) fail(`${dir} is not a kernel checkout with ${EXPORT[0]}`);
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+  const source = { kernel: { repository: `https://github.com/${KERNEL_REPOSITORY}`, commit }, image: null };
+  if (activate) {
+    // the steps of the image, in the checkout: the extensions that bring operations, the caches, the export
+    const outDir = mkdtempSync(join(tmpdir(), 'exp-reference-'));
+    run('sh', ['-c', `mkdir -p settings/override\n${IN_IMAGE.replaceAll('/out/', `${outDir}/`)}`], { cwd: dir });
+    if (!existsSync(join(outDir, 'reference.json'))) fail(`the export failed in ${dir}:\n${readFileSync(join(outDir, 'prepare.log'), 'utf8').slice(-3000)}`);
+    source.extensions = readFileSync(join(outDir, 'extensions.txt'), 'utf8').trim().split(/\s+/).filter(Boolean);
+    return { text: readFileSync(join(outDir, 'reference.json'), 'utf8'), source };
+  }
   const out = join(mkdtempSync(join(tmpdir(), 'exp-reference-')), 'reference.json');
   console.error(run('php', [...EXPORT, `--output=${out}`], { cwd: dir }).trim());
-  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
-  return { text: readFileSync(out, 'utf8'), source: { kernel: { repository: `https://github.com/${KERNEL_REPOSITORY}`, commit }, image: null } };
+  return { text: readFileSync(out, 'utf8'), source };
 }
 
 const { text, source } = kernelDir ? fromKernel() : await fromImage();
