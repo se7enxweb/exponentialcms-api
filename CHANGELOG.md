@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.3 (2026-12-10)
+
+- Fixed: The reference document lists the problem codes the kernel answers itself for every operation beside an
+  operation's own codes. Exponential before kernel commit `f1b658ad98` (pull request #555) replaced them when an
+  operation named its own codes for a status, so 1.0.2 said, for instance, that `POST /commerce/basket/lines` answers
+  403 only with `form_token`, while a read-only API key really gets `403 insufficient_scope`. Now from Exponential
+  main at kernel commit `f1b658ad98` (849 operations, schema `f833290cbf05`). Compared with 1.0.2 only codes were
+  added: 403 `insufficient_scope` (55 responses) and `forbidden` (6), 500 `contract_violation` (8) and `internal` (5),
+  404 `not_found` (5), 422 `invalid` (4), 400 `bad_request` (2); no operation, parameter or answer schema changed.
+- Added: `node scripts/fetch-reference.mjs --kernel <dir> --activate` takes the image's steps in a throwaway kernel
+  checkout (`composer install --no-dev`): it switches on the extensions that bring operations, rebuilds the caches
+  and records the extensions in `reference/source.json`. This version's document was exported that way, since the
+  nightly image had not been rebuilt with the fix yet.
+- Published without npm provenance: GitHub-hosted CI is stalled, so this version was built from the tag on a
+  maintainer's machine and staged with `npm stage publish --provenance=false`.
+
 ## 1.0.2 (2026-12-09)
 
 The first release on npm. The GitHub tag v1.0.0 marks an earlier state of this work and was never published
