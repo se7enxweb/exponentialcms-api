@@ -3,12 +3,12 @@
     "info": {
         "title": "Exponential content API",
         "description": "The content REST API of an Exponential site, generated from its content classes. Version 1 of the API; the build metadata of info.version is the schema hash.",
-        "version": "1.0.0+f8c27314538c",
+        "version": "1.0.0+f833290cbf05",
         "license": {
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "x-exponential-schema-hash": "f8c27314538c"
+        "x-exponential-schema-hash": "f833290cbf05"
     },
     "security": [
         {},
@@ -3332,7 +3332,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3346,7 +3346,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -3423,7 +3424,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3437,7 +3438,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -3448,7 +3450,7 @@
                         }
                     },
                     "404": {
-                        "description": "A problem: parent_not_found.",
+                        "description": "A problem: parent_not_found, not_found.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3462,7 +3464,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "parent_not_found"
+                                                        "parent_not_found",
+                                                        "not_found"
                                                     ]
                                                 }
                                             }
@@ -3500,7 +3503,7 @@
                         }
                     },
                     "422": {
-                        "description": "A problem: empty_title.",
+                        "description": "A problem: empty_title, invalid.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3514,7 +3517,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "empty_title"
+                                                        "empty_title",
+                                                        "invalid"
                                                     ]
                                                 }
                                             }
@@ -3574,7 +3578,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3588,7 +3592,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -3599,7 +3604,7 @@
                         }
                     },
                     "404": {
-                        "description": "A problem: group_not_found.",
+                        "description": "A problem: group_not_found, not_found.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3613,7 +3618,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "group_not_found"
+                                                        "group_not_found",
+                                                        "not_found"
                                                     ]
                                                 }
                                             }
@@ -3717,7 +3723,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3731,7 +3737,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -3742,7 +3749,7 @@
                         }
                     },
                     "404": {
-                        "description": "A problem: group_not_found.",
+                        "description": "A problem: group_not_found, not_found.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3756,7 +3763,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "group_not_found"
+                                                        "group_not_found",
+                                                        "not_found"
                                                     ]
                                                 }
                                             }
@@ -3792,7 +3800,7 @@
                         }
                     },
                     "422": {
-                        "description": "A problem: empty_title.",
+                        "description": "A problem: empty_title, invalid.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3806,7 +3814,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "empty_title"
+                                                        "empty_title",
+                                                        "invalid"
                                                     ]
                                                 }
                                             }
@@ -3949,7 +3958,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3963,7 +3972,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -3974,7 +3984,7 @@
                         }
                     },
                     "404": {
-                        "description": "A problem: group_not_found.",
+                        "description": "A problem: group_not_found, not_found.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3988,7 +3998,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "group_not_found"
+                                                        "group_not_found",
+                                                        "not_found"
                                                     ]
                                                 }
                                             }
@@ -4072,7 +4083,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4086,7 +4097,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -4191,7 +4203,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4205,7 +4217,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -4312,7 +4325,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4326,7 +4339,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -4388,7 +4402,7 @@
                         }
                     },
                     "422": {
-                        "description": "A problem: empty, too_long.",
+                        "description": "A problem: empty, too_long, invalid.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4403,7 +4417,8 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "empty",
-                                                        "too_long"
+                                                        "too_long",
+                                                        "invalid"
                                                     ]
                                                 }
                                             }
@@ -4463,7 +4478,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4477,7 +4492,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -4889,7 +4905,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: form_token.",
+                        "description": "A problem: form_token, forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4903,7 +4919,9 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "form_token"
+                                                        "form_token",
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -4993,7 +5011,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     },
                     "500": {
-                        "description": "A problem: internal.",
+                        "description": "A problem: internal, contract_violation.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5007,7 +5025,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "internal"
+                                                        "internal",
+                                                        "contract_violation"
                                                     ]
                                                 }
                                             }
@@ -5113,7 +5132,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: form_token.",
+                        "description": "A problem: form_token, forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5127,7 +5146,9 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "form_token"
+                                                        "form_token",
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -5332,7 +5353,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: form_token.",
+                        "description": "A problem: form_token, forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5346,7 +5367,9 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "form_token"
+                                                        "form_token",
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -5437,7 +5460,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     },
                     "500": {
-                        "description": "A problem: internal.",
+                        "description": "A problem: internal, contract_violation.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5451,7 +5474,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "internal"
+                                                        "internal",
+                                                        "contract_violation"
                                                     ]
                                                 }
                                             }
@@ -5610,7 +5634,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: form_token.",
+                        "description": "A problem: form_token, forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5624,7 +5648,9 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "form_token"
+                                                        "form_token",
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -5798,7 +5824,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: form_token.",
+                        "description": "A problem: form_token, forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5812,7 +5838,9 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "form_token"
+                                                        "form_token",
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -5986,7 +6014,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: form_token.",
+                        "description": "A problem: form_token, forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -6000,7 +6028,9 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "form_token"
+                                                        "form_token",
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -6090,7 +6120,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     },
                     "500": {
-                        "description": "A problem: internal.",
+                        "description": "A problem: internal, contract_violation.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -6104,7 +6134,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "internal"
+                                                        "internal",
+                                                        "contract_violation"
                                                     ]
                                                 }
                                             }
@@ -7664,7 +7695,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -7678,7 +7709,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -7755,7 +7787,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -7769,7 +7801,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -7824,7 +7857,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -7838,7 +7871,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -7904,7 +7938,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -7918,7 +7952,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -8943,7 +8978,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -8957,7 +8992,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -9903,7 +9939,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -9917,7 +9953,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -10734,7 +10771,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -10748,7 +10785,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -10814,7 +10852,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -10828,7 +10866,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -10930,7 +10969,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -10944,7 +10983,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -12843,7 +12883,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -12857,7 +12897,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -12959,7 +13000,7 @@
                         }
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -12973,7 +13014,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -12984,7 +13026,7 @@
                         }
                     },
                     "404": {
-                        "description": "A problem: unknown_type.",
+                        "description": "A problem: unknown_type, not_found.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -12998,7 +13040,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "unknown_type"
+                                                        "unknown_type",
+                                                        "not_found"
                                                     ]
                                                 }
                                             }
@@ -13034,7 +13077,7 @@
                         }
                     },
                     "422": {
-                        "description": "A problem: not_a_channel.",
+                        "description": "A problem: not_a_channel, invalid.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -13048,7 +13091,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "not_a_channel"
+                                                        "not_a_channel",
+                                                        "invalid"
                                                     ]
                                                 }
                                             }
@@ -13062,7 +13106,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     },
                     "500": {
-                        "description": "A problem: not_stored.",
+                        "description": "A problem: not_stored, internal, contract_violation.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -13076,7 +13120,9 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "not_stored"
+                                                        "not_stored",
+                                                        "internal",
+                                                        "contract_violation"
                                                     ]
                                                 }
                                             }
@@ -13413,7 +13459,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -13427,7 +13473,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -13573,7 +13620,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -13587,7 +13634,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -13774,7 +13822,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -13788,7 +13836,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -13981,7 +14030,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -13995,7 +14044,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -14200,7 +14250,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -14214,7 +14264,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -14295,7 +14346,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -14309,7 +14360,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -14759,7 +14811,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -14773,7 +14825,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -14839,7 +14892,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -14853,7 +14906,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -14973,7 +15027,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -14987,7 +15041,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -62400,7 +62455,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -62414,7 +62469,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -62529,7 +62585,7 @@
                         }
                     },
                     "400": {
-                        "description": "A problem: invalid_language.",
+                        "description": "A problem: invalid_language, bad_request.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -62543,7 +62599,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "invalid_language"
+                                                        "invalid_language",
+                                                        "bad_request"
                                                     ]
                                                 }
                                             }
@@ -62557,7 +62614,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -62571,7 +62628,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -62690,7 +62748,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -62704,7 +62762,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -62829,7 +62888,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -62843,7 +62902,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -62919,7 +62979,7 @@
                         }
                     },
                     "400": {
-                        "description": "A problem: invalid_placeholder.",
+                        "description": "A problem: invalid_placeholder, bad_request.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -62933,7 +62993,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "invalid_placeholder"
+                                                        "invalid_placeholder",
+                                                        "bad_request"
                                                     ]
                                                 }
                                             }
@@ -62947,7 +63008,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -62961,7 +63022,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -63049,7 +63111,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -63063,7 +63125,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -63253,7 +63316,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -63267,7 +63330,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -63369,7 +63433,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -63383,7 +63447,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -63475,7 +63540,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -63489,7 +63554,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -63851,7 +63917,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -63865,7 +63931,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -64041,7 +64108,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64055,7 +64122,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -64124,7 +64192,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     },
                     "500": {
-                        "description": "A problem: not_written, secret_not_stored.",
+                        "description": "A problem: not_written, secret_not_stored, internal, contract_violation.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64139,7 +64207,9 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "not_written",
-                                                        "secret_not_stored"
+                                                        "secret_not_stored",
+                                                        "internal",
+                                                        "contract_violation"
                                                     ]
                                                 }
                                             }
@@ -64241,7 +64311,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64255,7 +64325,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -64320,7 +64391,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     },
                     "500": {
-                        "description": "A problem: not_written, secret_not_stored.",
+                        "description": "A problem: not_written, secret_not_stored, internal, contract_violation.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64335,7 +64406,9 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "not_written",
-                                                        "secret_not_stored"
+                                                        "secret_not_stored",
+                                                        "internal",
+                                                        "contract_violation"
                                                     ]
                                                 }
                                             }
@@ -64515,7 +64588,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64529,7 +64602,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -64620,7 +64694,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     },
                     "500": {
-                        "description": "A problem: not_written, secret_not_stored.",
+                        "description": "A problem: not_written, secret_not_stored, internal, contract_violation.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64635,7 +64709,9 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "not_written",
-                                                        "secret_not_stored"
+                                                        "secret_not_stored",
+                                                        "internal",
+                                                        "contract_violation"
                                                     ]
                                                 }
                                             }
@@ -64712,7 +64788,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64726,7 +64802,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -64791,7 +64868,7 @@
                         "$ref": "#/components/responses/TooManyRequests"
                     },
                     "500": {
-                        "description": "A problem: not_written, secret_not_stored.",
+                        "description": "A problem: not_written, secret_not_stored, internal, contract_violation.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64806,7 +64883,9 @@
                                                     "type": "string",
                                                     "enum": [
                                                         "not_written",
-                                                        "secret_not_stored"
+                                                        "secret_not_stored",
+                                                        "internal",
+                                                        "contract_violation"
                                                     ]
                                                 }
                                             }
@@ -64970,7 +65049,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -64984,7 +65063,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -65050,7 +65130,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -65064,7 +65144,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -65178,7 +65259,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -65192,7 +65273,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -65258,7 +65340,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -65272,7 +65354,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -65357,7 +65440,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -65371,7 +65454,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
@@ -65473,7 +65557,7 @@
                         "$ref": "#/components/responses/Unauthorized"
                     },
                     "403": {
-                        "description": "A problem: forbidden.",
+                        "description": "A problem: forbidden, insufficient_scope.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -65487,7 +65571,8 @@
                                                 "code": {
                                                     "type": "string",
                                                     "enum": [
-                                                        "forbidden"
+                                                        "forbidden",
+                                                        "insufficient_scope"
                                                     ]
                                                 }
                                             }
