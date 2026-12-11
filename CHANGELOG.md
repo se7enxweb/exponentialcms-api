@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 (2026-12-10)
+
+- Updated: Published from GitHub Actions with npm provenance: the package page on npmjs.com links the commit
+  and the workflow run that built this version. The code is the same as in 1.0.3.
+
 ## 1.0.3 (2026-12-10)
 
 - Fixed: The reference document lists the problem codes the kernel answers itself for every operation beside an
