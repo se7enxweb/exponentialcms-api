@@ -6,15 +6,19 @@
 //   node scripts/fetch-reference.mjs                 the nightly image of main, ghcr.io/se7enxweb/exponential:edge
 //   node scripts/fetch-reference.mjs --image <ref>   another image (a tag or name@sha256:...)
 //   node scripts/fetch-reference.mjs --kernel <dir>  a checkout of the kernel with its Composer dependencies and PHP
+//   ... --kernel <dir> --activate                    a throwaway checkout: switch on the extensions as in the image
 //   node scripts/fetch-reference.mjs --check         fetch, compare with the committed document, write nothing
 //   node scripts/fetch-reference.mjs --record        write source.json and the README line even when the document is unchanged
 //
 // The document is what `./console exp:api:operations:export` writes (kernel: bin/php/expapioperationsexport.php):
 // the core document of the content API with the operations of every provider that is available, switched on or not.
-// It needs no database. With an image, the command runs inside a throwaway container of it (docker, no network) with
-// the image's own settings: what a default installation exposes. The sets of extensions that a default installation
-// does not switch on (the services bridge, taxonomy, jobs ...) are not in it; source.json lists the sets that are. With
-// --kernel, the checkout's own settings decide. The image does not carry its
+// It needs no database. With an image, the command runs inside a throwaway container of it (docker, no network), after
+// switching on the extensions that bring operations: ezjscore, expservices and tron (the services bridge and the tron
+// set) and every extension of the image whose settings/rest.ini.append.php adds to [ApiOperationSettings]
+// ProviderList[] (a fresh image ships them installed but not active). source.json records the extensions and the sets.
+// With --kernel, the checkout's own settings decide which extensions are active; with --activate as well, the same
+// steps as in the image switch them on (they overwrite the checkout's settings/override/site.ini.append.php, so use
+// a throwaway checkout, `composer install --no-dev` as the image's) and source.json records them. The image does not carry its
 // commit, so the kernel commit is the head of the image workflow's run on main that built it (GitHub API; set
 // GITHUB_TOKEN for a higher rate limit). With --check the exit code is 1 when the document differs (CI drift check).
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -30,11 +34,24 @@ const KERNEL_REPOSITORY = 'se7enxweb/exponential';
 const IMAGE_WORKFLOW = 'docker.yml';
 const DEFAULT_IMAGE = process.env.EXP_KERNEL_IMAGE ?? 'ghcr.io/se7enxweb/exponential:edge';
 const EXPORT = ['bin/php/expapioperationsexport.php'];
+// run inside the image: switch on the extensions that bring operations, rebuild the caches and autoloads, export
+const IN_IMAGE = `set -e
+extensions="ezjscore expservices tron"
+for f in extension/*/settings/rest.ini.append.php; do
+  grep -q '^ProviderList\\[\\]=' "$f" && extensions="$extensions $(echo "$f" | cut -d/ -f2)" || true
+done
+extensions=$(for e in $extensions; do [ -d "extension/$e" ] && echo "$e"; done | sort -u | tr '\\n' ' ')
+{ printf '<?php /* #?ini charset="utf-8"?\\n\\n[ExtensionSettings]\\nActiveExtensions[]\\n'; for e in $extensions; do printf 'ActiveExtensions[]=%s\\n' "$e"; done; printf '*/ ?>\\n'; } > settings/override/site.ini.append.php
+echo "$extensions" > /out/extensions.txt
+php bin/php/ezcache.php --clear-all > /out/prepare.log 2>&1
+php bin/php/ezpgenerateautoloads.php -e >> /out/prepare.log 2>&1
+php ${EXPORT[0]} --output=/out/reference.json`;
 
 const args = process.argv.slice(2);
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const check = args.includes('--check');
 const kernelDir = option('--kernel');
+const activate = args.includes('--activate');
 const image = option('--image') ?? DEFAULT_IMAGE;
 
 const fail = (message) => {
@@ -67,7 +84,7 @@ function referenceLine(record) {
   const commit = record.kernel.commit;
   const image = record.image ? `, exported in the image \`${record.image.digest.replace(/^.*@/, `${record.image.name.replace(/:.*$/, '')}@`)}\`` : '';
   const sets = Object.keys(record.sets ?? {});
-  return `The types are generated from Exponential main at kernel commit [\`${commit.slice(0, 10)}\`](${record.kernel.repository}/commit/${commit})${image}: ${record.operations} operations, schema \`${record.schemaHash}\` ([reference/source.json](reference/source.json)). They cover what a default installation exposes, ${sets.length} feature sets: ${sets.map((set) => `\`${set}\``).join(', ')}.`;
+  return `The types are generated from Exponential main at kernel commit [\`${commit.slice(0, 10)}\`](${record.kernel.repository}/commit/${commit})${image}: ${record.operations} operations, schema \`${record.schemaHash}\` ([reference/source.json](reference/source.json)). They cover the kernel and the extensions that bring operations (${(record.extensions ?? []).map((e) => `\`${e}\``).join(', ')}), ${sets.length} feature sets: ${sets.map((set) => `\`${set}\``).join(', ')}.`;
 }
 
 async function fromImage() {
@@ -76,23 +93,36 @@ async function fromImage() {
   if (!digest || !digest.includes('@sha256:')) fail(`${image} has no registry digest`);
   const out = mkdtempSync(join(tmpdir(), 'exp-reference-'));
   chmodSync(out, 0o777); // the image runs as www-data
-  const result = spawnSync('docker', ['run', '--rm', '--network', 'none', '-v', `${out}:/out`, '--entrypoint', 'php', digest, ...EXPORT, '--output=/out/reference.json'], { encoding: 'utf8' });
+  const result = spawnSync('docker', ['run', '--rm', '--network', 'none', '-v', `${out}:/out`, '--entrypoint', 'sh', digest, '-c', IN_IMAGE], { encoding: 'utf8' });
   if (result.status !== 0 || !existsSync(join(out, 'reference.json'))) fail(`the export failed in ${digest}:\n${`${result.stdout}\n${result.stderr}`.trim().slice(-3000)}`);
   console.error(result.stdout.trim());
   const { commit, run: buildRun } = await kernelCommitOfImage(created);
   return {
     text: readFileSync(join(out, 'reference.json'), 'utf8'),
-    source: { kernel: { repository: `https://github.com/${KERNEL_REPOSITORY}`, commit }, image: { name: image, digest, created, build: buildRun } },
+    source: {
+      kernel: { repository: `https://github.com/${KERNEL_REPOSITORY}`, commit },
+      image: { name: image, digest, created, build: buildRun },
+      extensions: readFileSync(join(out, 'extensions.txt'), 'utf8').trim().split(/\s+/).filter(Boolean),
+    },
   };
 }
 
 function fromKernel() {
   const dir = resolve(kernelDir);
   if (!existsSync(join(dir, EXPORT[0]))) fail(`${dir} is not a kernel checkout with ${EXPORT[0]}`);
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+  const source = { kernel: { repository: `https://github.com/${KERNEL_REPOSITORY}`, commit }, image: null };
+  if (activate) {
+    // the steps of the image, in the checkout: the extensions that bring operations, the caches, the export
+    const outDir = mkdtempSync(join(tmpdir(), 'exp-reference-'));
+    run('sh', ['-c', `mkdir -p settings/override\n${IN_IMAGE.replaceAll('/out/', `${outDir}/`)}`], { cwd: dir });
+    if (!existsSync(join(outDir, 'reference.json'))) fail(`the export failed in ${dir}:\n${readFileSync(join(outDir, 'prepare.log'), 'utf8').slice(-3000)}`);
+    source.extensions = readFileSync(join(outDir, 'extensions.txt'), 'utf8').trim().split(/\s+/).filter(Boolean);
+    return { text: readFileSync(join(outDir, 'reference.json'), 'utf8'), source };
+  }
   const out = join(mkdtempSync(join(tmpdir(), 'exp-reference-')), 'reference.json');
   console.error(run('php', [...EXPORT, `--output=${out}`], { cwd: dir }).trim());
-  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
-  return { text: readFileSync(out, 'utf8'), source: { kernel: { repository: `https://github.com/${KERNEL_REPOSITORY}`, commit }, image: null } };
+  return { text: readFileSync(out, 'utf8'), source };
 }
 
 const { text, source } = kernelDir ? fromKernel() : await fromImage();
