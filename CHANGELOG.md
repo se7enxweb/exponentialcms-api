@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Updated: The reference document and the generated client are from Exponential main at kernel commit `fcb5b09140`
+  (861 operations of 45 sets, schema `d1bc467fc10d`; 1.0.4 had 849). Added: the twelve editorial operations
+  (`editorialCapabilities`, `editorialContentCreate`, `editorialDraftsUpdate`, `editorialMyDrafts`,
+  `editorialPreviewToken`, the location operations add, hide, reveal, move and remove, and the translation operations
+  add and remove) with their schemas. Every read operation takes `If-None-Match` (answers 304), two writes take
+  `If-Match` (409 and 412). Nothing was removed. The daily drift check had failed since 2026-12-18.
+
 ## 1.0.4 (2026-12-10)
 
 - Updated: Published from GitHub Actions with npm provenance: the package page on npmjs.com links the commit
