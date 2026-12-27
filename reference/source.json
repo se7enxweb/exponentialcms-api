@@ -3,13 +3,13 @@
   "command": "./console exp:api:operations:export",
   "kernel": {
     "repository": "https://github.com/se7enxweb/exponential",
-    "commit": "fcb5b0914067414d14b71e25ffde7b7e87f54b03"
+    "commit": "c1c797dfd9dbf4a8c03251aab6cb29be8040effc"
   },
   "image": {
     "name": "ghcr.io/se7enxweb/exponential:edge",
-    "digest": "ghcr.io/se7enxweb/exponential@sha256:65b1377945a45b8cc1edaf5aaa58c17917bb6f71c8dc81a0598c687f6b4cfbb8",
-    "created": "2026-12-22 04:32:15.794155015 +0000 UTC",
-    "build": "https://github.com/se7enxweb/exponential/actions/runs/50971999004"
+    "digest": "ghcr.io/se7enxweb/exponential@sha256:04379d3acdb0a9492fcb15b96390ac84243194556e0bf8210436cce4583fe739",
+    "created": "2026-12-27 04:33:24.580171882 +0000 UTC",
+    "build": "https://github.com/se7enxweb/exponential/actions/runs/52056626505"
   },
   "extensions": [
     "exp_app_store",
@@ -23,7 +23,7 @@
     "tron",
     "xrowmetadata"
   ],
-  "schemaHash": "d1bc467fc10d",
+  "schemaHash": "7d8d029bbf6e",
   "operations": 861,
   "sets": {
     "access": 2,
