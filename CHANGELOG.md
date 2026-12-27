@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Updated: The reference document and the generated client are from Exponential main at kernel commit `c1c797dfd9`
+  (861 operations of 45 sets, schema `7d8d029bbf6e`). Added: `RichText.customTags`, the custom tags of a rich text
+  field as data (`RichTextCustomTag` with its attributes `RichTextCustomTagAttribute`; a tag may hold tags). Nothing
+  was removed.
 - Updated: The reference document and the generated client are from Exponential main at kernel commit `fcb5b09140`
   (861 operations of 45 sets, schema `d1bc467fc10d`; 1.0.4 had 849). Added: the twelve editorial operations
   (`editorialCapabilities`, `editorialContentCreate`, `editorialDraftsUpdate`, `editorialMyDrafts`,
